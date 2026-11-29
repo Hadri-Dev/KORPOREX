@@ -2,13 +2,6 @@
 
 ## Open
 
-### [Severity: low] NAICS list version is not confirmed against the Ontario Business Registry
-- **Where**: `src/lib/naics.ts` (used by `NaicsCombobox` in the incorporation wizard and the other registration forms)
-- **Symptom**: The list is the complete NAICS Canada 2022 Version 1.0 (923 six-digit codes), the same Statistics Canada list the extra-provincial form links to. Ontario's published form instructions could not be read by automated tools, so it is not confirmed that the Ontario Business Registry accepts the 2022 version and not the 2017 one. The two differ mainly in retail (44-45) and information (51) codes.
-- **Impact**: If Ontario still uses 2017 codes, a customer could pick a 2022-only code that staff must convert when filing. Staff file manually, so no order fails.
-- **Why not fixed yet**: Needs the owner to compare one or two retail codes (for example 459210 Book retailers and news dealers) against the registry's own NAICS search the next time they file.
-- **Logged**: 2026-11-29
-
 ### [Severity: medium] Extra-provincial page copy still offers every province; the form is Ontario only
 - **Where**: [serviceContent/extra-provincial.ts](src/lib/serviceContent/extra-provincial.ts) (EN/FR/ES body + FAQ, e.g. "Ontario corporations expanding into another province, such as Quebec, British Columbia or Alberta"), the hero description and Stripe line description in [registrationServices.ts](src/lib/registrationServices.ts) ("another Canadian province"), the `seo.extraProvincial` title/description in `messages/*.json`, and the Alberta extra-provincial guide that links to this page.
 - **Symptom**: The page says Korporex registers a corporation in the province the customer chooses. Since 2026-11-27 the form only accepts Ontario as the target and no longer accepts an Ontario corporation.
@@ -227,6 +220,7 @@
 - **Logged**: 2026-04-21
 
 ## Resolved
+- 2026-11-29 — NAICS list version not confirmed against the Ontario Business Registry — Ontario's own form instructions (5288E, dated 2024/02) send filers to Statistics Canada catalogue 12-501-X to pick their code; that catalogue's current edition is NAICS Canada 2022 Version 1.0, the edition `src/lib/naics.ts` is generated from. The registry's online search itself was not viewed.
 
 - **2026-11-16** — Owner-only Registered Office emails (weekly digest, [OFFICE] moving alert, [PAID] alert) used the client footer "You are receiving this because your corporation uses a Korporex registered office address", so the owner read the empty Monday digest as a weekly email going to customers. Digest removed at owner's request; [officeRenewalEmails.ts](src/lib/officeRenewalEmails.ts) `shell()` now requires an `audience` and owner emails carry an "internal, clients do not receive this" footer.
 - **2026-06-30** — Dashboard order detail never showed the registered-office add-on. [orders/[sessionId]/page.tsx](src/app/(private)/dashboard/orders/[sessionId]/page.tsx) gated the row on `md.regOfficeAddon === "true" || === "yes"`, but the Stripe metadata value is only ever `"none"` / `"korporex"` / `"burlington"` — so the row never rendered for any order. Fixed while adding the Burlington tier: now renders the actual location label (e.g. "Greater Toronto Area (12 mo, non-refundable)") via `REG_OFFICE_OPTIONS`, guarded by an `in REG_OFFICE_OPTIONS` check.

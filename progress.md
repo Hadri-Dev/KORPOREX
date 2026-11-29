@@ -1,6 +1,11 @@
 # Progress
 
 ## Log
+### 2026-11-29 (latest) - Confirmed the NAICS list is the one Ontario points filers to
+- Owner asked whether the Korporex list matches the Ontario Business Registry. Read Ontario's form instructions (5288E, 2024/02): "Please refer to the NAICS link and select the code that best describes the main activity of your business". The link is Statistics Canada catalogue 12-501-X, whose current edition is NAICS Canada 2022 Version 1.0, the same edition [naics.ts](src/lib/naics.ts) is generated from. No code change.
+- Moved the "version not confirmed" entry in known-issues.md to Resolved. Not verified: the registry's online search screen itself (needs a login).
+- Next: Statistics Canada plans NAICS Canada 2027 for January 2027; regenerate the list when Ontario's link moves to it.
+
 ### 2026-11-29 (later) - NAICS list replaced with the complete official list
 - Owner asked for the NAICS codes to match Ontario's. [naics.ts](src/lib/naics.ts) was a hand-picked 368 codes; it is now all 923 six-digit industries of NAICS Canada 2022 Version 1.0, generated from the Statistics Canada structure file (URL in the file header), which is the list the extra-provincial form already links to. Titles and sector names are Statistics Canada's wording, unchanged.
 - The old list was wrong in places: 55 codes do not exist in the 2022 version (mostly retired retail 44x/45x and publishing 51x codes, for example 448110 Men's clothing stores and 511210 Software publishers) and several had the wrong title for their code (for example 488511 was labelled "Marine cargo handling" but is Marine shipping agencies; 711511 was labelled "Independent artists, writers and performers" but is Independent visual artists and artisans).
