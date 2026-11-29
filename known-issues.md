@@ -2,6 +2,13 @@
 
 ## Open
 
+### [Severity: low] NAICS list version is not confirmed against the Ontario Business Registry
+- **Where**: `src/lib/naics.ts` (used by `NaicsCombobox` in the incorporation wizard and the other registration forms)
+- **Symptom**: The list is the complete NAICS Canada 2022 Version 1.0 (923 six-digit codes), the same Statistics Canada list the extra-provincial form links to. Ontario's published form instructions could not be read by automated tools, so it is not confirmed that the Ontario Business Registry accepts the 2022 version and not the 2017 one. The two differ mainly in retail (44-45) and information (51) codes.
+- **Impact**: If Ontario still uses 2017 codes, a customer could pick a 2022-only code that staff must convert when filing. Staff file manually, so no order fails.
+- **Why not fixed yet**: Needs the owner to compare one or two retail codes (for example 459210 Book retailers and news dealers) against the registry's own NAICS search the next time they file.
+- **Logged**: 2026-11-29
+
 ### [Severity: medium] Extra-provincial page copy still offers every province; the form is Ontario only
 - **Where**: [serviceContent/extra-provincial.ts](src/lib/serviceContent/extra-provincial.ts) (EN/FR/ES body + FAQ, e.g. "Ontario corporations expanding into another province, such as Quebec, British Columbia or Alberta"), the hero description and Stripe line description in [registrationServices.ts](src/lib/registrationServices.ts) ("another Canadian province"), the `seo.extraProvincial` title/description in `messages/*.json`, and the Alberta extra-provincial guide that links to this page.
 - **Symptom**: The page says Korporex registers a corporation in the province the customer chooses. Since 2026-11-27 the form only accepts Ontario as the target and no longer accepts an Ontario corporation.
@@ -23,7 +30,7 @@
 - **Logged**: 2026-11-27
 
 ### [Severity: low] `next lint` fails with 30 pre-existing errors after the Next.js 16 / React 19 upgrade
-- **Where**: `eslint-config-next` 16.4.6 enables two new rules that flag existing code: `react-hooks/set-state-in-effect` (`src/components/NaicsCombobox.tsx:73`, `src/components/RotatingWords.tsx:38`, `src/components/dashboard/seo/SeoPageShell.tsx:47`, plus others reported by the full lint run) and the React Compiler's "incompatible library" check on `react-hook-form`'s `watch()` (`src/components/wizard/AnnualResolutionWizard.tsx:437`). Two more components use `window.location.href` for internal navigation (`src/components/dashboard/Sidebar.tsx:82`, `src/components/dashboard/TopBar.tsx:12`) — these are warnings, not errors.
+- **Where**: `eslint-config-next` 16.4.6 enables two new rules that flag existing code: `react-hooks/set-state-in-effect` (`src/components/RotatingWords.tsx:38`, `src/components/dashboard/seo/SeoPageShell.tsx:47`, plus others reported by the full lint run) and the React Compiler's "incompatible library" check on `react-hook-form`'s `watch()` (`src/components/wizard/AnnualResolutionWizard.tsx:437`). Two more components use `window.location.href` for internal navigation (`src/components/dashboard/Sidebar.tsx:82`, `src/components/dashboard/TopBar.tsx:12`) — these are warnings, not errors.
 - **Symptom**: `npm run lint` exits non-zero (30 errors, 32 warnings). `npm run build` is unaffected — it compiles and type-checks cleanly.
 - **Impact**: None in production; this only blocks `next lint` / CI lint gates if one exists. The flagged `setState`-in-effect patterns are a real (if minor) anti-pattern — each causes one extra render on mount/update, not a correctness bug.
 - **Why not fixed yet**: Out of scope for the Next.js 16 security upgrade (2026-11-25) — fixing these means restructuring hook logic in several unrelated components, which deserves its own pass rather than being bundled into a CVE patch.

@@ -1,6 +1,13 @@
 # Progress
 
 ## Log
+### 2026-11-29 (later) - NAICS list replaced with the complete official list
+- Owner asked for the NAICS codes to match Ontario's. [naics.ts](src/lib/naics.ts) was a hand-picked 368 codes; it is now all 923 six-digit industries of NAICS Canada 2022 Version 1.0, generated from the Statistics Canada structure file (URL in the file header), which is the list the extra-provincial form already links to. Titles and sector names are Statistics Canada's wording, unchanged.
+- The old list was wrong in places: 55 codes do not exist in the 2022 version (mostly retired retail 44x/45x and publishing 51x codes, for example 448110 Men's clothing stores and 511210 Software publishers) and several had the wrong title for their code (for example 488511 was labelled "Marine cargo handling" but is Marine shipping agencies; 711511 was labelled "Independent artists, writers and performers" but is Independent visual artists and artisans).
+- [NaicsCombobox.tsx](src/components/NaicsCombobox.tsx): footer now says "codes", not "common codes". Also fixed its `react-hooks/set-state-in-effect` lint error (the highlighted row is now reset in the handlers, not in an effect); removed it from the lint entry in known-issues.md. Removed the unused `NAICS_SECTORS` export.
+- Verified: generator checks (923 unique six-digit codes, every one mapped to a sector); `npx tsc --noEmit`, eslint on both files and `npm run build` clean. Not verified: the search box in a browser, and whether the Ontario Business Registry uses the 2022 or the 2017 version (logged in known-issues.md).
+- Next: owner confirms the version against the Ontario registry's own NAICS search.
+
 ### 2026-11-29 - NAICS 522329 added to the incorporation wizard
 - Owner could not find 522329 in the step 3 "Primary activity" search. Added `522329 Other financial transactions processing and clearing house activities` (Finance and Insurance) to the curated list in [naics.ts](src/lib/naics.ts). Every form that uses `NaicsCombobox` picks it up; the API only checks the code's length, so nothing else changed.
 - Verified: title checked against the ISED Canadian Industry Statistics page for 522329; `npx tsc --noEmit` clean. Not verified: the search in a browser.

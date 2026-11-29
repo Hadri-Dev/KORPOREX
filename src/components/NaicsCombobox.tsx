@@ -20,21 +20,21 @@ const COPY = {
     search: "Search by code, keyword, or sector…",
     noMatches: "No matches. Try a different keyword.",
     footer: "Canadian NAICS 2022",
-    common: "common codes",
+    common: "codes",
   },
   fr: {
     clear: "Effacer la sélection",
     search: "Recherchez par code, mot-clé ou secteur…",
     noMatches: "Aucun résultat. Essayez un autre mot-clé.",
     footer: "SCIAN Canada 2022",
-    common: "codes courants",
+    common: "codes",
   },
   es: {
     clear: "Borrar la selección",
     search: "Busque por código, palabra clave o sector…",
     noMatches: "No hay resultados. Pruebe con otra palabra clave.",
     footer: "NAICS Canadá 2022",
-    common: "códigos comunes",
+    common: "códigos",
   },
 } as const;
 
@@ -44,6 +44,12 @@ export default function NaicsCombobox({ value, onChange, placeholder, error }: P
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
+
+  // The highlighted row goes back to the top whenever the list closes or the query changes.
+  function close() {
+    setOpen(false);
+    setActiveIdx(0);
+  }
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -63,15 +69,12 @@ export default function NaicsCombobox({ value, onChange, placeholder, error }: P
     function onDocClick(e: MouseEvent) {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         setOpen(false);
+        setActiveIdx(0);
       }
     }
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
   }, [open]);
-
-  useEffect(() => {
-    setActiveIdx(0);
-  }, [query, open]);
 
   function handleKey(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "ArrowDown") {
@@ -85,20 +88,21 @@ export default function NaicsCombobox({ value, onChange, placeholder, error }: P
       const pick = results[activeIdx];
       if (pick) pickCode(pick);
     } else if (e.key === "Escape") {
-      setOpen(false);
+      close();
     }
   }
 
   function pickCode(c: NaicsCode) {
     onChange(c.code, c);
     setQuery("");
-    setOpen(false);
+    close();
     inputRef.current?.blur();
   }
 
   function clear() {
     onChange("", null);
     setQuery("");
+    setActiveIdx(0);
     setOpen(true);
     inputRef.current?.focus();
   }
@@ -142,7 +146,10 @@ export default function NaicsCombobox({ value, onChange, placeholder, error }: P
             <input
               ref={inputRef}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActiveIdx(0);
+              }}
               onFocus={() => setOpen(true)}
               onKeyDown={handleKey}
               placeholder={
