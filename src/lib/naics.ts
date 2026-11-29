@@ -215,6 +215,7 @@ export const NAICS_CODES: NaicsCode[] = [
   { code: "522220", title: "Sales financing", sector: "Finance and Insurance" },
   { code: "522291", title: "Consumer lending", sector: "Finance and Insurance" },
   { code: "522310", title: "Mortgage and non-mortgage loan brokers", sector: "Finance and Insurance" },
+  { code: "522329", title: "Other financial transactions processing and clearing house activities", sector: "Finance and Insurance" },
   { code: "523110", title: "Investment banking and securities dealing", sector: "Finance and Insurance" },
   { code: "523120", title: "Securities brokerage", sector: "Finance and Insurance" },
   { code: "523930", title: "Investment advice", sector: "Finance and Insurance" },

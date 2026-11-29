@@ -1,6 +1,16 @@
 # Progress
 
 ## Log
+### 2026-11-29 - NAICS 522329 added to the incorporation wizard
+- Owner could not find 522329 in the step 3 "Primary activity" search. Added `522329 Other financial transactions processing and clearing house activities` (Finance and Insurance) to the curated list in [naics.ts](src/lib/naics.ts). Every form that uses `NaicsCombobox` picks it up; the API only checks the code's length, so nothing else changed.
+- Verified: title checked against the ISED Canadian Industry Statistics page for 522329; `npx tsc --noEmit` clean. Not verified: the search in a browser.
+- Next: none.
+
+### 2026-11-27 (evening) - DNS TXT record for the ChatGPT Business Hub claim
+- Owner is claiming the Korporex Business Solutions listing in ChatGPT's Business Hub. Verification is by DNS, not a site file: the owner added TXT `openai-business-claim.korporex.ca` = `openai-business-claim=E5Hbn-...` in Vercel > Domains > korporex.ca > DNS Records. No code or other DNS records changed.
+- Verified: the record resolves with the exact value on Vercel's nameserver, Google (8.8.8.8) and Cloudflare (1.1.1.1).
+- Next: owner clicks Verify in ChatGPT before the claim expires (2026-11-28 5:40 PM Toronto). Keep the record in place afterwards unless OpenAI says it can be removed.
+
 ### 2026-11-27 (later) - Services page tile reads "Extra-Provincial Registration - Ontario"
 - Owner asked for "Ontario" beside the tile name, matching the other Registrations rows. Changed the EN/FR/ES labels in [services/page.tsx](src/app/[locale]/services/page.tsx) (FR/ES use "(Ontario)" like their neighbours).
 - Verified: `npx tsc --noEmit` clean. Not verified: rendered in a browser.
