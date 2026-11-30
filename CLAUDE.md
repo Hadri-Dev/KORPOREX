@@ -247,7 +247,7 @@ src/
 
 The NAICS code a customer picks must be one the Ontario Business Registry accepts. Ontario has no list of its own: its form instructions send filers to Statistics Canada catalogue 12-501-X, so `src/lib/naics.ts` is generated from that catalogue's current edition and never hand-edited.
 
-- **Every month** (owner's standing rule, 2026-11-29; the cloud scheduled task "Korporex monthly NAICS check" runs it on the 1st, https://claude.ai/code/routines/trig_01ADCN73WSfBJfJGicqzFap9): run `node scripts/sync-naics.mjs --check`. "In sync" means nothing to do.
+- **Every month** (owner's standing rule, 2026-11-29; the GitHub workflow `.github/workflows/naics-sync.yml` does this on the 1st and emails the repo owner if it fails): run `node scripts/sync-naics.mjs --check`. "In sync" means nothing to do.
 - If it reports differences, run `node scripts/sync-naics.mjs` to rewrite the list, then `npx tsc --noEmit`, log the added / removed / renamed codes in progress.md, commit and push.
 - If Statistics Canada has published a newer edition of catalogue 12-501-X (NAICS Canada 2027 is planned for January 2027), update `SOURCE_URL` and `EDITION` in the script and the "NAICS 2022" footer text in `NaicsCombobox.tsx`, then regenerate.
 - To add a code by request: do not. If it is a real code it is already in the list; if it is missing, the list is out of date, so sync it.

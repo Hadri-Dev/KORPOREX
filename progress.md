@@ -4,7 +4,9 @@
 ### 2026-11-29 (night) - Monthly NAICS check against the list Ontario uses
 - Owner's standing rule: every month, compare the Korporex NAICS list with the Ontario Business Registry's and update Korporex if anything changed. Ontario's registry search needs a login and Ontario publishes no list of its own, so the check compares against the Statistics Canada catalogue Ontario's form instructions link to.
 - New [scripts/sync-naics.mjs](scripts/sync-naics.mjs): downloads the official file and either reports differences (`--check`, exit 1) or rewrites the generated part of [naics.ts](src/lib/naics.ts). It refuses a download that is malformed or has fewer than 800 industries. The rule and steps are in CLAUDE.md under "Keep the NAICS list in step with Ontario".
-- A cloud scheduled task ("Korporex monthly NAICS check", https://claude.ai/code/routines/trig_01ADCN73WSfBJfJGicqzFap9) runs the check on the 1st of each month at 14:00 UTC and commits only when the list changed. It has no connectors attached.
+- The GitHub workflow [naics-sync.yml](.github/workflows/naics-sync.yml) runs the check on the 1st of each month at 14:23 UTC. Unchanged list: no commit. Changed list: it rewrites naics.ts, type-checks, adds a progress.md entry, commits and pushes. A failed run emails the repo owner.
+- A Claude cloud scheduled task was tried first and failed its test run: the cloud sandbox blocks www.statcan.gc.ca. It is disabled (https://claude.ai/code/routines/trig_01ADCN73WSfBJfJGicqzFap9); the owner can delete it there.
+- Verified: a manual run of the workflow on GitHub printed "In sync: 923 codes" and made no commit. Not verified: the workflow's changed-list path (type-check, progress entry, commit, push), which only runs when Statistics Canada changes the list.
 - Verified: `--check` reports "In sync: 923 codes"; a regenerate changed only the header comment; `npx tsc --noEmit` and eslint on the script clean.
 - Next: see the first scheduled run's result; switch edition when NAICS Canada 2027 is published.
 
