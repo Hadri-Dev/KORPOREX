@@ -1,6 +1,13 @@
 # Progress
 
 ## Log
+### 2026-11-29 (night) - Monthly NAICS check against the list Ontario uses
+- Owner's standing rule: every month, compare the Korporex NAICS list with the Ontario Business Registry's and update Korporex if anything changed. Ontario's registry search needs a login and Ontario publishes no list of its own, so the check compares against the Statistics Canada catalogue Ontario's form instructions link to.
+- New [scripts/sync-naics.mjs](scripts/sync-naics.mjs): downloads the official file and either reports differences (`--check`, exit 1) or rewrites the generated part of [naics.ts](src/lib/naics.ts). It refuses a download that is malformed or has fewer than 800 industries. The rule and steps are in CLAUDE.md under "Keep the NAICS list in step with Ontario".
+- A cloud scheduled task runs the check on the 1st of each month and commits only when the list changed.
+- Verified: `--check` reports "In sync: 923 codes"; a regenerate changed only the header comment; `npx tsc --noEmit` and eslint on the script clean.
+- Next: see the first scheduled run's result; switch edition when NAICS Canada 2027 is published.
+
 ### 2026-11-29 (latest) - Confirmed the NAICS list is the one Ontario points filers to
 - Owner asked whether the Korporex list matches the Ontario Business Registry. Read Ontario's form instructions (5288E, 2024/02): "Please refer to the NAICS link and select the code that best describes the main activity of your business". The link is Statistics Canada catalogue 12-501-X, whose current edition is NAICS Canada 2022 Version 1.0, the same edition [naics.ts](src/lib/naics.ts) is generated from. No code change.
 - Moved the "version not confirmed" entry in known-issues.md to Resolved. Not verified: the registry's online search screen itself (needs a login).

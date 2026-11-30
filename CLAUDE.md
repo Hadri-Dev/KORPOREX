@@ -243,6 +243,15 @@ src/
 - Fixed navbar is 72px (`h-[72px]`) — all pages include `pt-[72px]` in main content
 - Use serif font with `font-serif` class (Playfair Display), body uses default sans
 
+### Keep the NAICS list in step with Ontario (monthly rule)
+
+The NAICS code a customer picks must be one the Ontario Business Registry accepts. Ontario has no list of its own: its form instructions send filers to Statistics Canada catalogue 12-501-X, so `src/lib/naics.ts` is generated from that catalogue's current edition and never hand-edited.
+
+- **Every month** (owner's standing rule, 2026-11-29; a cloud scheduled task runs it on the 1st): run `node scripts/sync-naics.mjs --check`. "In sync" means nothing to do.
+- If it reports differences, run `node scripts/sync-naics.mjs` to rewrite the list, then `npx tsc --noEmit`, log the added / removed / renamed codes in progress.md, commit and push.
+- If Statistics Canada has published a newer edition of catalogue 12-501-X (NAICS Canada 2027 is planned for January 2027), update `SOURCE_URL` and `EDITION` in the script and the "NAICS 2022" footer text in `NaicsCombobox.tsx`, then regenerate.
+- To add a code by request: do not. If it is a real code it is already in the list; if it is missing, the list is out of date, so sync it.
+
 ## Key Constraints & Patterns
 
 1. **Forms POST to API routes** — `/api/contact` for contact/hero, `/api/incorporate` for the wizard. Routes live in `src/app/api/*/route.ts`.
