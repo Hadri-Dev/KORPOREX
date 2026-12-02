@@ -36,7 +36,7 @@ const en: Article = {
     "A corporation from another province, or a federal corporation, that carries on business in Ontario registers by filing an Initial Return within 60 days. Only corporations from outside Canada need a licence. Here is how Ontario's rules work.",
   metaTitle: "Extra-Provincial Registration in Ontario | Korporex",
   metaDescription:
-    "Extra-provincial registration in Ontario: who must register, the 60-day Initial Return, when a $330 licence applies, agent for service rules and ongoing filings.",
+    "Extra-provincial registration in Ontario: who must register, the 60-day Initial Return, when a $330 licence applies, agent for service rules and later filings.",
   readTime: "7 min read",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,
@@ -191,7 +191,7 @@ const fr: Article = {
     "Une société d'une autre province, ou une société fédérale, qui exerce ses activités en Ontario s'enregistre en déposant un rapport initial dans les 60 jours. Seules les sociétés constituées hors du Canada ont besoin d'un permis. Voici les règles ontariennes.",
   metaTitle: "Enregistrement extraprovincial en Ontario | Korporex",
   metaDescription:
-    "Enregistrement extraprovincial en Ontario : qui doit s'enregistrer, le rapport initial de 60 jours, le permis de 330 $, le mandataire aux fins de signification et les dépôts continus.",
+    "Enregistrement extraprovincial en Ontario : qui doit s'enregistrer, rapport initial de 60 jours, permis de 330 $ et mandataire aux fins de signification.",
   readTime: "7 min de lecture",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,
@@ -346,7 +346,7 @@ const es: Article = {
     "Una sociedad de otra provincia, o una sociedad federal, que realiza actividades comerciales en Ontario se registra presentando una declaración inicial dentro de los 60 días. Solo las sociedades constituidas fuera de Canadá necesitan una licencia. Así funcionan las reglas de Ontario.",
   metaTitle: "Registro extraprovincial en Ontario | Korporex",
   metaDescription:
-    "Registro extraprovincial en Ontario: quién debe registrarse, la declaración inicial de 60 días, la licencia de $330, el agente para notificaciones y las presentaciones posteriores.",
+    "Registro extraprovincial en Ontario: quién debe registrarse, la declaración inicial de 60 días, la licencia de $330 y el agente para notificaciones.",
   readTime: "7 min de lectura",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,

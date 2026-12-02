@@ -1439,7 +1439,7 @@ export const articles: Article[] = [
     title: "Comment enregistrer une entreprise individuelle en Ontario",
     excerpt:
       "Enregistrer une entreprise individuelle en Ontario est rapide et peu coûteux. Voici quand vous devez vous enregistrer, comment le faire et ce qui suit.",
-    metaTitle: "Entreprise individuelle en Ontario | Korporex",
+    metaTitle: "Enregistrer une entreprise individuelle en Ontario | Korporex",
     metaDescription:
       "Comment enregistrer une entreprise individuelle en Ontario : quand c'est requis, enregistrer un nom commercial via ServiceOntario, le coût et les étapes.",
     readTime: "5 min de lecture",
@@ -3462,7 +3462,7 @@ export const articles: Article[] = [
     title: "Votre dénomination sociale a été refusée. Et maintenant ?",
     excerpt:
       "Un rapport NUANS propre et un nom refusé ne sont pas contradictoires. Voici les quatre motifs sur lesquels les examinateurs refusent réellement, et les cinq voies de sortie, dont celle à laquelle presque personne ne pense.",
-    metaTitle: "Dénomination sociale refusée au Canada : que faire | Korporex",
+    metaTitle: "Dénomination refusée au Canada : que faire | Korporex",
     metaDescription:
       "Pourquoi Corporations Canada ou un registre provincial refuse une dénomination malgré un rapport NUANS propre, et cinq voies pour la faire approuver.",
     readTime: "8 min de lecture",
@@ -3681,7 +3681,7 @@ export const articles: Article[] = [
     title: "Le rechazaron la denominación social. ¿Y ahora qué?",
     excerpt:
       "Un informe NUANS limpio y un nombre rechazado no son contradictorios. Estos son los cuatro motivos por los que los examinadores rechazan de verdad, y las cinco vías de salida, incluida la que casi nadie considera.",
-    metaTitle: "Denominación social rechazada en Canadá: qué hacer | Korporex",
+    metaTitle: "Denominación rechazada en Canadá: qué hacer | Korporex",
     metaDescription:
       "Por qué Corporations Canada o un registro provincial rechaza una denominación social pese a un informe NUANS limpio, y las cinco vías para aprobar un nombre.",
     readTime: "8 min de lectura",

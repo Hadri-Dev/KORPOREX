@@ -676,7 +676,7 @@
     },
     "corporationProfileReport": {
       "title": "Order a Corporation Profile Report | Korporex",
-      "description": "Get the official Ontario Business Registry Corporation Profile Report for any Ontario or federal corporation, emailed to you as a PDF. $19.99 flat, no tax added."
+      "description": "Get the official Ontario Business Registry Corporation Profile Report for any Ontario or federal corporation, emailed as a PDF. $19.99 flat, no tax added."
     },
     "dissolveBusiness": {
       "title": "Dissolve a Corporation in Canada | Korporex",
@@ -704,7 +704,7 @@
     },
     "incorporationCost": {
       "title": "Cost to Incorporate in Canada (Federal & Ontario) | Korporex",
-      "description": "Government fees to incorporate federally ($200) or in Ontario ($300), line by line with official sources. Free calculator, verified fees, NUANS and annual costs."
+      "description": "Government fees to incorporate federally ($200) or in Ontario ($300), line by line with official sources. Free calculator, plus NUANS and annual costs."
     }
   },
   "officeRenewal": {

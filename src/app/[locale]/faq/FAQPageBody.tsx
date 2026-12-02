@@ -25,7 +25,8 @@ function AccordionItem({ q, a }: FAQ) {
           className={`text-gray-400 shrink-0 mt-0.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
       </button>
-      {open && <p className="text-sm text-gray-600 leading-relaxed pb-5 pr-8">{a}</p>}
+      {/* Always in the HTML (hidden when closed) so search engines can read every answer. */}
+      <p className={`text-sm text-gray-600 leading-relaxed pb-5 pr-8 ${open ? "" : "hidden"}`}>{a}</p>
     </div>
   );
 }
@@ -33,9 +34,6 @@ function AccordionItem({ q, a }: FAQ) {
 export default function FAQPageBody() {
   const t = useTranslations("faq");
   const [activeCategory, setActiveCategory] = useState(0);
-
-  const activeKey = CATEGORY_KEYS[activeCategory];
-  const activeItems = t.raw(`categories.${activeKey}.items`) as FAQ[];
 
   return (
     <>
@@ -81,14 +79,19 @@ export default function FAQPageBody() {
 
           {/* Questions */}
           <div className="md:col-span-3">
-            <h2 className="font-serif text-2xl font-bold text-navy-900 mb-6 pb-4 border-b border-gray-200">
-              {t(`categories.${activeKey}.title`)}
-            </h2>
-            <div>
-              {activeItems.map((item) => (
-                <AccordionItem key={item.q} {...item} />
-              ))}
-            </div>
+            {/* Every category is rendered; inactive ones are hidden, not left out of the HTML. */}
+            {CATEGORY_KEYS.map((key, idx) => (
+              <div key={key} className={activeCategory === idx ? "" : "hidden"}>
+                <h2 className="font-serif text-2xl font-bold text-navy-900 mb-6 pb-4 border-b border-gray-200">
+                  {t(`categories.${key}.title`)}
+                </h2>
+                <div>
+                  {(t.raw(`categories.${key}.items`) as FAQ[]).map((item) => (
+                    <AccordionItem key={item.q} {...item} />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

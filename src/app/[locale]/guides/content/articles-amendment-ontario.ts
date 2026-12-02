@@ -27,9 +27,9 @@ const en: Article = {
   title: "Articles of Amendment in Ontario: When You Need Them and How to File",
   excerpt:
     "Changing an Ontario corporation's name, share structure or number of directors means filing Articles of Amendment. Here is what they cover, the shareholder approval required, the $150 government fee, and how the filing works.",
-  metaTitle: "Articles of Amendment Ontario: Approval, Fee and Filing | Korporex",
+  metaTitle: "Articles of Amendment Ontario: Fee and Filing | Korporex",
   metaDescription:
-    "Articles of Amendment change an Ontario corporation's name, share classes or number of directors. The special resolution, NUANS rules, $150 fee and filing steps.",
+    "Articles of Amendment change an Ontario corporation's name, share classes or number of directors. Special resolution, NUANS rules, $150 fee and filing steps.",
   readTime: "6 min read",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,
@@ -146,9 +146,9 @@ const fr: Article = {
   title: "Statuts de modification en Ontario : quand en avez-vous besoin et comment les déposer",
   excerpt:
     "Changer la dénomination, la structure du capital ou le nombre d'administrateurs d'une société ontarienne exige le dépôt de statuts de modification. Voici ce qu'ils couvrent, l'approbation requise des actionnaires, les frais de 150 $ et le déroulement du dépôt.",
-  metaTitle: "Statuts de modification en Ontario : approbation, frais et dépôt | Korporex",
+  metaTitle: "Statuts de modification en Ontario : dépôt | Korporex",
   metaDescription:
-    "Les statuts de modification changent la dénomination, les catégories d'actions ou le nombre d'administrateurs d'une société ontarienne. Résolution spéciale, NUANS, frais de 150 $ et étapes.",
+    "Les statuts de modification changent la dénomination, les catégories d'actions ou le nombre d'administrateurs. Résolution spéciale, NUANS et frais de 150 $.",
   readTime: "6 min de lecture",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,
@@ -265,9 +265,9 @@ const es: Article = {
   title: "Estatutos de modificación en Ontario: cuándo se necesitan y cómo presentarlos",
   excerpt:
     "Cambiar el nombre, la estructura de acciones o el número de directores de una sociedad de Ontario exige presentar estatutos de modificación (Articles of Amendment). Esto es lo que cubren, la aprobación de los accionistas, la tasa de 150 $ y cómo se presentan.",
-  metaTitle: "Estatutos de modificación en Ontario: aprobación, tasa y trámite | Korporex",
+  metaTitle: "Estatutos de modificación en Ontario: trámite | Korporex",
   metaDescription:
-    "Los estatutos de modificación (Articles of Amendment) cambian el nombre, las clases de acciones o el número de directores de una sociedad de Ontario. Resolución especial, NUANS, tasa de 150 $ y pasos.",
+    "Los estatutos de modificación cambian el nombre, las clases de acciones o el número de directores en Ontario. Resolución especial, NUANS y tasa de 150 $.",
   readTime: "6 min de lectura",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,

@@ -2,6 +2,20 @@
 
 ## Open
 
+### [Severity: low] `/legal-consultation` is in the sitemap and indexable but nothing links to it
+- **Where**: [sitemap.ts](src/app/sitemap.ts), `/legal-consultation` in en/fr/es. The only links are inside the incorporation wizard, which a crawler does not reach.
+- **Symptom**: Three orphan pages in the sitemap. Google can still index them and send visitors straight to a page the owner chose not to promote (2026-11-20).
+- **Impact**: Small. A mixed signal to search engines, and visitors can land on the consultation page from search.
+- **Why not fixed yet**: Owner decision, raised 2026-11-20 and again 2026-12-01: remove from the sitemap and mark noindex, or leave as is.
+- **Logged**: 2026-12-01
+
+### [Severity: low] Corporation Profile Report page has a single internal link
+- **Where**: `/services/corporation-profile-report` (en/fr/es). Only the services index links to it; no guide or other service page does.
+- **Symptom**: Flagged by the 2026-12-01 crawl and by Ahrefs ("only one incoming internal link"). Amalgamation, continuance and dissolution have three each.
+- **Impact**: The page gets little internal authority, so it is unlikely to rank.
+- **Why not fixed yet**: No guide currently mentions the report in a sentence that can carry a link, so a fix means new copy in three languages (for example in the bank account and annual return guides).
+- **Logged**: 2026-12-01
+
 ### [Severity: medium] Extra-provincial page copy still offers every province; the form is Ontario only
 - **Where**: [serviceContent/extra-provincial.ts](src/lib/serviceContent/extra-provincial.ts) (EN/FR/ES body + FAQ, e.g. "Ontario corporations expanding into another province, such as Quebec, British Columbia or Alberta"), the hero description and Stripe line description in [registrationServices.ts](src/lib/registrationServices.ts) ("another Canadian province"), the `seo.extraProvincial` title/description in `messages/*.json`, and the Alberta extra-provincial guide that links to this page.
 - **Symptom**: The page says Korporex registers a corporation in the province the customer chooses. Since 2026-11-27 the form only accepts Ontario as the target and no longer accepts an Ontario corporation.

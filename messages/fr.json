@@ -676,7 +676,7 @@
     },
     "corporationProfileReport": {
       "title": "Commandez un rapport de profil de société | Korporex",
-      "description": "Obtenez le rapport de profil officiel du Registre des entreprises de l'Ontario pour toute société ontarienne ou fédérale, envoyé par courriel en PDF. 19,99 $ forfaitaire, sans taxe."
+      "description": "Rapport de profil officiel du Registre des entreprises de l'Ontario pour toute société ontarienne ou fédérale, envoyé en PDF par courriel. 19,99 $, sans taxe."
     },
     "dissolveBusiness": {
       "title": "Dissoudre une société au Canada | Korporex",
@@ -703,7 +703,7 @@
       "description": "Utilisez un bureau Korporex au centre-ville de Toronto ou à Burlington comme siège social. Nous déposons le changement et numérisons votre courrier chaque mois."
     },
     "incorporationCost": {
-      "title": "Coût de constitution au Canada (fédéral et Ontario) | Korporex",
+      "title": "Coût pour constituer une société au Canada | Korporex",
       "description": "Droits gouvernementaux pour constituer une société fédérale (200 $) ou ontarienne (300 $), poste par poste avec sources officielles. Calculateur gratuit."
     }
   },

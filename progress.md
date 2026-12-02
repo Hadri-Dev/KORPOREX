@@ -1,6 +1,19 @@
 # Progress
 
 ## Log
+### 2026-12-01 (later) - Technical SEO audit of the live site, three fixes
+- Owner asked for the technical audit. Crawled korporex.ca from the sitemap and every internal link (247 URLs) and read the Ahrefs Site Audit of the same day (health score 100, 0 errors).
+- Clean: every URL returns 200; no broken internal links and no internal links to redirects; all 204 sitemap URLs are indexable with a self canonical; no indexable page is missing from the sitemap; every page has one H1, a title, a description, an Open Graph image and structured data; no image lacks alt text; `lang` and hreflang are consistent on translated pages. Ahrefs reports no page with poor Core Web Vitals and one "slow page".
+- Fixed:
+  - [FAQPageBody.tsx](src/app/[locale]/faq/FAQPageBody.tsx): the FAQ page's answers were only added to the page on click, and only the first category was rendered, so the HTML Google received had 170 words and no answers. All five categories and all 23 answers are now in the HTML and hidden with CSS until opened. The page looks and behaves the same.
+  - 9 meta titles over 60 characters and 15 meta descriptions over 160 shortened (EN/FR/ES), in `messages/*.json`, [articles.ts](src/app/[locale]/guides/articles.ts) and four files under `guides/content/`. Facts and fees in them are unchanged.
+  - Duplicate French title: the sole proprietorship guide and the sole proprietorship service page were both "Entreprise individuelle en Ontario | Korporex". The guide is now "Enregistrer une entreprise individuelle en Ontario | Korporex".
+- Verified: `npx tsc --noEmit`, eslint on the FAQ file and `npm run build` clean; the built `faq.html` for en/fr/es each contains 23 answers. Not verified: the FAQ page clicked through in a browser.
+- Not checked: Google PageSpeed (the free API's shared daily quota was used up) and Google's own index coverage report (needs Search Console access).
+- Left as is, by design: `/order`, `/privacy-policy` and `/terms-of-service` are English only, so their /fr and /es versions point their canonical at the English page; `/incorporate?package=...` and `/guides?page=N` canonicalize to the base page.
+- Logged in known-issues.md: `/legal-consultation` has no internal links but is in the sitemap; `/services/corporation-profile-report` has one internal link.
+- Next: owner decisions in known-issues.md (legal consultation noindex, extra-provincial copy, Annual Resolution pages); run PageSpeed on another day.
+
 ### 2026-12-01 - SEO: titles and one internal link retuned from Search Console data
 - Reviewed Search Console (via the Ahrefs project) for 2026-11-02 to 2026-11-29 and the last 90 days. Whole site: about 7 clicks in 28 days. One page carries almost everything: the GST/HST confirmation guide (3,965 impressions, 5 clicks, average position 13, often 5 to 10). Most other pages sit at positions 20 to 80. Live canonical and hreflang tags were checked on four pages and are correct, so the gap is authority (backlinks), not tags.
 - Changes, all in [articles.ts](src/app/[locale]/guides/articles.ts):

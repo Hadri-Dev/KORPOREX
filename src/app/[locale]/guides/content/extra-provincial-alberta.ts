@@ -37,7 +37,7 @@ const en: Article = {
     "A corporation incorporated outside Alberta must register in Alberta before or within 30 days after it starts carrying on business there. Here is who has to register, what it costs, the documents involved and the filings that follow.",
   metaTitle: "Alberta Extra-Provincial Registration | Korporex",
   metaDescription:
-    "Alberta extra-provincial registration: the 30-day deadline, the $291.75 government fee, NUANS and agent for service rules, required documents and annual returns.",
+    "Alberta extra-provincial registration: the 30-day deadline, the $291.75 government fee, NUANS and agent for service rules, documents and annual returns.",
   readTime: "7 min read",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,
@@ -191,7 +191,7 @@ const fr: Article = {
     "Une société constituée hors de l'Alberta doit s'y enregistrer avant de commencer à y exercer ses activités ou dans les 30 jours suivants. Voici qui doit s'enregistrer, ce que cela coûte, les documents requis et les dépôts qui suivent.",
   metaTitle: "Enregistrement extraprovincial en Alberta | Korporex",
   metaDescription:
-    "Enregistrement extraprovincial en Alberta : délai de 30 jours, droits de 291,75 $, règles sur le NUANS et le mandataire aux fins de signification, documents et rapports annuels.",
+    "Enregistrement extraprovincial en Alberta : délai de 30 jours, droits de 291,75 $, NUANS, mandataire aux fins de signification et rapports annuels.",
   readTime: "7 min de lecture",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,
@@ -345,7 +345,7 @@ const es: Article = {
     "Una sociedad constituida fuera de Alberta debe registrarse allí antes de comenzar a operar en la provincia o dentro de los 30 días siguientes. Quién debe registrarse, cuánto cuesta, qué documentos se necesitan y qué presentaciones vienen después.",
   metaTitle: "Registro extraprovincial en Alberta | Korporex",
   metaDescription:
-    "Registro extraprovincial en Alberta: plazo de 30 días, tasa de $291.75, reglas sobre el informe NUANS y el agente para notificaciones, documentos y declaraciones anuales.",
+    "Registro extraprovincial en Alberta: plazo de 30 días, tasa de $291.75, informe NUANS, agente para notificaciones, documentos y declaraciones anuales.",
   readTime: "7 min de lectura",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,

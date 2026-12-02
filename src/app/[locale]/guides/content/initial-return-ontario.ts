@@ -28,7 +28,7 @@ const en: Article = {
   title: "Ontario Initial Return: What It Is and How to File It",
   excerpt:
     "Every new Ontario corporation must file an Initial Return within 60 days of incorporation. Here is what goes on it, how to file it, what it costs, and how it differs from the annual return and the Notice of Change.",
-  metaTitle: "Ontario Initial Return: Deadline, Fee and How to File | Korporex",
+  metaTitle: "Ontario Initial Return: Deadline, Fee and Filing | Korporex",
   metaDescription:
     "The Ontario Initial Return is due within 60 days of incorporation under the Corporations Information Act. What it contains, how to file it, and the $0 fee.",
   readTime: "6 min read",
@@ -163,9 +163,9 @@ const fr: Article = {
   title: "Rapport initial en Ontario : ce que c'est et comment le déposer",
   excerpt:
     "Toute nouvelle société ontarienne doit déposer un rapport initial dans les 60 jours suivant sa constitution. Voici ce qu'il contient, comment le déposer, ce qu'il coûte et en quoi il diffère du rapport annuel et de l'avis de modification.",
-  metaTitle: "Rapport initial en Ontario : délai, frais et dépôt | Korporex",
+  metaTitle: "Rapport initial en Ontario : délai et dépôt | Korporex",
   metaDescription:
-    "Le rapport initial ontarien doit être déposé dans les 60 jours suivant la constitution, selon la Loi sur les renseignements exigés des personnes morales. Contenu, dépôt et frais de 0 $.",
+    "Le rapport initial ontarien doit être déposé dans les 60 jours suivant la constitution. Contenu, mode de dépôt et frais de 0 $.",
   readTime: "6 min de lecture",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,
@@ -298,9 +298,9 @@ const es: Article = {
   title: "Declaración inicial en Ontario: qué es y cómo presentarla",
   excerpt:
     "Toda nueva sociedad de Ontario debe presentar una declaración inicial (Initial Return) dentro de los 60 días siguientes a su constitución. Esto es lo que contiene, cómo se presenta, cuánto cuesta y en qué se diferencia de la declaración anual y del aviso de cambio.",
-  metaTitle: "Declaración inicial en Ontario: plazo, tasa y presentación | Korporex",
+  metaTitle: "Declaración inicial en Ontario: plazo y trámite | Korporex",
   metaDescription:
-    "La declaración inicial (Initial Return) de Ontario vence 60 días después de la constitución según la Corporations Information Act. Contenido, presentación y tasa de 0 $.",
+    "La declaración inicial (Initial Return) de Ontario vence 60 días después de la constitución. Contenido, presentación y tasa de 0 $.",
   readTime: "6 min de lectura",
   updated: UPDATED,
   publishedAt: PUBLISHED_AT,
