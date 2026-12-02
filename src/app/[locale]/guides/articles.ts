@@ -213,12 +213,12 @@ export const articles: Article[] = [
     locale: "en",
     group: "nuans-name-search",
     category: "Incorporation Guides",
-    title: "What Is a NUANS Name Search, and Do You Need One?",
+    title: "What Is a NUANS Report, and Do You Need One?",
     excerpt:
       "Ontario and some other provinces require a NUANS report before you incorporate a named corporation, and federally the search is built into the filing. Learn what it is, how it works, and what happens if your first-choice name is unavailable.",
-    metaTitle: "What Is a NUANS Name Search, and Do You Need One? | Korporex",
+    metaTitle: "What Is a NUANS Report? Name Search Explained | Korporex",
     metaDescription:
-      "A NUANS name search checks your proposed corporate name against names across Canada. Learn when it's required, how it works, and what if your choice is taken.",
+      "A NUANS report is a name search that compares a proposed corporate name with names across Canada. Learn when it is required and how it works.",
     readTime: "4 min read",
     updated: "2026-04-21",
     content: [
@@ -1174,9 +1174,9 @@ export const articles: Article[] = [
     title: "How to Confirm a GST/HST Number",
     excerpt:
       "Before you claim a tax credit on a supplier's invoice, it pays to confirm their GST/HST number is real and registered. Here is how, and why it matters.",
-    metaTitle: "How to Confirm a GST/HST Number (Canada) | Korporex",
+    metaTitle: "GST/HST Registry Search: Confirm a GST/HST Number | Korporex",
     metaDescription:
-      "How to confirm a GST/HST number with the CRA's free GST/HST Registry: what you need, what a valid result shows, and why checking protects your tax credits.",
+      "Confirm a GST/HST number with the CRA's free GST/HST Registry search: what to enter, what a GST/HST number looks like and how to read the result.",
     readTime: "4 min read",
     updated: "2026-06-04",
     publishedAt: "2026-06-04T11:00:00-04:00",
@@ -3310,7 +3310,7 @@ export const articles: Article[] = [
         ["Integrated search house", "Reports ordered inside the firm's existing corporate-records and conveyancing platform", "Firms whose minute-book and conveyancing workflow is already in that platform"],
         ["Per-report provider", "Order individual reports on a flat per-name fee with no account or minimum", "Firms with moderate volume, or any firm unbundling the name search from its main platform"],
       ] },
-      { type: "paragraph", text: "The third route is the one most firms have not priced out, usually because the search has always travelled with the rest of the workflow. Unbundling it is unusually low-risk: a NUANS report is a self-contained PDF with a reference number, it does not need to originate from the same vendor as your minute books, and nothing downstream depends on where it came from." },
+      { type: "paragraph", text: "The third route is the one most firms have not priced out, usually because the search has always travelled with the rest of the workflow. Unbundling it is unusually low-risk: a NUANS report is a self-contained PDF with a reference number, it does not need to originate from the same vendor as your minute books, and nothing downstream depends on where it came from. Korporex is one such provider: a firm can order a NUANS report online without an account.", parts: ["The third route is the one most firms have not priced out, usually because the search has always travelled with the rest of the workflow. Unbundling it is unusually low-risk: a NUANS report is a self-contained PDF with a reference number, it does not need to originate from the same vendor as your minute books, and nothing downstream depends on where it came from. Korporex is one such provider: a firm can ", { text: "order a NUANS report online", href: "/nuans" }, " without an account."] },
       { type: "heading", id: "checklist", text: "What to check before moving a single line item" },
       { type: "list", items: [
         "Is it a filed report or a pre-search? Only a report with a reference number can support a filing. Several cheap offers are pre-searches.",
@@ -3529,7 +3529,7 @@ export const articles: Article[] = [
         ["Maison de recherche intégrée", "Rapports commandés dans la plateforme de registres et de dossiers corporatifs existante", "Cabinets dont le flux livres de société et immobilier est déjà dans cette plateforme"],
         ["Fournisseur au rapport", "Commande de rapports individuels à tarif fixe par nom, sans compte ni minimum", "Cabinets à volume modéré, ou tout cabinet qui dégroupe la recherche de nom de sa plateforme principale"],
       ] },
-      { type: "paragraph", text: "La troisième voie est celle que la plupart des cabinets n'ont pas chiffrée, en général parce que la recherche a toujours voyagé avec le reste du flux. La dégrouper est peu risqué : un rapport NUANS est un PDF autonome avec un numéro de référence, il n'a pas besoin de venir du même fournisseur que vos livres de société, et rien en aval ne dépend de sa provenance." },
+      { type: "paragraph", text: "La troisième voie est celle que la plupart des cabinets n'ont pas chiffrée, en général parce que la recherche a toujours voyagé avec le reste du flux. La dégrouper est peu risqué : un rapport NUANS est un PDF autonome avec un numéro de référence, il n'a pas besoin de venir du même fournisseur que vos livres de société, et rien en aval ne dépend de sa provenance. Korporex est l'un de ces fournisseurs : un cabinet peut commander un rapport NUANS en ligne, sans compte.", parts: ["La troisième voie est celle que la plupart des cabinets n'ont pas chiffrée, en général parce que la recherche a toujours voyagé avec le reste du flux. La dégrouper est peu risqué : un rapport NUANS est un PDF autonome avec un numéro de référence, il n'a pas besoin de venir du même fournisseur que vos livres de société, et rien en aval ne dépend de sa provenance. Korporex est l'un de ces fournisseurs : un cabinet peut ", { text: "commander un rapport NUANS en ligne", href: "/nuans" }, ", sans compte."] },
       { type: "heading", id: "verifications", text: "À vérifier avant de déplacer une seule ligne" },
       { type: "list", items: [
         "Est-ce un rapport déposable ou une pré-recherche ? Seul un rapport avec numéro de référence peut appuyer un dépôt. Plusieurs offres bon marché sont des pré-recherches.",
@@ -3748,7 +3748,7 @@ export const articles: Article[] = [
         ["Casa de búsquedas integrada", "Informes pedidos dentro de la plataforma de expedientes corporativos que ya usa el despacho", "Despachos cuyo flujo de libros societarios ya está en esa plataforma"],
         ["Proveedor por informe", "Pedido de informes individuales con tarifa fija por nombre, sin cuenta ni mínimo", "Despachos de volumen moderado, o cualquiera que desagregue la búsqueda de su plataforma principal"],
       ] },
-      { type: "paragraph", text: "La tercera vía es la que la mayoría de despachos no ha costeado, normalmente porque la búsqueda siempre ha viajado con el resto del flujo. Desagregarla tiene poco riesgo: un informe NUANS es un PDF autónomo con número de referencia, no necesita venir del mismo proveedor que sus libros societarios, y nada aguas abajo depende de su procedencia." },
+      { type: "paragraph", text: "La tercera vía es la que la mayoría de despachos no ha costeado, normalmente porque la búsqueda siempre ha viajado con el resto del flujo. Desagregarla tiene poco riesgo: un informe NUANS es un PDF autónomo con número de referencia, no necesita venir del mismo proveedor que sus libros societarios, y nada aguas abajo depende de su procedencia. Korporex es uno de esos proveedores: un despacho puede pedir un informe NUANS en línea, sin cuenta.", parts: ["La tercera vía es la que la mayoría de despachos no ha costeado, normalmente porque la búsqueda siempre ha viajado con el resto del flujo. Desagregarla tiene poco riesgo: un informe NUANS es un PDF autónomo con número de referencia, no necesita venir del mismo proveedor que sus libros societarios, y nada aguas abajo depende de su procedencia. Korporex es uno de esos proveedores: un despacho puede ", { text: "pedir un informe NUANS en línea", href: "/nuans" }, ", sin cuenta."] },
       { type: "heading", id: "comprobaciones", text: "Qué comprobar antes de mover una sola línea" },
       { type: "list", items: [
         "¿Es un informe presentable o una prebúsqueda? Solo un informe con número de referencia puede respaldar una presentación. Varias ofertas baratas son prebúsquedas.",

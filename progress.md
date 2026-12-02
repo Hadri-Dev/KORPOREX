@@ -1,6 +1,16 @@
 # Progress
 
 ## Log
+### 2026-12-01 - SEO: titles and one internal link retuned from Search Console data
+- Reviewed Search Console (via the Ahrefs project) for 2026-11-02 to 2026-11-29 and the last 90 days. Whole site: about 7 clicks in 28 days. One page carries almost everything: the GST/HST confirmation guide (3,965 impressions, 5 clicks, average position 13, often 5 to 10). Most other pages sit at positions 20 to 80. Live canonical and hreflang tags were checked on four pages and are correct, so the gap is authority (backlinks), not tags.
+- Changes, all in [articles.ts](src/app/[locale]/guides/articles.ts):
+  - GST/HST guide (EN): meta title is now "GST/HST Registry Search: Confirm a GST/HST Number | Korporex" and the description mentions the registry search and what the number looks like. Reason: the top queries are "hst confirmation", "gst search", "gst/hst registry search" and "what does a gst number look like", and the old title matched only "confirm". The H1 and body are unchanged.
+  - NUANS explainer guide (EN): title, meta title and description now say "NUANS report" ("What Is a NUANS Report, and Do You Need One?"). Reason: people search "nuans report" and "what is a nuans report", and Google was showing the law-firm guide for those instead.
+  - Law-firm NUANS guide (EN/FR/ES): one added sentence with a link to /nuans ("order a NUANS report online"). Reason: this guide outranks the order page for "order ontario nuans report" and "order nuans report online".
+- Verified: `npx tsc --noEmit` and `npm run build` clean. Not verified: any ranking effect (needs about four weeks of data).
+- Checked, no change: "how to incorporate a business in ontario" (the 2026-10-29 cannibalization fix). The old register guide no longer shows for it in the last 28 days, but the Ontario incorporation guide has not picked it up either (no impressions). English "llc canada" searches show the French and Spanish LLC guides ahead of the English one although hreflang is correct; all three sit at positions 40 to 80.
+- Next: re-read Search Console for these three pages around 2026-12-29. If the GST/HST guide's position drops, restore the old title. The main lever is still backlinks (DR 8), which needs the owner.
+
 ### 2026-11-29 (night) - Monthly NAICS check against the list Ontario uses
 - Owner's standing rule: every month, compare the Korporex NAICS list with the Ontario Business Registry's and update Korporex if anything changed. Ontario's registry search needs a login and Ontario publishes no list of its own, so the check compares against the Statistics Canada catalogue Ontario's form instructions link to.
 - New [scripts/sync-naics.mjs](scripts/sync-naics.mjs): downloads the official file and either reports differences (`--check`, exit 1) or rewrites the generated part of [naics.ts](src/lib/naics.ts). It refuses a download that is malformed or has fewer than 800 industries. The rule and steps are in CLAUDE.md under "Keep the NAICS list in step with Ontario".
