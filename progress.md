@@ -1,6 +1,16 @@
 # Progress
 
 ## Log
+### 2026-12-04 - Phone number added to the footer and the Organization schema
+- Owner asked for the phone number (647 600 5539) in the footer and picked the plain-line option: it now sits under the email in the Contact column, same grey style, as a `tel:+16476005539` link so mobile dials it. Files: [Footer.tsx](src/components/layout/Footer.tsx), `messages/{en,fr,es}.json` (new `common.contactPhone`, one shared string, same digits in all three locales).
+- Adjacent fix: [structuredData.ts](src/lib/structuredData.ts) `organizationSchema()` had email and address but no `telephone`. Added `+1-647-600-5539` so the NAP Google and the AI engines read matches the footer.
+- Verified: `npx tsc --noEmit` clean. Not verified in a browser.
+- Next: use the same number for the Bing Places / Yelp / GBP NAP work so every listing matches.
+
+
+### 2026-12-02 - Pricing review workbook deleted
+- Owner had `Documents\Projects\korporex-pricing-review\korporex-pricing-review.xlsx` (built 2026-11-20, see that entry) deleted without filling it in. The pricing review is closed; no prices on the site changed. If prices are revisited, the workbook has to be rebuilt from the current price constants, and it goes in the Downloads folder, not under Projects.
+
 ### 2026-12-01 (later) - Technical SEO audit of the live site, three fixes
 - Owner asked for the technical audit. Crawled korporex.ca from the sitemap and every internal link (247 URLs) and read the Ahrefs Site Audit of the same day (health score 100, 0 errors).
 - Clean: every URL returns 200; no broken internal links and no internal links to redirects; all 204 sitemap URLs are indexable with a self canonical; no indexable page is missing from the sitemap; every page has one H1, a title, a description, an Open Graph image and structured data; no image lacks alt text; `lang` and hreflang are consistent on translated pages. Ahrefs reports no page with poor Core Web Vitals and one "slow page".

@@ -24,7 +24,8 @@
     "thankYou": "Gracias",
     "errorGeneric": "Algo salió mal. Vuelva a intentarlo o escríbanos a {email}.",
     "federalProvincialIncorporation": "Constitución federal y provincial",
-    "contactEmail": "contact@korporex.ca"
+    "contactEmail": "contact@korporex.ca",
+    "contactPhone": "647 600 5539"
   },
   "languageSwitcher": {
     "label": "Idioma",

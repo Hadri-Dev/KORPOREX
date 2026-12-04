@@ -149,6 +149,13 @@ export default function Footer() {
                 </a>
               </li>
               <li>
+                {/* tel: href strips spaces and uses E.164 so mobile dialers and
+                    search engines read the same number as the displayed text. */}
+                <a href="tel:+16476005539" className="hover:text-white transition-colors">
+                  {tCommon("contactPhone")}
+                </a>
+              </li>
+              <li>
                 <address className="not-italic leading-relaxed text-gray-400">
                   {t("addressLine1")}
                   <br />

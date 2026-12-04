@@ -40,6 +40,7 @@ export function organizationSchema() {
     description:
       "Korporex is an online business-incorporation and corporate-filing platform for Canadian entrepreneurs, handling federal (CBCA) and Ontario (OBCA) filings.",
     email: "contact@korporex.ca",
+    telephone: "+1-647-600-5539",
     address: {
       "@type": "PostalAddress",
       streetAddress: "901 Guelph Line",

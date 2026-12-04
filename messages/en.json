@@ -24,7 +24,8 @@
     "thankYou": "Thank You",
     "errorGeneric": "Something went wrong. Please try again or email us at {email}.",
     "federalProvincialIncorporation": "Federal & Provincial Incorporation",
-    "contactEmail": "contact@korporex.ca"
+    "contactEmail": "contact@korporex.ca",
+    "contactPhone": "647 600 5539"
   },
   "languageSwitcher": {
     "label": "Language",
