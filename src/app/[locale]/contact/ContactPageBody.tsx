@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Mail, MapPin, MessageSquare } from "lucide-react";
+import { Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Field, iCls } from "@/components/wizard/WizardUI";
 
 export default function ContactPageBody() {
   const t = useTranslations("contact");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -108,6 +109,17 @@ export default function ContactPageBody() {
                       contact@korporex.ca
                     </a>
                     <p className="text-xs text-gray-500 mt-1 leading-relaxed">{t("emailNote")}</p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-4">
+                  <Phone size={18} className="text-gold-500 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-gray-500 tracking-wide uppercase mb-1">{t("phoneLabel")}</p>
+                    {/* tel: href is E.164 so mobile dialers and search engines read
+                        the same number as the displayed text and the footer. */}
+                    <a href="tel:+16476005539" className="text-sm text-gray-700 hover:text-navy-900">
+                      {tCommon("contactPhone")}
+                    </a>
                   </div>
                 </li>
                 <li className="flex items-start gap-4">
