@@ -21,6 +21,8 @@ export const PAGE_REGISTRY: RegistryPage[] = [
   { path: "/incorporate?jurisdiction=federal", title: "Federal incorporation", type: "money" },
   { path: "/incorporate?jurisdiction=ontario", title: "Ontario incorporation", type: "money" },
   { path: "/order", title: "Order (pricing comparison)", type: "money" },
+  { path: "/nuans", title: "NUANS name search report", type: "money" },
+  { path: "/trademark-search", title: "Canadian trademark search", type: "money" },
   { path: "/services", title: "Services", type: "service" },
   { path: "/legal-consultation", title: "Talk to a Lawyer", type: "service" },
   // Resources

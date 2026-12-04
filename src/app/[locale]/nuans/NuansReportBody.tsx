@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Link as LocaleLink } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 import { useForm, useFieldArray, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -123,6 +124,9 @@ const COPY = {
     notAdviceLead: "Not legal advice.",
     notAdvice:
       "A NUANS report is a database search, not an opinion on whether your name will be accepted or whether it infringes a trademark. Korporex is a document preparation and filing service, not a law firm.",
+    alsoTmLead: "Clearing a brand, not just a corporate name?",
+    alsoTm: "A NUANS report does not tell you whether the name collides with a registered trademark. That is a separate search.",
+    alsoTmCta: "Order a trademark search",
     failed: "Submission failed.",
   },
   fr: {
@@ -188,6 +192,9 @@ const COPY = {
     notAdviceLead: "Ceci n'est pas un avis juridique.",
     notAdvice:
       "Un rapport NUANS est une recherche dans une base de données, et non une opinion sur l'acceptation de votre nom ou sur la contrefaçon d'une marque de commerce. Korporex est un service de préparation et de dépôt de documents, et non un cabinet d'avocats.",
+    alsoTmLead: "Vous vérifiez une marque, et pas seulement une dénomination sociale?",
+    alsoTm: "Un rapport NUANS n'indique pas si le nom entre en conflit avec une marque de commerce enregistrée. Il s'agit d'une recherche distincte.",
+    alsoTmCta: "Commander une recherche de marques",
     failed: "L'envoi a échoué.",
   },
   es: {
@@ -253,6 +260,9 @@ const COPY = {
     notAdviceLead: "No es asesoramiento legal.",
     notAdvice:
       "Un informe NUANS es una búsqueda en una base de datos, no una opinión sobre si su nombre será aceptado o si infringe una marca. Korporex es un servicio de preparación y presentación de documentos, no un despacho de abogados.",
+    alsoTmLead: "¿Está verificando una marca, no solo un nombre societario?",
+    alsoTm: "Un informe NUANS no indica si el nombre choca con una marca registrada. Esa es una búsqueda independiente.",
+    alsoTmCta: "Pedir una búsqueda de marcas",
     failed: "No se pudo enviar.",
   },
 } as const;
@@ -679,6 +689,18 @@ export default function NuansReportBody() {
               </p>
             </div>
           </form>
+
+          {/* Cross-sell to the trademark search: the two reports answer
+              different questions and a buyer here often needs both. */}
+          <div className="mt-12 border-t border-gray-100 pt-8">
+            <p className="text-sm text-gray-700 leading-relaxed">
+              <strong className="text-navy-900">{t.alsoTmLead}</strong> {t.alsoTm}{" "}
+              <LocaleLink href="/trademark-search" className="text-gold-600 underline hover:text-gold-500">
+                {t.alsoTmCta}
+              </LocaleLink>
+              .
+            </p>
+          </div>
         </div>
       </section>
     </FormProvider>

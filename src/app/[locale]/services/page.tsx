@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
-import { ArrowRight, Building2, FileText, Edit3, ClipboardCheck, RefreshCw, Check, Star, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, FileText, Edit3, ClipboardCheck, RefreshCw, Check, Star, ShieldCheck, Search } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import { buildSeoMetadata } from "@/lib/seoMeta";
 import { EXTRA_NAME_SEARCH_FEE } from "@/lib/pricing";
@@ -36,6 +36,17 @@ const packageSummary = [
 ] as const;
 
 const categoryStructure = [
+  {
+    // Name and trademark clearance comes before any filing, so this category
+    // leads. It is also where /nuans and /trademark-search are surfaced on the
+    // services index — both are top-level order pages, not /services/* pages.
+    id: "searches",
+    icon: Search,
+    services: [
+      { from: "$39.99", href: "/nuans" },
+      { from: "$49", href: "/trademark-search", varies: true },
+    ],
+  },
   {
     id: "registrations",
     icon: FileText,
@@ -187,6 +198,11 @@ const COPY: Record<Lang, Copy> = {
     nuansPost: " and is ordered separately as a ",
     nuansReport: "NUANS report",
     categories: {
+      searches: {
+        title: "Name & Trademark Searches",
+        description:
+          "Clear a name before you file or launch. A NUANS report checks whether a corporate name can be registered; a trademark search checks whether the brand collides with someone else's mark.",
+      },
       registrations: {
         title: "Registrations",
         description:
@@ -208,6 +224,9 @@ const COPY: Record<Lang, Copy> = {
       },
     },
     serviceNames: {
+      "/nuans": "NUANS Name Search Report",
+      "/trademark-search": "Canadian Trademark Search",
+
       "/services/sole-proprietorship": "Sole Proprietorship Registration - Ontario",
       "/services/business-name": "Business Name Registration - Ontario",
       "/services/business-number": "Business Number Registration - CRA",
@@ -304,6 +323,11 @@ const COPY: Record<Lang, Copy> = {
     nuansPost: " et se commande séparément sous forme de ",
     nuansReport: "rapport NUANS",
     categories: {
+      searches: {
+        title: "Recherches de noms et de marques",
+        description:
+          "Vérifiez un nom avant de déposer ou de lancer. Un rapport NUANS indique si une dénomination sociale peut être enregistrée; une recherche de marques indique si la marque entre en conflit avec celle d'un tiers.",
+      },
       registrations: {
         title: "Enregistrements",
         description:
@@ -326,6 +350,9 @@ const COPY: Record<Lang, Copy> = {
       },
     },
     serviceNames: {
+      "/nuans": "Rapport de recherche de dénomination NUANS",
+      "/trademark-search": "Recherche de marques de commerce",
+
       "/services/sole-proprietorship": "Enregistrement d'une entreprise individuelle (Ontario)",
       "/services/business-name": "Enregistrement d'un nom commercial (Ontario)",
       "/services/business-number": "Inscription au numéro d'entreprise (ARC)",
@@ -422,6 +449,11 @@ const COPY: Record<Lang, Copy> = {
     nuansPost: " y se solicita por separado como ",
     nuansReport: "informe NUANS",
     categories: {
+      searches: {
+        title: "Búsquedas de nombres y marcas",
+        description:
+          "Verifique un nombre antes de presentar o lanzar. Un informe NUANS indica si un nombre societario puede registrarse; una búsqueda de marcas indica si la marca choca con la de un tercero.",
+      },
       registrations: {
         title: "Registros",
         description:
@@ -444,6 +476,9 @@ const COPY: Record<Lang, Copy> = {
       },
     },
     serviceNames: {
+      "/nuans": "Informe de búsqueda de nombre NUANS",
+      "/trademark-search": "Búsqueda de marcas en Canadá",
+
       "/services/sole-proprietorship": "Registro de empresa individual (Ontario)",
       "/services/business-name": "Registro de nombre comercial (Ontario)",
       "/services/business-number": "Registro de número de empresa (CRA)",

@@ -10,6 +10,7 @@ import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 const linkHrefs = [
   { href: "/services", labelKey: "services" },
   { href: "/nuans", labelKey: "nuansReport" },
+  { href: "/trademark-search", labelKey: "trademarkSearch" },
   { href: "/order", labelKey: "pricing" },
   { href: "/about", labelKey: "about" },
   { href: "/faq", labelKey: "faq" },

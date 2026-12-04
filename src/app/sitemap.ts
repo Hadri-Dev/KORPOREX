@@ -24,6 +24,7 @@ const STATIC_PATHS = [
   "/order",
   "/incorporate",
   "/nuans",
+  "/trademark-search",
   "/legal-consultation",
   "/guides",
   "/cost-to-incorporate-canada",

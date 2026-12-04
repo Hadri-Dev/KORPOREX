@@ -2,6 +2,20 @@
 
 ## Open
 
+### [Severity: medium] Trademark surveillance billing unit is unconfirmed, so the product cannot be priced
+- **Where**: Not built. Blocks a trademark monitoring subscription on top of [trademarkSearch.ts](src/lib/trademarkSearch.ts).
+- **Symptom**: The ISED fee schedule lists "Trademark surveillance report (weekly surveillance charge)" at $12.00 plus $0.10 per citation, but does not say whether the $12 covers one mark or a whole portfolio. ISED's trademark page says a member gets "weekly reports comparing your entire portfolio of trademarks", which points at per-portfolio but does not settle it.
+- **Impact**: Swings the cost of a monitoring subscription by roughly 10x — $624/yr per client versus $624/yr per mark. Pricing the product wrong in either direction is expensive: too low and every subscriber loses money, too high and nobody buys. No competitor checked (CorpCentre, GetNuans, LaunchKO, getcanadanuans, Ontario Business Central) offers monitoring at all.
+- **Why not fixed yet**: Needs a factual answer from CGI or the Nuans member portal, which only the owner can get. Raised 2026-12-04.
+- **Logged**: 2026-12-04
+
+### [Severity: low] Trademark search page has no trademark-specific guides
+- **Where**: [serviceGuides.ts](src/lib/serviceGuides.ts), `"/trademark-search"`.
+- **Symptom**: The "Related guides" band under the new page links to four NUANS and corporate-name guides, because no trademark guide exists yet. They are relevant to a name-clearance buyer but none of them is about trademarks.
+- **Impact**: Weak internal relevance for the trademark keyword cluster (~6,200/mo), which is the whole reason the page exists. The guides are what pass relevance to the page that converts.
+- **Why not fixed yet**: Writing guides is a separate piece of work. Candidates: trademark search vs NUANS, how to read a trademark search report, do I need to register a trademark in Canada. Swap them into the map as they ship.
+- **Logged**: 2026-12-04
+
 ### [Severity: low] `/legal-consultation` is in the sitemap and indexable but nothing links to it
 - **Where**: [sitemap.ts](src/app/sitemap.ts), `/legal-consultation` in en/fr/es. The only links are inside the incorporation wizard, which a crawler does not reach.
 - **Symptom**: Three orphan pages in the sitemap. Google can still index them and send visitors straight to a page the owner chose not to promote (2026-11-20).

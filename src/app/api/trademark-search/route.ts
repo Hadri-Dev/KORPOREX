@@ -5,7 +5,7 @@ import {
   TRADEMARK_SEARCH,
   trademarkSubtotal,
   trademarkTax,
-  getScopeLabel,
+  getReportTypeLabel,
   rowPrice,
 } from "@/lib/trademarkSearch";
 import { stripe, getSiteUrl } from "@/lib/stripe";
@@ -22,8 +22,8 @@ import { getBusinessAccountById, recordBusinessOrder } from "@/lib/businessAccou
 export const runtime = "nodejs";
 
 type Pricing = {
-  trademarkCount: number;
   combinedCount: number;
+  deepCount: number;
   subtotal: number;
   taxRate: number;
   taxRegion: string;
@@ -36,13 +36,13 @@ function computePricing(
   billingCountry: string,
   billingRegion: string
 ): Pricing {
-  const trademarkCount = rows.filter((r) => r.scope === "trademark").length;
-  const combinedCount = rows.filter((r) => r.scope === "combined").length;
+  const combinedCount = rows.filter((r) => r.reportType === "trademark_company").length;
+  const deepCount = rows.filter((r) => r.reportType === "trademark_80").length;
   const subtotal = trademarkSubtotal(rows);
   const { rate: taxRate, region: taxRegion } = trademarkTax(billingCountry, billingRegion);
   const tax = Math.round(subtotal * taxRate * 100) / 100;
   const total = Math.round((subtotal + tax) * 100) / 100;
-  return { trademarkCount, combinedCount, subtotal, taxRate, taxRegion, tax, total };
+  return { combinedCount, deepCount, subtotal, taxRate, taxRegion, tax, total };
 }
 
 export async function POST(req: Request) {
@@ -71,8 +71,8 @@ export async function POST(req: Request) {
   const bizSession = await verifyBusinessSession(bizToken);
   const businessAccount = bizSession ? await getBusinessAccountById(bizSession.accountId).catch(() => null) : null;
 
-  const marksSummary = parsed.rows
-    .map((r) => `${r.mark} [${getScopeLabel(r.scope)}]`)
+  const namesSummary = parsed.rows
+    .map((r) => `${r.proposedName} [${getReportTypeLabel(r.reportType)}]`)
     .join("; ");
 
   if (businessAccount && businessAccount.status === "active") {
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       businessAccountId: businessAccount.id,
       orderRef,
       productType: "trademark",
-      description: `${TRADEMARK_SEARCH.longLabel} (${parsed.rows.length}): ${marksSummary}`,
+      description: `${TRADEMARK_SEARCH.longLabel} (${parsed.rows.length}): ${namesSummary}`,
       amountCents: Math.round(pricing.total * 100),
     });
 
@@ -126,30 +126,30 @@ export async function POST(req: Request) {
     quantity: number;
   }> = [];
 
-  if (pricing.trademarkCount > 0) {
-    lineItems.push({
-      price_data: {
-        currency: "cad",
-        product_data: {
-          name: `${TRADEMARK_SEARCH.longLabel} (trademarks only)`,
-          description: "Search of registered and pending Canadian trademarks, per mark.",
-        },
-        unit_amount: Math.round(TRADEMARK_SEARCH.basePrice * 100),
-      },
-      quantity: pricing.trademarkCount,
-    });
-  }
   if (pricing.combinedCount > 0) {
     lineItems.push({
       price_data: {
         currency: "cad",
         product_data: {
-          name: `${TRADEMARK_SEARCH.longLabel} (trademarks + business names)`,
-          description: "Search of Canadian trademarks plus corporate and business names, per mark.",
+          name: "Trademark and Company Name Inquiry",
+          description: "4-page trademark section plus 2-page corporate and business names, per name.",
         },
-        unit_amount: Math.round(TRADEMARK_SEARCH.combinedPrice * 100),
+        unit_amount: Math.round(TRADEMARK_SEARCH.basePrice * 100),
       },
       quantity: pricing.combinedCount,
+    });
+  }
+  if (pricing.deepCount > 0) {
+    lineItems.push({
+      price_data: {
+        currency: "cad",
+        product_data: {
+          name: "Trademark (80 citations)",
+          description: "The 80 closest registered and pending Canadian trademarks, per name.",
+        },
+        unit_amount: Math.round(TRADEMARK_SEARCH.deepPrice * 100),
+      },
+      quantity: pricing.deepCount,
     });
   }
   if (pricing.tax > 0) {
@@ -170,8 +170,8 @@ export async function POST(req: Request) {
   // Stripe metadata is ~500 chars per value. Truncate the summary so it always
   // fits, even for 10-row orders. The full list lives in the [PENDING] intake
   // email which the operator cross-references by orderRef.
-  const marksSummaryTrunc =
-    marksSummary.length > 450 ? marksSummary.slice(0, 447) + "..." : marksSummary;
+  const namesSummaryTrunc =
+    namesSummary.length > 450 ? namesSummary.slice(0, 447) + "..." : namesSummary;
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -190,9 +190,9 @@ export async function POST(req: Request) {
         billingName: parsed.billingName,
         serviceLabel: TRADEMARK_SEARCH.longLabel,
         rowCount: String(parsed.rows.length),
-        marksSummary: marksSummaryTrunc,
-        primaryMark: parsed.rows[0]?.mark ?? "",
-        primaryScope: parsed.rows[0]?.scope ?? "",
+        namesSummary: namesSummaryTrunc,
+        primaryName: parsed.rows[0]?.proposedName ?? "",
+        primaryReportType: parsed.rows[0]?.reportType ?? "",
       },
       payment_intent_data: {
         description: `Korporex - ${orderRef} - ${TRADEMARK_SEARCH.longLabel}`,
@@ -278,27 +278,27 @@ function buildHtmlBody(args: {
   const orderRows = [
     row("Order reference", orderRef),
     row("Service", TRADEMARK_SEARCH.longLabel),
-    row("Marks submitted", String(payload.rows.length)),
+    row("Names submitted", String(payload.rows.length)),
     row("Traffic source", trafficSource),
   ].join("");
 
-  const marksTable = payload.rows
+  const namesTable = payload.rows
     .map(
       (r, i) =>
         `<tr><td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;font-size:13px;color:#6b7280;vertical-align:top;white-space:nowrap;">#${
           i + 1
-        }</td><td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;font-size:13px;color:#111827;"><strong>Mark:</strong> ${escapeHtml(
-          r.mark
-        )}<br><strong>Scope:</strong> ${escapeHtml(getScopeLabel(r.scope))} ($${rowPrice(
-          r.scope
-        ).toFixed(2)})${
-          r.goodsServices
-            ? `<br><strong>Goods / services:</strong> ${escapeHtml(r.goodsServices)}`
-            : ""
-        }</td></tr>`
+        }</td><td style="padding:8px 12px;border-bottom:1px solid #E5E7EB;font-size:13px;color:#111827;"><strong>Proposed name:</strong> ${escapeHtml(
+          r.proposedName
+        )}${
+          r.distinctiveTerm
+            ? `<br><strong>Distinctive term:</strong> ${escapeHtml(r.distinctiveTerm)}`
+            : `<br><strong>Distinctive term:</strong> <em>not supplied — derive it</em>`
+        }<br><strong>Report type:</strong> ${escapeHtml(getReportTypeLabel(r.reportType))} ($${rowPrice(
+          r.reportType
+        ).toFixed(2)})</td></tr>`
     )
     .join("");
-  const marksHtml = `<table style="width:100%;border-collapse:collapse;border:1px solid #E5E7EB;border-radius:6px;overflow:hidden;">${marksTable}</table>`;
+  const namesHtml = `<table style="width:100%;border-collapse:collapse;border:1px solid #E5E7EB;border-radius:6px;overflow:hidden;">${namesTable}</table>`;
 
   const contactRows = [
     row("Contact", `${payload.contact.contactFirstName} ${payload.contact.contactLastName}`.trim()),
@@ -317,19 +317,19 @@ function buildHtmlBody(args: {
       ? `Tax (${(pricing.taxRate * 100).toFixed(pricing.taxRate === 0.14975 ? 3 : 0)}% in ${pricing.taxRegion})`
       : "Tax";
   const pricingRows = [
-    ...(pricing.trademarkCount > 0
-      ? [
-          row(
-            `Trademarks only (${pricing.trademarkCount} × $${TRADEMARK_SEARCH.basePrice.toFixed(2)})`,
-            `$${(pricing.trademarkCount * TRADEMARK_SEARCH.basePrice).toFixed(2)}`
-          ),
-        ]
-      : []),
     ...(pricing.combinedCount > 0
       ? [
           row(
-            `Trademarks + business names (${pricing.combinedCount} × $${TRADEMARK_SEARCH.combinedPrice.toFixed(2)})`,
-            `$${(pricing.combinedCount * TRADEMARK_SEARCH.combinedPrice).toFixed(2)}`
+            `Trademark + Company Name Inquiry (${pricing.combinedCount} × $${TRADEMARK_SEARCH.basePrice.toFixed(2)})`,
+            `$${(pricing.combinedCount * TRADEMARK_SEARCH.basePrice).toFixed(2)}`
+          ),
+        ]
+      : []),
+    ...(pricing.deepCount > 0
+      ? [
+          row(
+            `Trademark 80 citations (${pricing.deepCount} × $${TRADEMARK_SEARCH.deepPrice.toFixed(2)})`,
+            `$${(pricing.deepCount * TRADEMARK_SEARCH.deepPrice).toFixed(2)}`
           ),
         ]
       : []),
@@ -341,10 +341,10 @@ function buildHtmlBody(args: {
   const note = business
     ? `<p style="margin:24px 0 0;padding:12px 16px;background:#dbeafe;border-left:3px solid #1d4ed8;color:#1e3a8a;font-size:13px;line-height:1.6;"><strong>Status: BUSINESS ACCOUNT — BILL LATER.</strong> ${escapeHtml(
         business.companyName
-      )} is an approved business account — no payment to wait for. Run the trademark search on each mark at the scope indicated, consolidate into a single PDF and email it to the customer now. This order bills to ${escapeHtml(
+      )} is an approved business account — no payment to wait for. Order each name's report in the Nuans portal using the report type indicated, consolidate into a single PDF and email it to the customer now. This order bills to ${escapeHtml(
         business.companyName
       )}'s monthly invoice, charged automatically to the card on file.</p>`
-    : `<p style="margin:24px 0 0;padding:12px 16px;background:#fef3c7;border-left:3px solid #C5A35A;color:#78350f;font-size:13px;line-height:1.6;"><strong>Status: PENDING PAYMENT.</strong> Wait for the [PAID] email before running the searches. Once paid, run a trademark search on each mark at the scope indicated, then consolidate the results into a single PDF and email it to the customer. If no "[PAID]" email arrives for <strong>${escapeHtml(
+    : `<p style="margin:24px 0 0;padding:12px 16px;background:#fef3c7;border-left:3px solid #C5A35A;color:#78350f;font-size:13px;line-height:1.6;"><strong>Status: PENDING PAYMENT.</strong> Wait for the [PAID] email before running the searches. Once paid, order each name's report in the Nuans portal using the report type indicated, then consolidate the results into a single PDF and email it to the customer. If no "[PAID]" email arrives for <strong>${escapeHtml(
         orderRef
       )}</strong>, the customer did not finish checkout.</p>`;
 
@@ -356,8 +356,8 @@ function buildHtmlBody(args: {
     "Order",
     `<table style="width:100%;border-collapse:collapse;">${orderRows}</table>`
   )}${section(
-    `Marks to search (${payload.rows.length})`,
-    marksHtml
+    `Names to search (${payload.rows.length})`,
+    namesHtml
   )}${section(
     "Contact",
     `<table style="width:100%;border-collapse:collapse;">${contactRows}</table>`

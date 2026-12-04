@@ -76,6 +76,7 @@ const BODY_TRANSLATED_PATHS = new Set<string>([
   "/contact",
   "/faq",
   "/nuans", // order form + service copy are localized (NuansReportBody, serviceContent/nuans)
+  "/trademark-search", // order form + service copy are localized (TrademarkSearchBody, serviceContent/trademark-search)
   "/services/sole-proprietorship", // order wizard + service copy are localized (SoleProprietorshipBody, serviceContent/sole-proprietorship)
   "/services/business-name", // order wizard + service copy are localized (BusinessNameBody, serviceContent/business-name)
   "/services/registered-office", // order wizard + service copy are localized (RegisteredOfficeBody, CorporationIdSection, serviceContent/registered-office)

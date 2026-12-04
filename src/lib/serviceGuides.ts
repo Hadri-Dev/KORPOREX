@@ -13,6 +13,9 @@ import {
 export const SERVICE_GUIDES: Record<string, string[]> = {
   "/incorporate": ["incorporate-business-canada", "incorporating-ontario", "cost-to-incorporate-ontario", "incorporate-canada"],
   "/nuans": ["nuans-report-ontario", "nuans-report-alberta", "nuans-name-search", "nuans-by-province", "read-nuans-report", "name-rejected"],
+  // No trademark-specific guides exist yet, so this leans on the name-clearance
+  // guides a trademark buyer also needs. Swap in trademark guides as they ship.
+  "/trademark-search": ["nuans-name-search", "named-vs-numbered", "name-rejected", "read-nuans-report"],
   "/services/amalgamation": ["holding-company", "minute-book", "articles-of-incorporation"],
   "/services/annual-resolution-federal": ["minute-book", "annual-returns", "salary-vs-dividends"],
   "/services/annual-resolution-on": ["minute-book", "annual-returns", "salary-vs-dividends"],

@@ -18,43 +18,63 @@ import { CA_TAX_RATES, getTaxRate, isCanadaCountry } from "./pricing";
 
 export { addressSchema, billingSchema };
 
-// ── Search scope ────────────────────────────────────────────────────────────
+// ── Report type ─────────────────────────────────────────────────────────────
 //
-// Two distinct products off the same database, both $12 at cost:
-//   • "trademark"  → Trademark report: registered + pending Canadian marks.
-//   • "combined"   → Trademark and company name inquiry: marks PLUS corporate
-//                    and business names, for customers clearing a brand that
-//                    will also become a corporate name.
-// The combined scope is two searches, so it carries the two-report price.
+// These are the two trademark products the Nuans member portal actually
+// offers, named and described exactly as they appear there so what a customer
+// buys matches what the operator can order. Do not invent a third.
+//
+//   • "trademark_80"      → Trademark (80-citations). Trademarks only, but
+//                           deep: the 80 closest marks.
+//   • "trademark_company" → Trademark and Company Name Inquiry
+//                           (4-pg TM / 2-pg Co. Nm). A shorter trademark
+//                           section plus two pages of corporate and business
+//                           names, for a name that will be both a brand and a
+//                           corporate name.
+//
+// The 80-citation report is the deeper of the two and is priced above the
+// combined one, matching how the market tiers them.
 
-export const TRADEMARK_SCOPES = [
-  { value: "trademark", label: "Trademarks only" },
-  { value: "combined", label: "Trademarks + corporate and business names" },
+export const TRADEMARK_REPORT_TYPES = [
+  {
+    value: "trademark_company",
+    label: "Trademark and Company Name Inquiry",
+    detail: "4-page trademark section + 2-page corporate and business names",
+  },
+  {
+    value: "trademark_80",
+    label: "Trademark (80 citations)",
+    detail: "The 80 closest registered and pending trademarks",
+  },
 ] as const;
 
-export type TrademarkScope = (typeof TRADEMARK_SCOPES)[number]["value"];
+export type TrademarkReportType = (typeof TRADEMARK_REPORT_TYPES)[number]["value"];
 
-const scopeValues = TRADEMARK_SCOPES.map((s) => s.value) as [TrademarkScope, ...TrademarkScope[]];
+const reportTypeValues = TRADEMARK_REPORT_TYPES.map((s) => s.value) as [
+  TrademarkReportType,
+  ...TrademarkReportType[],
+];
 
-export const trademarkScopeSchema = z.enum(scopeValues, { message: "Select a search scope" });
+export const trademarkReportTypeSchema = z.enum(reportTypeValues, {
+  message: "Select a report type",
+});
 
-export function getScopeLabel(value: string): string {
-  return TRADEMARK_SCOPES.find((s) => s.value === value)?.label ?? value;
+export function getReportTypeLabel(value: string): string {
+  return TRADEMARK_REPORT_TYPES.find((s) => s.value === value)?.label ?? value;
 }
 
 // ── Single search row ───────────────────────────────────────────────────────
 //
-// `mark` is the word mark exactly as the customer intends to use it — the
-// brand name, not a corporate name with a legal ending. `goodsServices` is
-// optional free text describing what the mark will be used for; it does not
-// narrow the database search (the report returns the closest matches across
-// all classes) but it tells the reader which citations matter, so the operator
-// includes it on the cover page.
+// Both portal report types take the same two inputs as a NUANS name report:
+// the proposed corporate name, and its distinctive term. `proposedName` is the
+// name as the customer intends to use or file it; `distinctiveTerm` is the
+// unique element the database compares against, and is optional because the
+// portal does not require it (the operator derives it when it is left blank).
 
 export const trademarkSearchRowSchema = z.object({
-  mark: z.string().trim().min(2, "Required").max(200, "Mark too long"),
-  goodsServices: z.string().trim().max(300, "Too long").optional().or(z.literal("")),
-  scope: trademarkScopeSchema,
+  proposedName: z.string().trim().min(2, "Required").max(200, "Name too long"),
+  distinctiveTerm: z.string().trim().max(120, "Term too long").optional().or(z.literal("")),
+  reportType: trademarkReportTypeSchema,
 });
 
 export type TrademarkSearchRow = z.infer<typeof trademarkSearchRowSchema>;
@@ -65,8 +85,8 @@ export const trademarkSearchRequestSchema = z
   .object({
     rows: z
       .array(trademarkSearchRowSchema)
-      .min(1, "Add at least one mark")
-      .max(10, "Maximum 10 marks per order"),
+      .min(1, "Add at least one name")
+      .max(10, "Maximum 10 names per order"),
     contact: contactSchema,
   })
   .merge(billingSchema);
@@ -80,26 +100,28 @@ export const TRADEMARK_SEARCH = {
   label: "Trademark Search",
   longLabel: "Canadian Trademark Search Report",
   path: "/trademark-search",
-  /** Fee per mark searched against the trademarks database alone. */
+  /** Fee per name for the Trademark and Company Name Inquiry (6 pages).
+   *  This is the entry product and the price the page advertises. */
   basePrice: 49,
-  /** Fee per mark when the search also covers corporate and business names.
-   *  That scope is two searches at cost, so it is priced as such. */
-  combinedPrice: 79,
+  /** Fee per name for the deeper Trademark (80 citations) report. Priced
+   *  above the combined report because it is the thorough one, matching how
+   *  competitors tier the two (CorpCentre: ~6-page $49, long-form $99). */
+  deepPrice: 79,
   tagline:
-    "Canadian trademark search report for one or more brand names, showing the closest registered and pending marks.",
+    "Canadian trademark search report for one or more proposed names, showing the closest registered and pending marks.",
 };
 
 export type TrademarkSearchMeta = typeof TRADEMARK_SEARCH;
 
-/** Price for a single row, which depends on the scope the customer chose. */
-export function rowPrice(scope: TrademarkScope): number {
-  return scope === "combined" ? TRADEMARK_SEARCH.combinedPrice : TRADEMARK_SEARCH.basePrice;
+/** Price for a single row, which depends on the report type the customer chose. */
+export function rowPrice(reportType: TrademarkReportType): number {
+  return reportType === "trademark_80" ? TRADEMARK_SEARCH.deepPrice : TRADEMARK_SEARCH.basePrice;
 }
 
-/** Pre-tax subtotal for an order, summed across each row's own scope price. */
-export function trademarkSubtotal(rows: Array<{ scope: TrademarkScope }>): number {
+/** Pre-tax subtotal for an order, summed across each row's own report price. */
+export function trademarkSubtotal(rows: Array<{ reportType: TrademarkReportType }>): number {
   if (rows.length === 0) return TRADEMARK_SEARCH.basePrice;
-  return rows.reduce((sum, r) => sum + rowPrice(r.scope), 0);
+  return rows.reduce((sum, r) => sum + rowPrice(r.reportType), 0);
 }
 
 // Trademark orders always carry tax. Canadian billing addresses use their
