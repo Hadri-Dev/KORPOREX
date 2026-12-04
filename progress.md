@@ -8,6 +8,16 @@
 - Next: the Bing Places / Yelp / GBP NAP work should use this same number and formatting.
 
 
+### 2026-12-04 (later 2) - Trademark search pushed live, billing verified
+- Pushed as 5b5f970. Vercel deploys from main, so /trademark-search, the "Trademark" menu item and the new services category are live.
+- **Billing checks run against the real route** (local production server, no Stripe key, so checkout takes the dev branch):
+  - Valid order (1 combined + 1 deep, Ontario) → 200 with an order ref. Invalid `reportType` → 400. Empty `rows` → 400. 11 rows → 400 (cap is 10).
+  - **Price tampering is structurally impossible**: a payload carrying `total`, `subtotal` and a per-row `price` was accepted but those keys are not in the Zod schema, so they are stripped and never read. The route recomputes from `rows` alone, same as the NUANS route.
+  - Pricing invariant verified on 175 order combinations across 5 tax regions (ON/AB/QC/BC/NS): the Stripe line items sum to the computed total in every case, including Quebec's 14.975%.
+- **Guard added** to [/api/trademark-search](src/app/api/trademark-search/route.ts): `subtotal` sums every row, but the Stripe line items are built from the two known report types. They agree today. Add a third type to `TRADEMARK_REPORT_TYPES` without adding its line item and Stripe would silently undercharge while the recorded total stayed right. The route now compares the line-item sum against the computed total before creating the session and fails the checkout with a 500 rather than taking the wrong amount.
+- Not verified: a real Stripe test-mode payment. `STRIPE_SECRET_KEY` is empty locally, so the Checkout Session itself and the [PAID] webhook have not been exercised end to end. The mechanism is the same code path as the NUANS report, which is proven in production, but the first real order should still be watched.
+- Next: owner places one live test order and confirms the [PENDING] and [PAID] emails read correctly. The NUANS route has the same line-item shape without this guard — lower risk because its price is flat, but worth adding the same check next time that file is open.
+
 ### 2026-12-04 (later) - Trademark search order page built, not launched
 - Owner confirmed Korporex is a Nuans member, so the ISED private-sector fee schedule is our actual cost base ($12 a trademark report). Built the trademark search product on top of that. **Nothing committed or pushed — owner asked to see a preview first.**
 - Keyword research behind the pricing and the page title (Ahrefs, Canada): the trademark cluster is ~6,200/mo ("cipo trademark search" 2,700 KD 22, "trademark search" 1,700 KD 6, "trademark search canada" 1,300 KD 8, "canadian trademark search" 500 KD 6) versus ~3,400/mo for the NUANS cluster we already rank in. The Nuans fee-schedule product name "trademark report" has **0** Canadian volume, so the page is titled and optimized for "trademark search", never the internal product name. Competitor prices: LaunchKO C$32, CorpCentre $49 (and $99 "extended").

@@ -167,6 +167,27 @@ export async function POST(req: Request) {
     });
   }
 
+  // Invariant: what Stripe charges must equal the total we computed, recorded
+  // and showed the customer. `subtotal` sums every row, but the line items
+  // above are built from the two known report types — add a third type to
+  // TRADEMARK_REPORT_TYPES without adding its line item and Stripe would
+  // silently undercharge. Fail the checkout loudly instead of taking the
+  // wrong amount.
+  const lineItemsTotalCents = lineItems.reduce(
+    (sum, li) => sum + li.price_data.unit_amount * li.quantity,
+    0
+  );
+  const expectedTotalCents = Math.round(pricing.total * 100);
+  if (lineItemsTotalCents !== expectedTotalCents) {
+    console.error(
+      `[trademark-search-api] price mismatch for ${orderRef}: line items ${lineItemsTotalCents}c vs computed total ${expectedTotalCents}c. Checkout aborted.`
+    );
+    return NextResponse.json(
+      { error: `We couldn't price this order correctly. Please email us at ${CONTACT_ADDRESS}.` },
+      { status: 500 }
+    );
+  }
+
   // Stripe metadata is ~500 chars per value. Truncate the summary so it always
   // fits, even for 10-row orders. The full list lives in the [PENDING] intake
   // email which the operator cross-references by orderRef.
