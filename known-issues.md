@@ -9,13 +9,6 @@
 - **Why not fixed yet**: Needs a factual answer from CGI or the Nuans member portal, which only the owner can get. Raised 2026-12-04.
 - **Logged**: 2026-12-04
 
-### [Severity: low] Trademark search page has no trademark-specific guides
-- **Where**: [serviceGuides.ts](src/lib/serviceGuides.ts), `"/trademark-search"`.
-- **Symptom**: The "Related guides" band under the new page links to four NUANS and corporate-name guides, because no trademark guide exists yet. They are relevant to a name-clearance buyer but none of them is about trademarks.
-- **Impact**: Weak internal relevance for the trademark keyword cluster (~6,200/mo), which is the whole reason the page exists. The guides are what pass relevance to the page that converts.
-- **Why not fixed yet**: Writing guides is a separate piece of work. Candidates: trademark search vs NUANS, how to read a trademark search report, do I need to register a trademark in Canada. Swap them into the map as they ship.
-- **Logged**: 2026-12-04
-
 ### [Severity: low] `/legal-consultation` is in the sitemap and indexable but nothing links to it
 - **Where**: [sitemap.ts](src/app/sitemap.ts), `/legal-consultation` in en/fr/es. The only links are inside the incorporation wizard, which a crawler does not reach.
 - **Symptom**: Three orphan pages in the sitemap. Google can still index them and send visitors straight to a page the owner chose not to promote (2026-11-20).
@@ -248,6 +241,7 @@
 - **Logged**: 2026-04-21
 
 ## Resolved
+- 2026-12-05 — Trademark search page had no trademark-specific guides — wrote the NUANS-vs-trademark guide in en/fr/es (group `nuans-vs-trademark`) and made it the first related guide on `/trademark-search`, plus added it to `/nuans`. The other two candidates in the original note (how to read a trademark search report, do I need to register a trademark) are still unwritten but the page is no longer leaning entirely on NUANS guides.
 - 2026-11-29 — NAICS list version not confirmed against the Ontario Business Registry — Ontario's own form instructions (5288E, dated 2024/02) send filers to Statistics Canada catalogue 12-501-X to pick their code; that catalogue's current edition is NAICS Canada 2022 Version 1.0, the edition `src/lib/naics.ts` is generated from. The registry's online search itself was not viewed.
 
 - **2026-11-16** — Owner-only Registered Office emails (weekly digest, [OFFICE] moving alert, [PAID] alert) used the client footer "You are receiving this because your corporation uses a Korporex registered office address", so the owner read the empty Monday digest as a weekly email going to customers. Digest removed at owner's request; [officeRenewalEmails.ts](src/lib/officeRenewalEmails.ts) `shell()` now requires an `audience` and owner emails carry an "internal, clients do not receive this" footer.

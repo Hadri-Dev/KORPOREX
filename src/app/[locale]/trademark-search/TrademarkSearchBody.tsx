@@ -38,7 +38,7 @@ type Lang = "en" | "fr" | "es";
 // clarification is translated.
 const REPORT_TYPE_LABELS: Record<Lang, Record<TrademarkReportType, string>> = {
   en: {
-    trademark_company: "Trademark + Company Name Inquiry",
+    trademark_company: "Trademark and Company Name Inquiry",
     trademark_80: "Trademark (80 citations)",
   },
   fr: {
@@ -56,14 +56,15 @@ const COPY = {
     h1: "Canadian Trademark Search Report",
     intro:
       "A trademark search report compares a proposed name against registered and pending Canadian trademarks and lists the closest matches, with the citation details you need to judge the risk. A NUANS corporate name search does not do this: it tells you whether a corporate name is available to register, not whether using it would run into someone else's trademark. We run the search through our Nuans membership and email you a PDF within a few hours.",
-    perMark: "+ HST per name, from",
+    perMark: "+ HST per name",
+    perMarkDeep: "The deeper 80-citation report is {deep} per name.",
     noAccount: "No account or membership. Several names per order, ideal for law firms and accountants.",
     start: "Start your order",
     trust: ["Registered and pending marks", "Citation details on every match", "Delivered within a few hours", "PDF emailed to you"],
     guideH2: "What this report covers",
     guideIntro:
       "Both reports search the Canadian trademarks database for marks that are identical or confusingly similar to the name you enter, and return the closest matches with their owner, status and filing details. They differ in depth and in whether corporate names are included. Pick one per name, and you can mix both in a single order.",
-    tmH3: "Trademark + Company Name Inquiry — $49",
+    tmH3: "Trademark and Company Name Inquiry — $49",
     tmBody:
       "Six pages: a four-page trademark section plus two pages of corporate and business names. The right choice when the name will be both your brand and your corporate name, so one report covers both.",
     combinedH3: "Trademark (80 citations) — $79",
@@ -124,7 +125,8 @@ const COPY = {
     h1: "Rapport de recherche de marques de commerce",
     intro:
       "Un rapport de recherche de marques compare un nom proposé aux marques de commerce canadiennes enregistrées et en instance, et présente les correspondances les plus proches avec les détails de citation nécessaires pour évaluer le risque. Une recherche de dénomination NUANS ne fait pas cela : elle indique si une dénomination sociale peut être enregistrée, et non si son emploi entrerait en conflit avec la marque d'un tiers. Nous effectuons la recherche grâce à notre adhésion à Nuans et vous envoyons un PDF par courriel en quelques heures.",
-    perMark: "+ TVH par nom, à partir de",
+    perMark: "+ TVH par nom",
+    perMarkDeep: "Le rapport approfondi de 80 citations est à {deep} par nom.",
     noAccount: "Sans compte ni adhésion. Plusieurs noms par commande, idéal pour les cabinets d'avocats et les comptables.",
     start: "Commencer ma commande",
     trust: ["Marques enregistrées et en instance", "Détails de citation pour chaque correspondance", "Livré en quelques heures", "PDF envoyé par courriel"],
@@ -192,7 +194,8 @@ const COPY = {
     h1: "Informe de búsqueda de marcas en Canadá",
     intro:
       "Un informe de búsqueda de marcas compara un nombre propuesto con las marcas canadienses registradas y en trámite, y enumera las coincidencias más cercanas con los datos de citación necesarios para valorar el riesgo. Una búsqueda de nombre NUANS no hace esto: indica si un nombre societario puede registrarse, no si su uso chocaría con la marca de un tercero. Realizamos la búsqueda mediante nuestra membresía de Nuans y le enviamos un PDF por correo en pocas horas.",
-    perMark: "+ HST por nombre, desde",
+    perMark: "+ HST por nombre",
+    perMarkDeep: "El informe ampliado de 80 citas cuesta {deep} por nombre.",
     noAccount: "Sin cuenta ni membresía. Varios nombres por pedido, ideal para despachos de abogados y contadores.",
     start: "Empezar mi pedido",
     trust: ["Marcas registradas y en trámite", "Datos de citación en cada coincidencia", "Entrega en pocas horas", "PDF enviado por correo"],
@@ -359,6 +362,9 @@ export default function TrademarkSearchBody() {
             </span>
             <span className="text-sm text-gray-300">{t.perMark}</span>
           </div>
+          <p className="mt-2 text-sm text-gray-300">
+            {t.perMarkDeep.replace("{deep}", `$${TRADEMARK_SEARCH.deepPrice}`)}
+          </p>
           <p className="mt-2 text-sm text-gray-300">{t.noAccount}</p>
 
           {businessSession ? (
