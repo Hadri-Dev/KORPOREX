@@ -25,8 +25,13 @@ export function socialMeta(opts: {
   url: string;
   locale: Locale;
   type?: "website" | "article";
+  /** Page-specific 1200x630 share card. Falls back to the site-wide image.
+   *  Set it when the generic card would misrepresent the page — a trademark
+   *  page sharing an incorporation picture reads as the wrong product. */
+  imagePath?: string;
 }): Pick<Metadata, "openGraph" | "twitter"> {
-  const image = { url: OG_IMAGE_PATH, width: 1200, height: 630, alt: opts.title };
+  const imagePath = opts.imagePath ?? OG_IMAGE_PATH;
+  const image = { url: imagePath, width: 1200, height: 630, alt: opts.title };
   return {
     openGraph: {
       title: opts.title,
@@ -41,7 +46,7 @@ export function socialMeta(opts: {
       card: "summary_large_image",
       title: opts.title,
       description: opts.description,
-      images: [OG_IMAGE_PATH],
+      images: [imagePath],
     },
   };
 }

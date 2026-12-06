@@ -9,6 +9,10 @@ import TrademarkSearchBody from "./TrademarkSearchBody";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
+// The site-wide og-image.png advertises incorporation. Sharing this page with
+// it reads as the wrong product, so this page ships its own 1200x630 card.
+const OG_TRADEMARK = "/og-trademark-search.png";
+
 function trademarkUrl(locale: string): string {
   return `https://korporex.ca${locale === "en" ? "" : `/${locale}`}/trademark-search`;
 }
@@ -24,33 +28,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (isFr) {
     const title = "Recherche de marques de commerce au Canada | Korporex";
     const description =
-      "Commandez une recherche de marques canadiennes en ligne. Marques enregistrées et en instance les plus proches de votre nom de marque, 49 $ + TVH par marque, livrée par courriel en quelques heures.";
+      "Recherche de marques canadiennes en ligne. Les marques enregistrées et en instance les plus proches de votre nom, dès 49 $ par nom, livrée en quelques heures.";
     return {
       title,
       description,
       alternates: buildAlternates("fr", "/trademark-search", true),
-      ...socialMeta({ title, description, url: trademarkUrl("fr"), locale: locale as Locale }),
+      ...socialMeta({ title, description, url: trademarkUrl("fr"), locale: locale as Locale, imagePath: OG_TRADEMARK }),
     };
   }
   if (isEs) {
     const title = "Búsqueda de marcas en Canadá | Korporex";
     const description =
-      "Pida una búsqueda de marcas canadienses en línea. Las marcas registradas y en trámite más cercanas a su nombre comercial, 49 $ + HST por marca, entregada por correo en pocas horas.";
+      "Pida una búsqueda de marcas canadienses en línea. Las marcas registradas y en trámite más cercanas a su nombre, desde 49 $ por nombre, entregada en pocas horas.";
     return {
       title,
       description,
       alternates: buildAlternates("es", "/trademark-search", true),
-      ...socialMeta({ title, description, url: trademarkUrl("es"), locale: locale as Locale }),
+      ...socialMeta({ title, description, url: trademarkUrl("es"), locale: locale as Locale, imagePath: OG_TRADEMARK }),
     };
   }
   const title = "Canadian Trademark Search Online | Korporex";
   const description =
-    "Order a Canadian trademark search report online. See the registered and pending marks closest to your brand name. $49 + HST per mark, emailed to you within hours.";
+    "Order a Canadian trademark search report online. The registered and pending marks closest to your proposed name, from $49 per name, emailed within hours.";
   return {
     title,
     description,
     alternates: buildAlternates("en", "/trademark-search", true),
-    ...socialMeta({ title, description, url: trademarkUrl("en"), locale: "en" }),
+    ...socialMeta({ title, description, url: trademarkUrl("en"), locale: "en", imagePath: OG_TRADEMARK }),
   };
 }
 
