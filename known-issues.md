@@ -2,6 +2,20 @@
 
 ## Open
 
+### [Severity: medium] Client file attachments on Office Renewals are not yet tested against live storage
+- **Where**: [lib/officeFiles.ts](src/lib/officeFiles.ts), the Files section of the client drawer in [OfficeRenewalsBoard.tsx](src/app/(private)/dashboard/office-renewals/OfficeRenewalsBoard.tsx).
+- **Symptom**: None seen. The upload, list, open and delete calls to Supabase Storage have never run: the local `.env.local` has empty Supabase values, so only the type-check, lint, build, the file-name rules and the 401 checks were verified.
+- **Impact**: If something is off, the Files section shows an error instead of the list. One thing to watch: deleting a client now clears their files first, so a storage failure would also block deleting a client.
+- **Why not fixed yet**: Needs one real upload on the live dashboard (attach a PDF over 5 MB and a Word file, open both, delete one). Move this to Resolved once that works.
+- **Logged**: 2026-12-08
+
+### [Severity: low] Client files: no record in the Activity log, and names lose accents
+- **Where**: [lib/officeFileLogic.ts](src/lib/officeFileLogic.ts), [lib/officeFiles.ts](src/lib/officeFiles.ts).
+- **Symptom**: Attaching or deleting a file adds nothing to the client's Activity list. A name such as "Résolution n°2.pdf" is stored and shown as "Resolution n_2.pdf".
+- **Impact**: Cosmetic. The Files list shows each file's date; nothing records a deletion.
+- **Why not fixed yet**: Deliberate. The storage bucket is the only record, which needs no database change. Keeping original names or an audit trail means a new table and a migration the owner must run by hand.
+- **Logged**: 2026-12-08
+
 ### [Severity: medium] Trademark surveillance billing unit is unconfirmed, so the product cannot be priced
 - **Where**: Not built. Blocks a trademark monitoring subscription on top of [trademarkSearch.ts](src/lib/trademarkSearch.ts).
 - **Symptom**: The ISED fee schedule lists "Trademark surveillance report (weekly surveillance charge)" at $12.00 plus $0.10 per citation, but does not say whether the $12 covers one mark or a whole portfolio. ISED's trademark page says a member gets "weekly reports comparing your entire portfolio of trademarks", which points at per-portfolio but does not settle it.
@@ -40,7 +54,7 @@
 ### [Severity: low] Uploaded order documents exist only as email attachments
 - **Where**: [lib/uploads.ts](src/lib/uploads.ts), used by the extra-provincial order and the lawyer consultation.
 - **Symptom**: Uploads are forwarded on the [PENDING] intake email and stored nowhere else. If that email fails to send, the order still goes to checkout and the PDFs are lost; the customer must be asked to resend. Total size is capped at 4 MB (extra-provincial) because of Vercel's 4.5 MB request limit, so a large scan will not fit.
-- **Why not fixed yet**: Same design as the existing consultation uploads. Larger files or durable storage need a storage service, which is a separate decision.
+- **Why not fixed yet**: Same design as the existing consultation uploads. Larger files or durable storage need a storage service, which is a separate decision. Since 2026-12-08 the site does use Supabase Storage (admin client files, [lib/officeFiles.ts](src/lib/officeFiles.ts)), so the service exists; moving public order uploads onto it is still a separate piece of work, because those come from unauthenticated visitors.
 - **Logged**: 2026-11-27
 
 ### [Severity: low] `next lint` fails with 30 pre-existing errors after the Next.js 16 / React 19 upgrade

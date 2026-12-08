@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdminOrUnauthorized } from "@/lib/adminApiAuth";
-import { isSupabaseConfigured } from "@/lib/supabase";
 import { createClient, syncFromStripe, updateSettings } from "@/lib/officeRenewals";
+import { failResponse, guardOfficeAdmin } from "./guard";
 import { CLIENT_FIELDS, SETTINGS_PATCH } from "./schemas";
 
 // Admin-only collection endpoint for /dashboard/office-renewals.
@@ -22,11 +21,8 @@ const BODY = z.discriminatedUnion("op", [
 ]);
 
 export async function POST(req: Request): Promise<Response> {
-  const unauthorized = await requireAdminOrUnauthorized();
-  if (unauthorized) return unauthorized;
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json({ error: "Supabase is not configured on this environment" }, { status: 503 });
-  }
+  const blocked = await guardOfficeAdmin();
+  if (blocked) return blocked;
 
   let body: z.infer<typeof BODY>;
   try {
@@ -44,7 +40,6 @@ export async function POST(req: Request): Promise<Response> {
     }
     return NextResponse.json({ settings: await updateSettings(body.settings) });
   } catch (err) {
-    console.error("[admin/office-renewals]", body.op, err);
-    return NextResponse.json({ error: err instanceof Error ? err.message : "failed" }, { status: 500 });
+    return failResponse(`admin/office-renewals ${body.op}`, err);
   }
 }

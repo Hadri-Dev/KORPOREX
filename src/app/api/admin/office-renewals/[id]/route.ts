@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdminOrUnauthorized } from "@/lib/adminApiAuth";
-import { isSupabaseConfigured } from "@/lib/supabase";
 import {
   annualFee,
   applyRenewalPayment,
@@ -12,13 +10,15 @@ import {
   sendManualReminder,
   updateClient,
 } from "@/lib/officeRenewals";
+import { deleteAllClientFiles } from "@/lib/officeFiles";
 import { isIsoDate } from "@/lib/officeRenewalLogic";
+import { failResponse, guardOfficeAdmin } from "../guard";
 import { CLIENT_PATCH } from "../schemas";
 
 // Admin-only per-client endpoint for /dashboard/office-renewals.
 //
 //   PATCH  /api/admin/office-renewals/<id>   edit fields and/or status
-//   DELETE /api/admin/office-renewals/<id>   remove client + its activity
+//   DELETE /api/admin/office-renewals/<id>   remove client, its activity and its files
 //   POST   /api/admin/office-renewals/<id>   { action: "send-reminder" | "mark-paid" }
 
 export const runtime = "nodejs";
@@ -33,22 +33,12 @@ const STATUS_LABELS: Record<string, string> = {
   closed: "File closed (not renewing)",
 };
 
-async function guard(): Promise<Response | null> {
-  const unauthorized = await requireAdminOrUnauthorized();
-  if (unauthorized) return unauthorized;
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json({ error: "Supabase is not configured on this environment" }, { status: 503 });
-  }
-  return null;
-}
-
 function fail(err: unknown): Response {
-  console.error("[admin/office-renewals/id]", err);
-  return NextResponse.json({ error: err instanceof Error ? err.message : "failed" }, { status: 500 });
+  return failResponse("admin/office-renewals/id", err);
 }
 
 export async function PATCH(req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guard();
+  const blocked = await guardOfficeAdmin();
   if (blocked) return blocked;
   const { id } = await params;
 
@@ -76,10 +66,13 @@ export async function PATCH(req: Request, { params }: Ctx): Promise<Response> {
 }
 
 export async function DELETE(_req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guard();
+  const blocked = await guardOfficeAdmin();
   if (blocked) return blocked;
   const { id } = await params;
   try {
+    // Files first: if storage fails the client row survives and the delete can
+    // be retried, rather than leaving documents with no client to find them by.
+    await deleteAllClientFiles(id);
     await deleteClient(id);
     return NextResponse.json({ ok: true });
   } catch (err) {
@@ -96,7 +89,7 @@ const ACTION = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guard();
+  const blocked = await guardOfficeAdmin();
   if (blocked) return blocked;
   const { id } = await params;
 

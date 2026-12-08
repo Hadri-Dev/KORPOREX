@@ -1,10 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarClock, AlertTriangle, Building2, DollarSign, RefreshCw, Plus, X, Search } from "lucide-react";
+import { CalendarClock, AlertTriangle, Building2, DollarSign, RefreshCw, Plus, X, Search, Paperclip, FileText, Trash2 } from "lucide-react";
 import StatCard from "@/components/dashboard/StatCard";
 import { boardStage, type BoardStage, type ReminderSettings } from "@/lib/officeRenewalLogic";
+import {
+  OFFICE_FILE_ACCEPT,
+  OFFICE_FILE_MAX_BYTES,
+  OFFICE_FILE_TYPES_LABEL,
+  formatFileSize,
+  officeFileContentType,
+} from "@/lib/officeFileLogic";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
+import type { OfficeFile } from "@/lib/officeFiles";
 import type { OfficeClient, OfficeEvent } from "@/lib/officeRenewals";
 
 export type BoardClient = OfficeClient & {
@@ -280,6 +289,7 @@ export function OfficeRenewalsBoard({ clients, settings, today, stripeConfigured
             <li>When a client pays, reminders stop, the renewal date moves forward one year and they get a confirmation.</li>
             <li>Clients who are moving land in <strong>Moving / closed</strong>; close the file once their change of registered office is filed.</li>
             <li>Paid by e-transfer? Open the client and use <strong>Mark paid</strong>.</li>
+            <li>Keep a client&apos;s documents on their file: open the client and use <strong>Attach files</strong>.</li>
           </ol>
         </div>
       </div>
@@ -499,6 +509,8 @@ function ClientDrawer({
           </button>
         </div>
 
+        <ClientFiles key={c.id} clientId={c.id} />
+
         <h3 className="mt-8 font-serif text-lg font-semibold text-navy-900">Activity</h3>
         <ol className="mt-3 space-y-4 border-l-2 border-gray-200 pl-5">
           {[...c.events].reverse().map((e) => (
@@ -517,6 +529,158 @@ function ClientDrawer({
         </ol>
       </aside>
     </div>
+  );
+}
+
+// Documents kept on a client's file (articles, notices, ID, signed forms).
+// The file goes from the browser straight to private storage using a one-time
+// ticket from the API, so its size is not limited by the Vercel function.
+function ClientFiles({ clientId }: { clientId: string }) {
+  const base = `/api/admin/office-renewals/${clientId}/files`;
+  const [files, setFiles] = useState<OfficeFile[] | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [problems, setProblems] = useState<string[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const fetchFiles = useCallback(async () => (await call(base, "GET")).files as OfficeFile[], [base]);
+  const load = async () => setFiles(await fetchFiles());
+
+  useEffect(() => {
+    let active = true;
+    fetchFiles()
+      .then((list) => {
+        if (active) setFiles(list);
+      })
+      .catch((err) => {
+        if (active) setProblems([err instanceof Error ? err.message : "Could not load files"]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchFiles]);
+
+  async function uploadOne(file: File) {
+    if (!officeFileContentType(file.name)) throw new Error(`not an accepted type (${OFFICE_FILE_TYPES_LABEL})`);
+    if (file.size > OFFICE_FILE_MAX_BYTES) throw new Error(`larger than ${formatFileSize(OFFICE_FILE_MAX_BYTES)}`);
+    const ticket = (await call(base, "POST", { fileName: file.name, size: file.size })) as {
+      bucket: string;
+      path: string;
+      token: string;
+      contentType: string;
+    };
+    // The storage client sends a File with the File's own type and ignores a
+    // contentType option, so the type the API decided on is set on the File.
+    const typed = new File([file], file.name, { type: ticket.contentType });
+    const { error } = await getSupabaseBrowserClient().storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, typed);
+    if (error) throw new Error(error.message);
+  }
+
+  async function upload(picked: File[]) {
+    const failed: string[] = [];
+    for (const [i, file] of picked.entries()) {
+      setProgress(picked.length > 1 ? `Uploading ${i + 1} of ${picked.length}…` : "Uploading…");
+      try {
+        await uploadOne(file);
+      } catch (err) {
+        failed.push(`${file.name}: ${err instanceof Error ? err.message : "upload failed"}`);
+      }
+    }
+    await load().catch(() => failed.push("Could not refresh the file list. Reopen the client to see it."));
+    setProblems(failed);
+    setProgress(null);
+  }
+
+  async function remove(file: OfficeFile) {
+    if (!window.confirm(`Delete ${file.name}? This cannot be undone.`)) return;
+    setProgress("Deleting…");
+    try {
+      await call(`${base}/${encodeURIComponent(file.storedName)}`, "DELETE");
+      await load();
+      setProblems([]);
+    } catch (err) {
+      setProblems([err instanceof Error ? err.message : "Could not delete the file"]);
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  return (
+    <section className="mt-8">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-serif text-lg font-semibold text-navy-900">Files</h3>
+        <button
+          type="button"
+          disabled={progress !== null}
+          onClick={() => inputRef.current?.click()}
+          className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-navy-900 hover:bg-gray-50 disabled:opacity-50"
+        >
+          <Paperclip className="h-3.5 w-3.5" />
+          {progress ?? "Attach files"}
+        </button>
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept={OFFICE_FILE_ACCEPT}
+          className="hidden"
+          onChange={(e) => {
+            const picked = Array.from(e.target.files ?? []);
+            e.target.value = "";
+            if (picked.length) void upload(picked);
+          }}
+        />
+      </div>
+
+      {problems.length ? (
+        <ul className="mt-3 space-y-1 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+          {problems.map((p) => (
+            <li key={p} className="break-words">
+              {p}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {files === null ? (
+        problems.length ? null : <p className="mt-3 text-sm text-gray-500">Loading…</p>
+      ) : files.length === 0 ? (
+        <p className="mt-3 text-sm text-gray-500">
+          No files yet. {OFFICE_FILE_TYPES_LABEL}, up to {formatFileSize(OFFICE_FILE_MAX_BYTES)} each.
+        </p>
+      ) : (
+        <ul className="mt-3 divide-y divide-gray-100 rounded-md border border-gray-200">
+          {files.map((f) => (
+            <li key={f.storedName} className="flex items-center gap-3 px-3 py-2">
+              <FileText className="h-4 w-4 shrink-0 text-gray-400" />
+              <div className="min-w-0 flex-1">
+                <a
+                  href={`${base}/${encodeURIComponent(f.storedName)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block truncate text-sm font-medium text-navy-900 hover:underline"
+                  title={f.name}
+                >
+                  {f.name}
+                </a>
+                <p className="text-[11px] text-gray-500">
+                  {formatFileSize(f.size)}
+                  {f.createdAt ? ` · ${fmtDate(f.createdAt)}` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={progress !== null}
+                onClick={() => void remove(f)}
+                aria-label={`Delete ${f.name}`}
+                className="rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

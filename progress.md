@@ -1,6 +1,18 @@
 # Progress
 
 ## Log
+### 2026-12-08 - Attach client files (PDF, Word, Excel, images) on Office Renewals
+- Owner asked for a place in the Office Renewals client drawer to attach a client's documents. Added a **Files** section between the action buttons and Activity: an "Attach files" button (several at once), a list with name, size and date, click to open, bin icon to delete.
+- **Storage**: a private Supabase Storage bucket, `office-client-files`, one folder per client. Supabase was already in use, so no new account. The bucket is created automatically on first use (private, 50 MB per file, accepted types only), so there is **no migration to run**. The bucket is the only record; there is no table.
+- **Why uploads go browser to Supabase directly**: Vercel caps a request at 4.5 MB, which a scanned minute book exceeds. The API hands the browser a one-time upload ticket ([files/route.ts](src/app/api/admin/office-renewals/[id]/files/route.ts)); the file never passes through the function. Opening a file goes through an admin-checked route that redirects to a link valid for 60 seconds ([files/[name]/route.ts](src/app/api/admin/office-renewals/[id]/files/[name]/route.ts)), so a copied link is useless without the admin login.
+- New [officeFileLogic.ts](src/lib/officeFileLogic.ts) (accepted types, size cap, safe names; shared by browser and API) and [officeFiles.ts](src/lib/officeFiles.ts) (server-only storage calls). The file type is decided from the extension, not the browser, because Windows reports no type for .doc/.docx without Office installed.
+- **Deleting a client now deletes their files first** ([[id]/route.ts](src/app/api/admin/office-renewals/[id]/route.ts)), so documents cannot outlive the client row.
+- Dedupe while in the area: the admin + Supabase entry check was copied in both existing routes and was about to be copied into two more. Moved to one [guard.ts](src/app/api/admin/office-renewals/guard.ts) used by all four.
+- Caught before shipping: the Supabase client ignores its `contentType` option when given a File and sends the File's own type, which for a .doc on Windows is often empty and would have been rejected by the bucket. The File is now re-wrapped with the type the API chose.
+- Verified: `npx tsc --noEmit`, eslint on every changed file and `npm run build` clean; file-name rules checked by script (accents, `..`, slashes, 300-character names); all four file endpoints return 401 without the admin cookie; route params confirmed to arrive URL-decoded on Next 16.
+- **Not verified**: the storage calls themselves. `.env.local` has empty Supabase values, so no upload has actually run. Logged in known-issues.md.
+- Next: owner attaches a real PDF and a Word file on the live dashboard to confirm; then close the known issue.
+
 ### 2026-12-06 (later) - Trademark page gets its own share card and a corrected description
 - Found while posting the launch: sharing `/trademark-search` on X, Facebook or LinkedIn pulled the site-wide `og-image.png`, which advertises **incorporation**, and a description reading **"$49 + HST per mark"**. Two errors in that line — the product is priced per *name* (the invented `mark` field was removed from this product back on 2026-12-04, but the meta description still carried the word), and "$49" hid the $79 tier. "+ HST" was also wrong outside Ontario, since the route charges tax by the buyer's province.
 - [seoMeta.ts](src/lib/seoMeta.ts): `socialMeta()` hard-coded `OG_IMAGE_PATH` for every page. Added an optional `imagePath` that falls back to the site-wide card, so one page can override without touching the other ~26.
