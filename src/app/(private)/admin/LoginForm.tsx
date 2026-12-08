@@ -2,6 +2,24 @@
 
 import { useState, type FormEvent } from "react";
 
+// Chrome and Edge only; not in TypeScript's DOM types.
+type PasswordCredentialCtor = new (data: { id: string; password: string }) => Credential;
+
+// Asks the browser to show its "Save password?" prompt. Browsers usually
+// notice a sign-in on their own, but this form submits with fetch and then
+// navigates, which they sometimes miss; asking directly makes it dependable.
+// Best effort: Safari and Firefox have no such API and rely on the form's
+// name/autocomplete attributes instead.
+async function offerToSavePassword(username: string, password: string): Promise<void> {
+  const Ctor = (window as { PasswordCredential?: PasswordCredentialCtor }).PasswordCredential;
+  if (!Ctor) return;
+  try {
+    await navigator.credentials.store(new Ctor({ id: username, password }));
+  } catch {
+    // The owner declined, or the browser refused; signing in still succeeded.
+  }
+}
+
 export default function LoginForm() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -32,6 +50,7 @@ export default function LoginForm() {
         setBusy(false);
         return;
       }
+      await offerToSavePassword(username.trim(), password);
       window.location.href = "/dashboard";
     } catch {
       setError("Something went wrong. Try again.");
@@ -40,13 +59,14 @@ export default function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+    <form onSubmit={handleSubmit} method="post" className="mt-8 space-y-4">
       <div>
         <label htmlFor="login-username" className="block text-sm font-medium text-gray-700">
           Username
         </label>
         <input
           id="login-username"
+          name="username"
           type="text"
           autoComplete="username"
           required
@@ -63,6 +83,7 @@ export default function LoginForm() {
         </label>
         <input
           id="login-password"
+          name="password"
           type="password"
           autoComplete="current-password"
           required

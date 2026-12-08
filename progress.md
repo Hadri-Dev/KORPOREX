@@ -1,6 +1,13 @@
 # Progress
 
 ## Log
+### 2026-12-08 (later) - Admin sign-in now asks the browser to save the password
+- Owner is tired of typing the admin password and wants the browser's "Save password?" prompt. The form already had the right autocomplete hints, but it signs in with fetch and then navigates, which Chrome's password manager does not always notice.
+- [LoginForm.tsx](src/app/(private)/admin/LoginForm.tsx): after a successful sign-in the form now asks the browser directly to store the credential (Credential Management API, Chrome and Edge), then goes to the dashboard. Also added `name` attributes to both fields and `method="post"` on the form, which help Safari and Firefox and stop a password ever landing in the URL if the page is submitted before its script loads.
+- The password is stored by the browser's own password manager, not by the site. Nothing changed on the server; the session still lasts 7 days.
+- Verified: `npx tsc --noEmit` clean, eslint 0 errors (the one `window.location.href` warning is the existing deliberate full-page navigation). The prompt itself can only be seen in the owner's browser on the live site.
+- Next: if no prompt appears, Chrome has either "Offer to save passwords" turned off or this site on its "never save" list (chrome://password-manager/settings).
+
 ### 2026-12-08 - Attach client files (PDF, Word, Excel, images) on Office Renewals
 - Owner asked for a place in the Office Renewals client drawer to attach a client's documents. Added a **Files** section between the action buttons and Activity: an "Attach files" button (several at once), a list with name, size and date, click to open, bin icon to delete.
 - **Storage**: a private Supabase Storage bucket, `office-client-files`, one folder per client. Supabase was already in use, so no new account. The bucket is created automatically on first use (private, 50 MB per file, accepted types only), so there is **no migration to run**. The bucket is the only record; there is no table.
