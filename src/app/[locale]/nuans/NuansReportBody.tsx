@@ -64,11 +64,11 @@ const COPY = {
   en: {
     h1: "Order a NUANS Report Online",
     intro:
-      "Official NUANS reports for Ontario, Alberta and federal filings, run by our team and emailed to you as a PDF within a few hours. Ontario, Alberta and New Brunswick require a NUANS report to incorporate a named corporation, and Corporations Canada requires one for federal revivals and amalgamations. For a new federal incorporation the name search is built into the online application, so a report there is an optional check before you commit to a name.",
+      "Official NUANS reports for Ontario, Alberta and federal filings, run by our team and emailed to you as a PDF with express delivery. Ontario, Alberta and New Brunswick require a NUANS report to incorporate a named corporation, and Corporations Canada requires one for federal revivals and amalgamations. For a new federal incorporation the name search is built into the online application, so a report there is an optional check before you commit to a name.",
     perName: "+ HST per proposed name",
     noAccount: "No account or membership. Several names per order, ideal for law firms and accountants.",
     start: "Start your order",
-    trust: ["Official, fileable NUANS report", "Reference number on every report", "Delivered within a few hours", "PDF emailed to you"],
+    trust: ["Official, fileable NUANS report", "Reference number on every report", "Express delivery", "PDF emailed to you"],
     guideH2: "How to enter your proposed name",
     guideIntro:
       "Type the name exactly as you intend to file it, then pick the jurisdiction the corporation will be filed in. Each report is weighted for the jurisdiction you choose, so an Ontario incorporation needs Ontario selected, and an Alberta incorporation needs Alberta.",
@@ -98,7 +98,7 @@ const COPY = {
     add: "Add another name",
     max: "Maximum of 10 names per order.",
     contactH2: "Contact information",
-    contactBody: "The PDF report is emailed to the address below within a few hours of payment.",
+    contactBody: "The PDF report is sent by express delivery to the email address below.",
     first: "First name *",
     last: "Last name *",
     email: "Email *",
@@ -120,7 +120,7 @@ const COPY = {
     submitting: "Redirecting to Stripe…",
     submit: "Continue to Payment",
     stripe:
-      "Payment is processed securely by Stripe. Card details never touch our server. After payment you'll receive a Stripe receipt and the PDF report by email within a few hours.",
+      "Payment is processed securely by Stripe. Card details never touch our server. After payment you'll receive a Stripe receipt and the PDF report by email, with express delivery.",
     notAdviceLead: "Not legal advice.",
     notAdvice:
       "A NUANS report is a database search, not an opinion on whether your name will be accepted or whether it infringes a trademark. Korporex is a document preparation and filing service, not a law firm.",
@@ -132,11 +132,11 @@ const COPY = {
   fr: {
     h1: "Commander un rapport NUANS en ligne",
     intro:
-      "Des rapports NUANS officiels pour les dépôts en Ontario, en Alberta et au fédéral, produits par notre équipe et envoyés en PDF par courriel en quelques heures. L'Ontario, l'Alberta et le Nouveau-Brunswick exigent un rapport NUANS pour constituer une société nominative, et Corporations Canada en exige un pour les reconstitutions et fusions fédérales. Pour une nouvelle constitution fédérale, la recherche de nom est intégrée à la demande en ligne; un rapport y est donc une vérification facultative avant de choisir un nom.",
+      "Des rapports NUANS officiels pour les dépôts en Ontario, en Alberta et au fédéral, produits par notre équipe et envoyés en PDF par courriel, en livraison express. L'Ontario, l'Alberta et le Nouveau-Brunswick exigent un rapport NUANS pour constituer une société nominative, et Corporations Canada en exige un pour les reconstitutions et fusions fédérales. Pour une nouvelle constitution fédérale, la recherche de nom est intégrée à la demande en ligne; un rapport y est donc une vérification facultative avant de choisir un nom.",
     perName: "+ TVH par nom proposé",
     noAccount: "Sans compte ni adhésion. Plusieurs noms par commande, idéal pour les cabinets d'avocats et les comptables.",
     start: "Commencer ma commande",
-    trust: ["Rapport NUANS officiel, prêt à déposer", "Numéro de référence sur chaque rapport", "Livré en quelques heures", "PDF envoyé par courriel"],
+    trust: ["Rapport NUANS officiel, prêt à déposer", "Numéro de référence sur chaque rapport", "Livraison express", "PDF envoyé par courriel"],
     guideH2: "Comment inscrire le nom proposé",
     guideIntro:
       "Inscrivez le nom exactement comme vous comptez le déposer, puis choisissez le territoire où la société sera constituée. Chaque rapport est pondéré pour le territoire choisi : une constitution en Ontario exige de sélectionner l'Ontario, et une constitution en Alberta, l'Alberta.",
@@ -166,7 +166,7 @@ const COPY = {
     add: "Ajouter un autre nom",
     max: "Maximum de 10 noms par commande.",
     contactH2: "Coordonnées",
-    contactBody: "Le rapport PDF est envoyé à l'adresse ci-dessous dans les quelques heures suivant le paiement.",
+    contactBody: "Le rapport PDF est envoyé en livraison express à l'adresse ci-dessous.",
     first: "Prénom *",
     last: "Nom de famille *",
     email: "Courriel *",
@@ -188,7 +188,7 @@ const COPY = {
     submitting: "Redirection vers Stripe…",
     submit: "Passer au paiement",
     stripe:
-      "Le paiement est traité en toute sécurité par Stripe. Les données de carte ne transitent jamais par notre serveur. Après le paiement, vous recevrez un reçu Stripe et le rapport PDF par courriel en quelques heures.",
+      "Le paiement est traité en toute sécurité par Stripe. Les données de carte ne transitent jamais par notre serveur. Après le paiement, vous recevrez un reçu Stripe et le rapport PDF par courriel, en livraison express.",
     notAdviceLead: "Ceci n'est pas un avis juridique.",
     notAdvice:
       "Un rapport NUANS est une recherche dans une base de données, et non une opinion sur l'acceptation de votre nom ou sur la contrefaçon d'une marque de commerce. Korporex est un service de préparation et de dépôt de documents, et non un cabinet d'avocats.",
@@ -200,11 +200,11 @@ const COPY = {
   es: {
     h1: "Pida un informe NUANS en línea",
     intro:
-      "Informes NUANS oficiales para trámites en Ontario, Alberta y a nivel federal, generados por nuestro equipo y enviados en PDF por correo electrónico en pocas horas. Ontario, Alberta y Nuevo Brunswick exigen un informe NUANS para constituir una sociedad con nombre, y Corporations Canada lo exige para reactivaciones y fusiones federales. Para una nueva constitución federal, la búsqueda de nombre está integrada en la solicitud en línea, así que allí el informe es una comprobación opcional antes de elegir un nombre.",
+      "Informes NUANS oficiales para trámites en Ontario, Alberta y a nivel federal, generados por nuestro equipo y enviados en PDF por correo electrónico con entrega exprés. Ontario, Alberta y Nuevo Brunswick exigen un informe NUANS para constituir una sociedad con nombre, y Corporations Canada lo exige para reactivaciones y fusiones federales. Para una nueva constitución federal, la búsqueda de nombre está integrada en la solicitud en línea, así que allí el informe es una comprobación opcional antes de elegir un nombre.",
     perName: "+ HST por nombre propuesto",
     noAccount: "Sin cuenta ni membresía. Varios nombres por pedido, ideal para despachos de abogados y contadores.",
     start: "Empezar mi pedido",
-    trust: ["Informe NUANS oficial, listo para presentar", "Número de referencia en cada informe", "Entrega en pocas horas", "PDF enviado por correo"],
+    trust: ["Informe NUANS oficial, listo para presentar", "Número de referencia en cada informe", "Entrega exprés", "PDF enviado por correo"],
     guideH2: "Cómo escribir el nombre propuesto",
     guideIntro:
       "Escriba el nombre exactamente como piensa presentarlo y elija la jurisdicción donde se constituirá la sociedad. Cada informe se pondera para la jurisdicción elegida: una constitución en Ontario requiere seleccionar Ontario, y una en Alberta, Alberta.",
@@ -234,7 +234,7 @@ const COPY = {
     add: "Añadir otro nombre",
     max: "Máximo de 10 nombres por pedido.",
     contactH2: "Datos de contacto",
-    contactBody: "El informe en PDF se envía a la dirección indicada en pocas horas tras el pago.",
+    contactBody: "El informe en PDF se envía a la dirección indicada con entrega exprés.",
     first: "Nombre *",
     last: "Apellido *",
     email: "Correo electrónico *",
@@ -256,7 +256,7 @@ const COPY = {
     submitting: "Redirigiendo a Stripe…",
     submit: "Continuar al pago",
     stripe:
-      "El pago se procesa de forma segura con Stripe. Los datos de la tarjeta nunca pasan por nuestro servidor. Tras el pago recibirá un recibo de Stripe y el informe en PDF por correo en pocas horas.",
+      "El pago se procesa de forma segura con Stripe. Los datos de la tarjeta nunca pasan por nuestro servidor. Tras el pago recibirá un recibo de Stripe y el informe en PDF por correo, con entrega exprés.",
     notAdviceLead: "No es asesoramiento legal.",
     notAdvice:
       "Un informe NUANS es una búsqueda en una base de datos, no una opinión sobre si su nombre será aceptado o si infringe una marca. Korporex es un servicio de preparación y presentación de documentos, no un despacho de abogados.",

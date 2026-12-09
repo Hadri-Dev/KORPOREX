@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (isFr) {
     const title = "Rapport NUANS en ligne | Ontario et Canada | Korporex";
     const description =
-      "Commandez un rapport NUANS officiel pour une constitution en Ontario, en Alberta ou au fédéral. 39,99 $ + TVH par nom, livré par courriel en quelques heures.";
+      "Commandez un rapport NUANS officiel pour une constitution en Ontario, en Alberta ou au fédéral. 39,99 $ + TVH par nom, livraison express par courriel.";
     return {
       title,
       description,
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (isEs) {
     const title = "Informe NUANS en línea | Ontario y Canadá | Korporex";
     const description =
-      "Pida un informe NUANS oficial para constituirse en Ontario, Alberta o a nivel federal. 39,99 $ + HST por nombre, entregado por correo en pocas horas.";
+      "Pida un informe NUANS oficial para constituirse en Ontario, Alberta o a nivel federal. 39,99 $ + HST por nombre, con entrega exprés por correo.";
     return {
       title,
       description,
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   const title = "Order a NUANS Report Online | Ontario & Canada | Korporex";
   const description =
-    "Order an official NUANS report for an Ontario, Alberta or federal filing. $39.99 + HST per name, run by our team and emailed to you within hours.";
+    "Order an official NUANS report for an Ontario, Alberta or federal filing. $39.99 + HST per name, run by our team, with express delivery by email.";
   return {
     title,
     description,

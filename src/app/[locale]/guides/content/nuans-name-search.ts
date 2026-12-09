@@ -389,7 +389,7 @@ export const expanded: Record<"en" | "fr" | "es", ExpandedArticle> = {
       },
       {
         "q": "How long does a NUANS search take?",
-        "a": "The report itself is generated as soon as the search runs. Federally, that happens inside the Online Filing Centre while you apply. For an Ontario, Alberta or New Brunswick filing, the report comes from a search provider: Korporex runs each order and emails the report, normally within hours."
+        "a": "The report itself is generated as soon as the search runs. Federally, that happens inside the Online Filing Centre while you apply. For an Ontario, Alberta or New Brunswick filing, the report comes from a search provider: Korporex runs each order and emails the report by express delivery."
       }
     ]
   },
@@ -779,7 +779,7 @@ export const expanded: Record<"en" | "fr" | "es", ExpandedArticle> = {
       },
       {
         "q": "Combien de temps prend une recherche NUANS ?",
-        "a": "Le rapport lui-même est produit dès que la recherche est lancée. Au fédéral, cela se fait dans le Centre de dépôt en ligne pendant la demande. Pour un dépôt en Ontario, en Alberta ou au Nouveau-Brunswick, le rapport provient d'un fournisseur de recherche : Korporex traite chaque commande et envoie le rapport par courriel, normalement en quelques heures."
+        "a": "Le rapport lui-même est produit dès que la recherche est lancée. Au fédéral, cela se fait dans le Centre de dépôt en ligne pendant la demande. Pour un dépôt en Ontario, en Alberta ou au Nouveau-Brunswick, le rapport provient d'un fournisseur de recherche : Korporex traite chaque commande et envoie le rapport par courriel en livraison express."
       }
     ]
   },
@@ -1169,7 +1169,7 @@ export const expanded: Record<"en" | "fr" | "es", ExpandedArticle> = {
       },
       {
         "q": "¿Cuánto tarda una búsqueda NUANS?",
-        "a": "El informe se genera en cuanto se ejecuta la búsqueda. A nivel federal, eso ocurre dentro del Centro de Presentación en Línea mientras presenta la solicitud. Para una presentación en Ontario, Alberta o Nuevo Brunswick, el informe lo proporciona un proveedor de búsquedas: Korporex procesa cada pedido y envía el informe por correo electrónico, normalmente en pocas horas."
+        "a": "El informe se genera en cuanto se ejecuta la búsqueda. A nivel federal, eso ocurre dentro del Centro de Presentación en Línea mientras presenta la solicitud. Para una presentación en Ontario, Alberta o Nuevo Brunswick, el informe lo proporciona un proveedor de búsquedas: Korporex procesa cada pedido y envía el informe por correo electrónico con entrega exprés."
       }
     ]
   }

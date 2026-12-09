@@ -31,7 +31,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "You can list up to 10 proposed names in one order. For each name you give the full proposed name, its distinctive element and the jurisdiction the name is for: federal or any province or territory listed in the form. We run a separate NUANS search on every name and deliver the results together as one PDF, emailed to the address on the order, within a few hours of payment.",
+          "You can list up to 10 proposed names in one order. For each name you give the full proposed name, its distinctive element and the jurisdiction the name is for: federal or any province or territory listed in the form. We run a separate NUANS search on every name and deliver the results together as one PDF, sent by express delivery to the email address on the order.",
         ],
       },
       { type: "h3", text: "How to enter your names" },
@@ -110,7 +110,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "Vous pouvez indiquer jusqu'à 10 dénominations proposées dans une commande. Pour chacune, vous fournissez la dénomination complète proposée, son élément distinctif et le territoire visé : le fédéral ou toute province ou tout territoire offert dans le formulaire. Nous effectuons une recherche NUANS distincte pour chaque dénomination et livrons les résultats ensemble dans un seul PDF, envoyé à l'adresse courriel de la commande, dans les quelques heures suivant le paiement.",
+          "Vous pouvez indiquer jusqu'à 10 dénominations proposées dans une commande. Pour chacune, vous fournissez la dénomination complète proposée, son élément distinctif et le territoire visé : le fédéral ou toute province ou tout territoire offert dans le formulaire. Nous effectuons une recherche NUANS distincte pour chaque dénomination et livrons les résultats ensemble dans un seul PDF, envoyé en livraison express à l'adresse courriel de la commande.",
         ],
       },
       { type: "h3", text: "Comment inscrire vos dénominations" },
@@ -189,7 +189,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "Puede indicar hasta 10 nombres propuestos en un pedido. Para cada uno, indica el nombre completo propuesto, su elemento distintivo y la jurisdicción a la que corresponde: federal o cualquier provincia o territorio disponible en el formulario. Realizamos una búsqueda NUANS separada para cada nombre y entregamos los resultados juntos en un solo PDF, enviado al correo electrónico del pedido, dentro de unas pocas horas después del pago.",
+          "Puede indicar hasta 10 nombres propuestos en un pedido. Para cada uno, indica el nombre completo propuesto, su elemento distintivo y la jurisdicción a la que corresponde: federal o cualquier provincia o territorio disponible en el formulario. Realizamos una búsqueda NUANS separada para cada nombre y entregamos los resultados juntos en un solo PDF, enviado con entrega exprés al correo electrónico del pedido.",
         ],
       },
       { type: "h3", text: "Cómo ingresar sus nombres" },
