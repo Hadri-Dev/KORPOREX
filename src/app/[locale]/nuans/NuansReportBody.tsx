@@ -13,6 +13,7 @@ import {
   type NuansJurisdiction,
   NUANS_JURISDICTIONS,
   NUANS_REPORT,
+  isInquiryOnly,
   nuansSubtotal,
   nuansTax,
 } from "@/lib/nuansReport";
@@ -78,6 +79,12 @@ const COPY = {
     fedH3: "Federal filings (CBCA)",
     fedBody:
       "Leave the legal ending off your search term. NUANS compares only the distinctive element of a federal name; including the suffix dilutes the match score and can cause valid names to be flagged.",
+    inquirySuffix: "inquiry report only",
+    inquiryH3: "British Columbia, Manitoba and Saskatchewan: inquiry report only",
+    inquiryBody:
+      "NUANS does not offer a name reservation for these three provinces. What you can order is a NUANS inquiry report: a search that lists the closest existing names, with no reservation attached. Each of these provinces approves and reserves names through its own registry, so use the inquiry report to check a name before you apply there, not as a document to file.",
+    inquiryRowNote:
+      "Inquiry report: a NUANS search with no name reservation. This province reserves names through its own registry.",
     endingsH3: "Acceptable legal endings",
     endingsBody:
       "Corp., Corporation, Inc., Incorporated, Incorporée, Ltd., Ltée, Limited, Limitée, plus their French-language equivalents where the jurisdiction permits French wording.",
@@ -146,6 +153,12 @@ const COPY = {
     fedH3: "Dépôts fédéraux (LCSA)",
     fedBody:
       "N'incluez pas l'élément juridique dans le terme recherché. NUANS ne compare que l'élément distinctif d'un nom fédéral; ajouter le suffixe dilue le résultat et peut signaler à tort des noms valides.",
+    inquirySuffix: "recherche sans réservation",
+    inquiryH3: "Colombie-Britannique, Manitoba et Saskatchewan : recherche sans réservation",
+    inquiryBody:
+      "NUANS n'offre pas de réservation de nom pour ces trois provinces. Vous pouvez y commander un rapport de recherche NUANS (« Inquiry Report ») : une recherche qui énumère les noms existants les plus proches, sans réservation. Chacune de ces provinces approuve et réserve les noms par son propre registre; le rapport sert donc à vérifier un nom avant d'y présenter votre demande, et non de document à déposer.",
+    inquiryRowNote:
+      "Rapport de recherche (« Inquiry Report ») : une recherche NUANS sans réservation de nom. Cette province réserve les noms par son propre registre.",
     endingsH3: "Éléments juridiques acceptés",
     endingsBody:
       "Corp., Corporation, Inc., Incorporated, Incorporée, Ltd., Ltée, Limited, Limitée, ainsi que leurs équivalents français lorsque le territoire permet un libellé en français.",
@@ -214,6 +227,12 @@ const COPY = {
     fedH3: "Trámites federales (CBCA)",
     fedBody:
       "No incluya el elemento legal en el término de búsqueda. NUANS compara solo el elemento distintivo de un nombre federal; añadir el sufijo diluye el resultado y puede marcar por error nombres válidos.",
+    inquirySuffix: "solo informe de consulta",
+    inquiryH3: "Columbia Británica, Manitoba y Saskatchewan: solo informe de consulta",
+    inquiryBody:
+      "NUANS no ofrece reserva de nombre para estas tres provincias. Lo que puede pedir es un informe de consulta NUANS (\"Inquiry Report\"): una búsqueda que enumera los nombres existentes más parecidos, sin reserva. Cada una de estas provincias aprueba y reserva los nombres en su propio registro, así que el informe sirve para comprobar un nombre antes de solicitarlo allí, no como documento para presentar.",
+    inquiryRowNote:
+      "Informe de consulta (\"Inquiry Report\"): una búsqueda NUANS sin reserva de nombre. Esta provincia reserva los nombres en su propio registro.",
     endingsH3: "Elementos legales aceptados",
     endingsBody:
       "Corp., Corporation, Inc., Incorporated, Incorporée, Ltd., Ltée, Limited, Limitée, además de sus equivalentes en francés cuando la jurisdicción lo permite.",
@@ -271,8 +290,10 @@ export default function NuansReportBody() {
   const locale = useLocale();
   const lang: Lang = locale === "fr" || locale === "es" ? locale : "en";
   const t = COPY[lang];
-  const jurisdictionLabel = (value: NuansJurisdiction, label: string) =>
-    lang === "en" ? label : (JURISDICTION_LABELS[lang][value] ?? label);
+  const jurisdictionLabel = (value: NuansJurisdiction, label: string) => {
+    const name = lang === "en" ? label : (JURISDICTION_LABELS[lang][value] ?? label);
+    return isInquiryOnly(value) ? `${name} (${t.inquirySuffix})` : name;
+  };
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -320,6 +341,7 @@ export default function NuansReportBody() {
     formState: { errors },
   } = form;
   const { fields, append, remove } = useFieldArray({ control, name: "rows" });
+  const watchedRows = watch("rows");
 
   async function onSubmit(data: NuansReportRequest) {
     setSubmitting(true);
@@ -437,6 +459,10 @@ export default function NuansReportBody() {
               <p className="text-sm text-gray-700 leading-relaxed">{t.fedBody}</p>
             </div>
           </div>
+          <div className="mt-5 bg-white border border-gray-200 border-l-4 border-l-gold-500 rounded-md p-5">
+            <h3 className="font-serif text-base font-bold text-navy-900 mb-2">{t.inquiryH3}</h3>
+            <p className="text-sm text-gray-700 leading-relaxed">{t.inquiryBody}</p>
+          </div>
           <div className="mt-5 bg-white border border-gray-200 rounded-md p-5">
             <h3 className="font-serif text-base font-bold text-navy-900 mb-2">{t.endingsH3}</h3>
             <p className="text-sm text-gray-700 leading-relaxed">{t.endingsBody}</p>
@@ -547,6 +573,9 @@ export default function NuansReportBody() {
                             </option>
                           ))}
                         </select>
+                        {isInquiryOnly(watchedRows?.[i]?.jurisdiction ?? "") && (
+                          <p className="text-xs text-amber-800 mt-1 leading-relaxed">{t.inquiryRowNote}</p>
+                        )}
                         {rowErr?.jurisdiction?.message && (
                           <p className="text-xs text-red-500 mt-1">{rowErr.jurisdiction.message}</p>
                         )}

@@ -49,6 +49,31 @@ export function getJurisdictionLabel(value: string): string {
   return NUANS_JURISDICTIONS.find((j) => j.value === value)?.label ?? value;
 }
 
+// NUANS sells two report types. A "Reservation" report reserves the proposed
+// name and is the one a registry accepts with a filing. For British Columbia,
+// Manitoba and Saskatchewan NUANS offers only an "Inquiry" report: the same
+// search of similar names, with no reservation. Those provinces reserve names
+// through their own registries, so an order for one of them must never be
+// described or fulfilled as a name reservation.
+// (Confirmed by the owner from the NUANS member portal, 2026-12-09.)
+export const NUANS_INQUIRY_ONLY: readonly NuansJurisdiction[] = [
+  "british_columbia",
+  "manitoba",
+  "saskatchewan",
+];
+
+export function isInquiryOnly(value: string): boolean {
+  return (NUANS_INQUIRY_ONLY as readonly string[]).includes(value);
+}
+
+/** Jurisdiction label for staff-facing text (intake email, Stripe metadata,
+ *  business-account order lines). Flags inquiry rows so nobody orders a
+ *  reservation that does not exist. */
+export function getJurisdictionOrderLabel(value: string): string {
+  const label = getJurisdictionLabel(value);
+  return isInquiryOnly(value) ? `${label}, inquiry report (no reservation)` : label;
+}
+
 // ── Single search row ───────────────────────────────────────────────────────
 //
 // `proposedName` is the name as it would appear on the certificate of

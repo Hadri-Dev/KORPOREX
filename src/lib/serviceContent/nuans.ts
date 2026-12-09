@@ -31,7 +31,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "You can list up to 10 proposed names in one order. For each name you give the full proposed name, its distinctive element and the jurisdiction the name is for: federal or any province or territory listed in the form. We run a separate NUANS search on every name and deliver the results together as one PDF, sent by express delivery to the email address on the order.",
+          "You can list up to 10 proposed names in one order. For each name you give the full proposed name, its distinctive element and the jurisdiction the name is for: federal or any province or territory listed in the form. For British Columbia, Manitoba and Saskatchewan, NUANS offers an inquiry report only: a search with no name reservation, because those provinces reserve names through their own registries. We run a separate NUANS search on every name and deliver the results together as one PDF, sent by express delivery to the email address on the order.",
         ],
       },
       { type: "h3", text: "How to enter your names" },
@@ -62,6 +62,10 @@ export const content: ServiceContentByLocale = {
       {
         q: "Can I file the report with my Ontario or Alberta incorporation?",
         a: "Yes. Each report is an official NUANS report, run for the jurisdiction you select and carrying its own reference number. In Ontario you enter the reference number, the name searched and the report date on the Ontario Business Registry; in Alberta the complete report goes in with your filing through a registry agent. File within 90 days of the report date.",
+      },
+      {
+        q: "Can I order a NUANS report for British Columbia, Manitoba or Saskatchewan?",
+        a: "Only as an inquiry report. NUANS does not offer a name reservation for these three provinces, so the report is a search of the closest existing names and nothing more. It does not reserve your name and it is not filed with the province. British Columbia, Manitoba and Saskatchewan each approve and reserve names through their own registry, so that step still has to be done there.",
       },
       {
         q: "Do I need a NUANS report to incorporate federally?",
@@ -110,7 +114,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "Vous pouvez indiquer jusqu'à 10 dénominations proposées dans une commande. Pour chacune, vous fournissez la dénomination complète proposée, son élément distinctif et le territoire visé : le fédéral ou toute province ou tout territoire offert dans le formulaire. Nous effectuons une recherche NUANS distincte pour chaque dénomination et livrons les résultats ensemble dans un seul PDF, envoyé en livraison express à l'adresse courriel de la commande.",
+          "Vous pouvez indiquer jusqu'à 10 dénominations proposées dans une commande. Pour chacune, vous fournissez la dénomination complète proposée, son élément distinctif et le territoire visé : le fédéral ou toute province ou tout territoire offert dans le formulaire. Pour la Colombie-Britannique, le Manitoba et la Saskatchewan, NUANS n'offre qu'un rapport de recherche (« Inquiry Report »), sans réservation de dénomination, puisque ces provinces réservent les dénominations par leur propre registre. Nous effectuons une recherche NUANS distincte pour chaque dénomination et livrons les résultats ensemble dans un seul PDF, envoyé en livraison express à l'adresse courriel de la commande.",
         ],
       },
       { type: "h3", text: "Comment inscrire vos dénominations" },
@@ -141,6 +145,10 @@ export const content: ServiceContentByLocale = {
       {
         q: "Puis-je utiliser le rapport pour ma constitution en Ontario ou en Alberta?",
         a: "Oui. Chaque rapport est un rapport NUANS officiel, produit pour le territoire choisi et muni de son propre numéro de référence. En Ontario, vous inscrivez le numéro de référence, le nom recherché et la date du rapport au Registre des entreprises de l'Ontario; en Alberta, le rapport complet accompagne votre dépôt auprès d'un agent d'enregistrement. Déposez dans les 90 jours suivant la date du rapport.",
+      },
+      {
+        q: "Puis-je commander un rapport NUANS pour la Colombie-Britannique, le Manitoba ou la Saskatchewan?",
+        a: "Seulement sous forme de rapport de recherche (« Inquiry Report »). NUANS n'offre pas de réservation de dénomination pour ces trois provinces; le rapport est donc une recherche des noms existants les plus proches, sans plus. Il ne réserve pas votre dénomination et n'est pas déposé auprès de la province. La Colombie-Britannique, le Manitoba et la Saskatchewan approuvent et réservent chacune les dénominations par leur propre registre; cette étape reste donc à faire auprès d'elles.",
       },
       {
         q: "Faut-il un rapport NUANS pour se constituer au fédéral?",
@@ -189,7 +197,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "Puede indicar hasta 10 nombres propuestos en un pedido. Para cada uno, indica el nombre completo propuesto, su elemento distintivo y la jurisdicción a la que corresponde: federal o cualquier provincia o territorio disponible en el formulario. Realizamos una búsqueda NUANS separada para cada nombre y entregamos los resultados juntos en un solo PDF, enviado con entrega exprés al correo electrónico del pedido.",
+          "Puede indicar hasta 10 nombres propuestos en un pedido. Para cada uno, indica el nombre completo propuesto, su elemento distintivo y la jurisdicción a la que corresponde: federal o cualquier provincia o territorio disponible en el formulario. Para Columbia Británica, Manitoba y Saskatchewan, NUANS solo ofrece un informe de consulta (\"Inquiry Report\"), sin reserva de nombre, porque esas provincias reservan los nombres en su propio registro. Realizamos una búsqueda NUANS separada para cada nombre y entregamos los resultados juntos en un solo PDF, enviado con entrega exprés al correo electrónico del pedido.",
         ],
       },
       { type: "h3", text: "Cómo ingresar sus nombres" },
@@ -220,6 +228,10 @@ export const content: ServiceContentByLocale = {
       {
         q: "¿Puedo usar el informe para constituirme en Ontario o Alberta?",
         a: "Sí. Cada informe es un informe NUANS oficial, generado para la jurisdicción que elija y con su propio número de referencia. En Ontario se ingresa el número de referencia, el nombre buscado y la fecha del informe en el Ontario Business Registry; en Alberta el informe completo acompaña su trámite ante un agente de registro. Presente dentro de los 90 días siguientes a la fecha del informe.",
+      },
+      {
+        q: "¿Puedo pedir un informe NUANS para Columbia Británica, Manitoba o Saskatchewan?",
+        a: "Solo como informe de consulta (\"Inquiry Report\"). NUANS no ofrece reserva de nombre para estas tres provincias, así que el informe es una búsqueda de los nombres existentes más parecidos y nada más. No reserva su nombre y no se presenta ante la provincia. Columbia Británica, Manitoba y Saskatchewan aprueban y reservan los nombres cada una en su propio registro, por lo que ese paso todavía debe hacerse allí.",
       },
       {
         q: "¿Necesito un informe NUANS para constituirme a nivel federal?",

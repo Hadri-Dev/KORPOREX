@@ -254,6 +254,13 @@
 - **Why not fixed yet**: Renaming requires editing every `className` across the codebase. Documented in `CLAUDE.md` as a deliberate naming choice. Defer until a larger styling pass.
 - **Logged**: 2026-04-21
 
+### [Severity: medium] NUANS report type unconfirmed for Newfoundland and Labrador, Nunavut, Yukon; inquiry price; "not a reservation" wording
+- **Where**: [src/lib/nuansReport.ts](src/lib/nuansReport.ts) (`NUANS_JURISDICTIONS`, `NUANS_INQUIRY_ONLY`), [src/lib/serviceContent/nuans.ts](src/lib/serviceContent/nuans.ts)
+- **Symptom**: Three things the 2026-12-09 change could not settle. (1) The order form still offers Newfoundland and Labrador, Nunavut and Yukon as ordinary jurisdictions; the owner's list of Reservation jurisdictions did not include them, and did not say they are inquiry only either. (2) An inquiry report is charged the same $39.99 as a reservation. (3) The service page says a NUANS report is "not a name approval or a reservation of the name", while NUANS itself calls the product a Reservation and the incorporation wizard calls it a "NUANS Name Reservation Report".
+- **Impact**: A customer could order a report for one of those three jurisdictions that NUANS does not sell as described; the inquiry price may be wrong in either direction; the two wordings contradict each other.
+- **Why not fixed yet**: Needs facts from the NUANS member portal and a pricing decision, both the owner's. The official NUANS pages could not be read by the fetch tool (content loads by script).
+- **Logged**: 2026-12-09
+
 ## Resolved
 - 2026-12-05 — Trademark search page had no trademark-specific guides — wrote the NUANS-vs-trademark guide in en/fr/es (group `nuans-vs-trademark`) and made it the first related guide on `/trademark-search`, plus added it to `/nuans`. The other two candidates in the original note (how to read a trademark search report, do I need to register a trademark) are still unwritten but the page is no longer leaning entirely on NUANS guides.
 - 2026-11-29 — NAICS list version not confirmed against the Ontario Business Registry — Ontario's own form instructions (5288E, dated 2024/02) send filers to Statistics Canada catalogue 12-501-X to pick their code; that catalogue's current edition is NAICS Canada 2022 Version 1.0, the edition `src/lib/naics.ts` is generated from. The registry's online search itself was not viewed.

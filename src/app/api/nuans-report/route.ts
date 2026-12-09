@@ -4,7 +4,8 @@ import {
   type NuansReportRequest,
   NUANS_REPORT,
   nuansSubtotal,
-  getJurisdictionLabel,
+  getJurisdictionOrderLabel,
+  isInquiryOnly,
   nuansTax,
 } from "@/lib/nuansReport";
 import { stripe, getSiteUrl } from "@/lib/stripe";
@@ -90,7 +91,7 @@ export async function POST(req: Request) {
     });
 
     const namesSummary = parsed.rows
-      .map((r) => `${r.proposedName} [${getJurisdictionLabel(r.jurisdiction)}]`)
+      .map((r) => `${r.proposedName} [${getJurisdictionOrderLabel(r.jurisdiction)}]`)
       .join("; ");
     await recordBusinessOrder({
       businessAccountId: businessAccount.id,
@@ -173,7 +174,7 @@ export async function POST(req: Request) {
   // it always fits, even for 10-row orders. The full list lives in the
   // [PENDING] intake email which the operator cross-references by orderRef.
   const namesSummary = parsed.rows
-    .map((r) => `${r.proposedName} [${getJurisdictionLabel(r.jurisdiction)}]`)
+    .map((r) => `${r.proposedName} [${getJurisdictionOrderLabel(r.jurisdiction)}]`)
     .join("; ");
   const namesSummaryTrunc =
     namesSummary.length > 450 ? namesSummary.slice(0, 447) + "..." : namesSummary;
@@ -296,7 +297,7 @@ function buildHtmlBody(args: {
           r.proposedName
         )}<br><strong>Distinctive:</strong> ${escapeHtml(
           r.distinctiveTerm
-        )}<br><strong>Jurisdiction:</strong> ${escapeHtml(getJurisdictionLabel(r.jurisdiction))}</td></tr>`
+        )}<br><strong>Jurisdiction:</strong> ${escapeHtml(getJurisdictionOrderLabel(r.jurisdiction))}</td></tr>`
     )
     .join("");
   const namesHtml = `<table style="width:100%;border-collapse:collapse;border:1px solid #E5E7EB;border-radius:6px;overflow:hidden;">${namesTable}</table>`;
@@ -334,6 +335,12 @@ function buildHtmlBody(args: {
     row("Total (CAD)", `$${pricing.total.toFixed(2)}`),
   ].join("");
 
+  // Inquiry-only provinces have no NUANS reservation product. Say so in the
+  // email so those rows are not run as reservations out of habit.
+  const inquiryNote = payload.rows.some((r) => isInquiryOnly(r.jurisdiction))
+    ? `<p style="margin:24px 0 0;padding:12px 16px;background:#fee2e2;border-left:3px solid #b91c1c;color:#7f1d1d;font-size:13px;line-height:1.6;"><strong>This order has inquiry report rows.</strong> British Columbia, Manitoba and Saskatchewan have no NUANS reservation. For the rows marked "inquiry report" above, order an <strong>Inquiry Report</strong>, not a Reservation.</p>`
+    : "";
+
   const note = business
     ? `<p style="margin:24px 0 0;padding:12px 16px;background:#dbeafe;border-left:3px solid #1d4ed8;color:#1e3a8a;font-size:13px;line-height:1.6;"><strong>Status: BUSINESS ACCOUNT — BILL LATER.</strong> ${escapeHtml(
         business.companyName
@@ -361,5 +368,5 @@ function buildHtmlBody(args: {
   )}${section(
     "Billing",
     `<table style="width:100%;border-collapse:collapse;">${billingRows}</table>`
-  )}${note}</div></body></html>`;
+  )}${inquiryNote}${note}</div></body></html>`;
 }

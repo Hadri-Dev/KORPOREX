@@ -1,6 +1,19 @@
 # Progress
 
 ## Log
+### 2026-12-09 - NUANS: British Columbia, Manitoba and Saskatchewan are inquiry reports only
+- Owner confirmed from the NUANS member portal: a NUANS **Reservation** can be ordered for Ontario, Alberta, Nova Scotia, New Brunswick, Northwest Territories and Prince Edward Island. For **British Columbia, Manitoba and Saskatchewan** only an **Inquiry Report** exists (a search, no reservation). The order form listed all three like any other province, so a customer could believe they were buying a name reservation there.
+- [nuansReport.ts](src/lib/nuansReport.ts): new `NUANS_INQUIRY_ONLY` list with `isInquiryOnly()` and `getJurisdictionOrderLabel()`. One place to change if NUANS changes what it sells.
+- [NuansReportBody.tsx](src/app/[locale]/nuans/NuansReportBody.tsx): the three provinces now read "British Columbia (inquiry report only)" in the dropdown; picking one shows a note under the row; a new card in the guidance section explains it. English, French, Spanish.
+- [nuans-report/route.ts](src/app/api/nuans-report/route.ts): the intake email, Stripe name summary and business-account order line mark those rows "inquiry report (no reservation)", and the email carries a red note telling staff to order an Inquiry Report, not a Reservation.
+- [serviceContent/nuans.ts](src/lib/serviceContent/nuans.ts): one sentence in "What we order" and a new FAQ ("Can I order a NUANS report for British Columbia, Manitoba or Saskatchewan?"), en/fr/es.
+- [articles.ts](src/app/[locale]/guides/articles.ts), "Which provinces require NUANS" guide, en/fr/es: it said a provider "will happily sell you a Saskatchewan report"; now names Nova Scotia and Prince Edward Island and says the three provinces are inquiry only. The Korporex paragraph says the same. `updated` set to 2026-12-09.
+- [confirmation page](src/app/[locale]/nuans/confirmation/page.tsx): the 90-day step now says an inquiry report does not reserve the name.
+- Checked and left alone: the other guides already say Saskatchewan and Manitoba do not accept a NUANS report and that British Columbia uses a Name Request.
+- French and Spanish use a plain description ("rapport de recherche", "informe de consulta") with the English "Inquiry Report" in brackets, because the official NUANS wording in those languages was not confirmed.
+- Verified: `npx tsc --noEmit` clean, eslint 0 errors, `npm run build` clean. Not checked in a browser.
+- Next: owner to confirm the three open points logged in known-issues.md (the other jurisdictions in the dropdown, the price of an inquiry report, the "not a reservation" wording).
+
 ### 2026-12-08 (night) - Trademark search also says "Express delivery"
 - Owner confirmed every search product uses "Express delivery", so the trademark search now matches NUANS. 27 strings in 4 files, English / French ("livraison express") / Spanish ("entrega exprés"): [TrademarkSearchBody.tsx](src/app/[locale]/trademark-search/TrademarkSearchBody.tsx), [trademark-search/page.tsx](src/app/[locale]/trademark-search/page.tsx) (meta descriptions, still under 160 characters: EN 155, FR 159, ES 154), the [confirmation page](src/app/[locale]/trademark-search/confirmation/page.tsx) and [serviceContent/trademark-search.ts](src/lib/serviceContent/trademark-search.ts).
 - The "How long does it take?" FAQ lost "within a few hours" but **keeps** the sentence that orders placed overnight or on a weekend are sent the next business morning. That is a statement of fact about when the team works, not a marketing line; removing it would leave "express" as an unqualified promise.

@@ -32,7 +32,7 @@ const nextSteps = [
   {
     icon: Clock,
     title: "90-Day Validity",
-    body: "A NUANS report is valid for 90 days from the date printed on it. File your incorporation within that window, or you will need a new report.",
+    body: "A NUANS report is valid for 90 days from the date printed on it. File your incorporation within that window, or you will need a new report. An inquiry report (British Columbia, Manitoba or Saskatchewan) is a search only: it does not reserve the name and is not filed with the province.",
   },
 ];
 
