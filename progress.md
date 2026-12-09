@@ -1,6 +1,13 @@
 # Progress
 
 ## Log
+### 2026-12-08 (evening) - NUANS delivery wording: "Express delivery" instead of "within a few hours"
+- Owner found "delivered within a few hours" uncompetitive and chose "Express delivery": reads as fast without committing to a number of hours or minutes.
+- Replaced every NUANS delivery-time phrase in English, French ("livraison express") and Spanish ("entrega exprés"), 23 strings in 5 files: the trust badge, intro, contact and payment notes in [NuansReportBody.tsx](src/app/[locale]/nuans/NuansReportBody.tsx); the meta descriptions in [nuans/page.tsx](src/app/[locale]/nuans/page.tsx); the [confirmation page](src/app/[locale]/nuans/confirmation/page.tsx); the service FAQ in [serviceContent/nuans.ts](src/lib/serviceContent/nuans.ts); and the "how long" FAQ in the [NUANS name search guide](src/app/[locale]/guides/content/nuans-name-search.ts).
+- Left alone on purpose: the trademark search pages (same "few hours" wording, but a different product whose FAQ states business-hours turnaround; owner asked about NUANS only), and the guide line that describes search providers in general ("minutes to hours").
+- Verified: `npx tsc --noEmit` clean; no "few hours" / "within hours" / "quelques heures" / "pocas horas" left in the NUANS files.
+- Next: owner to say whether the trademark search pages should get the same wording.
+
 ### 2026-12-08 (later) - Admin sign-in now asks the browser to save the password
 - Owner is tired of typing the admin password and wants the browser's "Save password?" prompt. The form already had the right autocomplete hints, but it signs in with fetch and then navigates, which Chrome's password manager does not always notice.
 - [LoginForm.tsx](src/app/(private)/admin/LoginForm.tsx): after a successful sign-in the form now asks the browser directly to store the credential (Credential Management API, Chrome and Edge), then goes to the dashboard. Also added `name` attributes to both fields and `method="post"` on the form, which help Safari and Firefox and stop a password ever landing in the URL if the page is submitted before its script loads.
