@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (isFr) {
     const title = "Recherche de marques de commerce au Canada | Korporex";
     const description =
-      "Recherche de marques canadiennes en ligne. Les marques enregistrées et en instance les plus proches de votre nom, dès 49 $ par nom, livrée en quelques heures.";
+      "Recherche de marques canadiennes en ligne. Les marques enregistrées et en instance les plus proches de votre nom, dès 49 $ par nom, en livraison express.";
     return {
       title,
       description,
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (isEs) {
     const title = "Búsqueda de marcas en Canadá | Korporex";
     const description =
-      "Pida una búsqueda de marcas canadienses en línea. Las marcas registradas y en trámite más cercanas a su nombre, desde 49 $ por nombre, entregada en pocas horas.";
+      "Pida una búsqueda de marcas canadienses en línea. Las marcas registradas y en trámite más cercanas a su nombre, desde 49 $ por nombre, con entrega exprés.";
     return {
       title,
       description,
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   const title = "Canadian Trademark Search Online | Korporex";
   const description =
-    "Order a Canadian trademark search report online. The registered and pending marks closest to your proposed name, from $49 per name, emailed within hours.";
+    "Order a Canadian trademark search report online. The registered and pending marks closest to your proposed name, from $49 per name, with express delivery.";
   return {
     title,
     description,

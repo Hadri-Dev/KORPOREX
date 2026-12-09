@@ -18,7 +18,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "A trademark search compares a brand name against the Canadian trademarks database and lists the registered and pending marks closest to it, with the owner, status, filing date and goods and services for each citation. It is the check that tells you whether somebody already holds rights in the name you are about to put on a sign, a package or a website. Korporex runs the search through our Nuans membership and emails the report to you as a PDF within a few hours. If you also need to clear a corporate name for a filing, that is a different search: see our ",
+          "A trademark search compares a brand name against the Canadian trademarks database and lists the registered and pending marks closest to it, with the owner, status, filing date and goods and services for each citation. It is the check that tells you whether somebody already holds rights in the name you are about to put on a sign, a package or a website. Korporex runs the search through our Nuans membership and emails the report to you as a PDF with express delivery. If you also need to clear a corporate name for a filing, that is a different search: see our ",
           { text: "NUANS name search report", href: "/nuans" },
           ".",
         ],
@@ -44,7 +44,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "You can list up to 10 names in one order. For each one you give the proposed name and, optionally, its distinctive term, then pick which of the two reports you want: the Trademark and Company Name Inquiry ($49), which is a four-page trademark section plus two pages of corporate and business names, or the Trademark report ($79), which returns the 80 closest registered and pending marks. You can mix both in one order. We run a separate report for every name and deliver them together as one PDF, emailed to the address on the order, within a few hours of payment.",
+          "You can list up to 10 names in one order. For each one you give the proposed name and, optionally, its distinctive term, then pick which of the two reports you want: the Trademark and Company Name Inquiry ($49), which is a four-page trademark section plus two pages of corporate and business names, or the Trademark report ($79), which returns the 80 closest registered and pending marks. You can mix both in one order. We run a separate report for every name and deliver them together as one PDF, sent by express delivery to the email address on the order.",
         ],
       },
       { type: "h3", text: "How to enter your name" },
@@ -93,7 +93,7 @@ export const content: ServiceContentByLocale = {
       },
       {
         q: "How long does it take?",
-        a: "The report is emailed to you within a few hours of payment during business hours. Orders placed overnight or on a weekend are sent the next business morning.",
+        a: "The report is emailed to you by express delivery during business hours. Orders placed overnight or on a weekend are sent the next business morning.",
       },
       {
         q: "Does the report expire?",
@@ -108,7 +108,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "Une recherche de marques compare un nom de marque à la base de données canadienne des marques de commerce et énumère les marques enregistrées et en instance les plus proches, avec le titulaire, le statut, la date de dépôt ainsi que les produits et services de chaque citation. C'est la vérification qui révèle si quelqu'un détient déjà des droits sur le nom que vous vous apprêtez à afficher sur une enseigne, un emballage ou un site Web. Korporex effectue la recherche grâce à son adhésion à Nuans et vous envoie le rapport en PDF par courriel en quelques heures. Si vous devez aussi faire vérifier une dénomination sociale en vue d'un dépôt, il s'agit d'une recherche différente : consultez notre ",
+          "Une recherche de marques compare un nom de marque à la base de données canadienne des marques de commerce et énumère les marques enregistrées et en instance les plus proches, avec le titulaire, le statut, la date de dépôt ainsi que les produits et services de chaque citation. C'est la vérification qui révèle si quelqu'un détient déjà des droits sur le nom que vous vous apprêtez à afficher sur une enseigne, un emballage ou un site Web. Korporex effectue la recherche grâce à son adhésion à Nuans et vous envoie le rapport en PDF par courriel, en livraison express. Si vous devez aussi faire vérifier une dénomination sociale en vue d'un dépôt, il s'agit d'une recherche différente : consultez notre ",
           { text: "rapport de recherche de dénomination NUANS", href: "/nuans" },
           ".",
         ],
@@ -134,7 +134,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "Vous pouvez inscrire jusqu'à 10 noms par commande. Pour chacun, vous indiquez le nom proposé et, facultativement, son élément distinctif, puis vous choisissez lequel des deux rapports vous voulez : la recherche Marque et dénomination sociale (49 $), soit une section de quatre pages sur les marques plus deux pages de dénominations sociales et de noms commerciaux, ou le rapport Marque (79 $), qui renvoie les 80 marques enregistrées et en instance les plus proches. Vous pouvez combiner les deux dans une même commande. Nous produisons un rapport distinct pour chaque nom et les livrons ensemble dans un seul PDF, envoyé à l'adresse indiquée dans les quelques heures suivant le paiement.",
+          "Vous pouvez inscrire jusqu'à 10 noms par commande. Pour chacun, vous indiquez le nom proposé et, facultativement, son élément distinctif, puis vous choisissez lequel des deux rapports vous voulez : la recherche Marque et dénomination sociale (49 $), soit une section de quatre pages sur les marques plus deux pages de dénominations sociales et de noms commerciaux, ou le rapport Marque (79 $), qui renvoie les 80 marques enregistrées et en instance les plus proches. Vous pouvez combiner les deux dans une même commande. Nous produisons un rapport distinct pour chaque nom et les livrons ensemble dans un seul PDF, envoyé en livraison express à l'adresse indiquée.",
         ],
       },
       { type: "h3", text: "Comment inscrire votre nom" },
@@ -183,7 +183,7 @@ export const content: ServiceContentByLocale = {
       },
       {
         q: "Combien de temps cela prend-il?",
-        a: "Le rapport vous est envoyé par courriel dans les quelques heures suivant le paiement, pendant les heures d'ouverture. Les commandes passées la nuit ou la fin de semaine sont envoyées le matin ouvrable suivant.",
+        a: "Le rapport vous est envoyé par courriel en livraison express, pendant les heures d'ouverture. Les commandes passées la nuit ou la fin de semaine sont envoyées le matin ouvrable suivant.",
       },
       {
         q: "Le rapport expire-t-il?",
@@ -198,7 +198,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "Una búsqueda de marcas compara un nombre comercial con la base de datos canadiense de marcas y enumera las marcas registradas y en trámite más cercanas, con el titular, el estado, la fecha de presentación y los productos y servicios de cada cita. Es la comprobación que revela si alguien ya tiene derechos sobre el nombre que está a punto de poner en un rótulo, un envase o un sitio web. Korporex realiza la búsqueda mediante su membresía de Nuans y le envía el informe en PDF por correo electrónico en pocas horas. Si además necesita verificar un nombre societario para una presentación, esa es una búsqueda distinta: consulte nuestro ",
+          "Una búsqueda de marcas compara un nombre comercial con la base de datos canadiense de marcas y enumera las marcas registradas y en trámite más cercanas, con el titular, el estado, la fecha de presentación y los productos y servicios de cada cita. Es la comprobación que revela si alguien ya tiene derechos sobre el nombre que está a punto de poner en un rótulo, un envase o un sitio web. Korporex realiza la búsqueda mediante su membresía de Nuans y le envía el informe en PDF por correo electrónico con entrega exprés. Si además necesita verificar un nombre societario para una presentación, esa es una búsqueda distinta: consulte nuestro ",
           { text: "informe de búsqueda de nombre NUANS", href: "/nuans" },
           ".",
         ],
@@ -224,7 +224,7 @@ export const content: ServiceContentByLocale = {
       {
         type: "p",
         parts: [
-          "Puede indicar hasta 10 nombres en un pedido. Para cada uno facilita el nombre propuesto y, opcionalmente, su elemento distintivo, y elige cuál de los dos informes quiere: la consulta de Marca y nombre societario (49 $), que son cuatro páginas sobre marcas más dos páginas de nombres societarios y comerciales, o el informe de Marca (79 $), que devuelve las 80 marcas registradas y en trámite más cercanas. Puede combinar ambos en un pedido. Elaboramos un informe independiente para cada nombre y los entregamos juntos en un solo PDF, enviado a la dirección del pedido en pocas horas tras el pago.",
+          "Puede indicar hasta 10 nombres en un pedido. Para cada uno facilita el nombre propuesto y, opcionalmente, su elemento distintivo, y elige cuál de los dos informes quiere: la consulta de Marca y nombre societario (49 $), que son cuatro páginas sobre marcas más dos páginas de nombres societarios y comerciales, o el informe de Marca (79 $), que devuelve las 80 marcas registradas y en trámite más cercanas. Puede combinar ambos en un pedido. Elaboramos un informe independiente para cada nombre y los entregamos juntos en un solo PDF, enviado con entrega exprés a la dirección del pedido.",
         ],
       },
       { type: "h3", text: "Cómo escribir su nombre" },
@@ -273,7 +273,7 @@ export const content: ServiceContentByLocale = {
       },
       {
         q: "¿Cuánto tarda?",
-        a: "El informe se envía por correo en pocas horas tras el pago, durante el horario laboral. Los pedidos realizados de noche o en fin de semana se envían la mañana hábil siguiente.",
+        a: "El informe se envía por correo con entrega exprés, durante el horario laboral. Los pedidos realizados de noche o en fin de semana se envían la mañana hábil siguiente.",
       },
       {
         q: "¿Caduca el informe?",

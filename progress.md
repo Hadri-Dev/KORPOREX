@@ -1,12 +1,18 @@
 # Progress
 
 ## Log
+### 2026-12-08 (night) - Trademark search also says "Express delivery"
+- Owner confirmed every search product uses "Express delivery", so the trademark search now matches NUANS. 27 strings in 4 files, English / French ("livraison express") / Spanish ("entrega exprés"): [TrademarkSearchBody.tsx](src/app/[locale]/trademark-search/TrademarkSearchBody.tsx), [trademark-search/page.tsx](src/app/[locale]/trademark-search/page.tsx) (meta descriptions, still under 160 characters: EN 155, FR 159, ES 154), the [confirmation page](src/app/[locale]/trademark-search/confirmation/page.tsx) and [serviceContent/trademark-search.ts](src/lib/serviceContent/trademark-search.ts).
+- The "How long does it take?" FAQ lost "within a few hours" but **keeps** the sentence that orders placed overnight or on a weekend are sent the next business morning. That is a statement of fact about when the team works, not a marketing line; removing it would leave "express" as an unqualified promise.
+- `public/og-trademark-search.png` re-rendered (same template, 2400x1260): the third fact now reads "Express delivery" instead of "PDF within a few hours". Source line in Downloads\korporex-trademark-launch\posts.html updated to match. The other social images in that folder were not regenerated; they are already posted.
+- Verified: `npx tsc --noEmit` clean; no "few hours" / "within hours" / "quelques heures" / "pocas horas" left in any NUANS or trademark file; new share card checked by eye.
+- Next: LinkedIn and Facebook cache the old share card; re-scrape the URL in their debuggers if the old line still shows.
+
 ### 2026-12-08 (evening) - NUANS delivery wording: "Express delivery" instead of "within a few hours"
 - Owner found "delivered within a few hours" uncompetitive and chose "Express delivery": reads as fast without committing to a number of hours or minutes.
 - Replaced every NUANS delivery-time phrase in English, French ("livraison express") and Spanish ("entrega exprés"), 23 strings in 5 files: the trust badge, intro, contact and payment notes in [NuansReportBody.tsx](src/app/[locale]/nuans/NuansReportBody.tsx); the meta descriptions in [nuans/page.tsx](src/app/[locale]/nuans/page.tsx); the [confirmation page](src/app/[locale]/nuans/confirmation/page.tsx); the service FAQ in [serviceContent/nuans.ts](src/lib/serviceContent/nuans.ts); and the "how long" FAQ in the [NUANS name search guide](src/app/[locale]/guides/content/nuans-name-search.ts).
-- Left alone on purpose: the trademark search pages (same "few hours" wording, but a different product whose FAQ states business-hours turnaround; owner asked about NUANS only), and the guide line that describes search providers in general ("minutes to hours").
+- Left alone on purpose: the trademark search pages (done later the same day, see the entry above), and the guide line that describes search providers in general ("minutes to hours").
 - Verified: `npx tsc --noEmit` clean; no "few hours" / "within hours" / "quelques heures" / "pocas horas" left in the NUANS files.
-- Next: owner to say whether the trademark search pages should get the same wording.
 
 ### 2026-12-08 (later) - Admin sign-in now asks the browser to save the password
 - Owner is tired of typing the admin password and wants the browser's "Save password?" prompt. The form already had the right autocomplete hints, but it signs in with fetch and then navigates, which Chrome's password manager does not always notice.

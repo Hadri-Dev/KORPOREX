@@ -55,12 +55,12 @@ const COPY = {
   en: {
     h1: "Canadian Trademark Search Report",
     intro:
-      "A trademark search report compares a proposed name against registered and pending Canadian trademarks and lists the closest matches, with the citation details you need to judge the risk. A NUANS corporate name search does not do this: it tells you whether a corporate name is available to register, not whether using it would run into someone else's trademark. We run the search through our Nuans membership and email you a PDF within a few hours.",
+      "A trademark search report compares a proposed name against registered and pending Canadian trademarks and lists the closest matches, with the citation details you need to judge the risk. A NUANS corporate name search does not do this: it tells you whether a corporate name is available to register, not whether using it would run into someone else's trademark. We run the search through our Nuans membership and email you a PDF with express delivery.",
     perMark: "+ HST per name",
     perMarkDeep: "The deeper 80-citation report is {deep} per name.",
     noAccount: "No account or membership. Several names per order, ideal for law firms and accountants.",
     start: "Start your order",
-    trust: ["Registered and pending marks", "Citation details on every match", "Delivered within a few hours", "PDF emailed to you"],
+    trust: ["Registered and pending marks", "Citation details on every match", "Express delivery", "PDF emailed to you"],
     guideH2: "What this report covers",
     guideIntro:
       "Both reports search the Canadian trademarks database for marks that are identical or confusingly similar to the name you enter, and return the closest matches with their owner, status and filing details. They differ in depth and in whether corporate names are included. Pick one per name, and you can mix both in a single order.",
@@ -90,7 +90,7 @@ const COPY = {
     add: "Add another name",
     max: "Maximum of 10 names per order.",
     contactH2: "Contact information",
-    contactBody: "The PDF report is emailed to the address below within a few hours of payment.",
+    contactBody: "The PDF report is sent by express delivery to the email address below.",
     first: "First name *",
     last: "Last name *",
     email: "Email *",
@@ -112,7 +112,7 @@ const COPY = {
     submitting: "Redirecting to Stripe…",
     submit: "Continue to Payment",
     stripe:
-      "Payment is processed securely by Stripe. Card details never touch our server. After payment you'll receive a Stripe receipt and the PDF report by email within a few hours.",
+      "Payment is processed securely by Stripe. Card details never touch our server. After payment you'll receive a Stripe receipt and the PDF report by email, with express delivery.",
     notAdviceLead: "Not legal advice.",
     notAdvice:
       "A trademark search report is a database search, not an opinion on registrability, infringement or likelihood of confusion. Korporex is a document preparation and filing service, not a law firm and not a registered trademark agent. Have a lawyer or trademark agent review the report before you rely on it.",
@@ -124,12 +124,12 @@ const COPY = {
   fr: {
     h1: "Rapport de recherche de marques de commerce",
     intro:
-      "Un rapport de recherche de marques compare un nom proposé aux marques de commerce canadiennes enregistrées et en instance, et présente les correspondances les plus proches avec les détails de citation nécessaires pour évaluer le risque. Une recherche de dénomination NUANS ne fait pas cela : elle indique si une dénomination sociale peut être enregistrée, et non si son emploi entrerait en conflit avec la marque d'un tiers. Nous effectuons la recherche grâce à notre adhésion à Nuans et vous envoyons un PDF par courriel en quelques heures.",
+      "Un rapport de recherche de marques compare un nom proposé aux marques de commerce canadiennes enregistrées et en instance, et présente les correspondances les plus proches avec les détails de citation nécessaires pour évaluer le risque. Une recherche de dénomination NUANS ne fait pas cela : elle indique si une dénomination sociale peut être enregistrée, et non si son emploi entrerait en conflit avec la marque d'un tiers. Nous effectuons la recherche grâce à notre adhésion à Nuans et vous envoyons un PDF par courriel, en livraison express.",
     perMark: "+ TVH par nom",
     perMarkDeep: "Le rapport approfondi de 80 citations est à {deep} par nom.",
     noAccount: "Sans compte ni adhésion. Plusieurs noms par commande, idéal pour les cabinets d'avocats et les comptables.",
     start: "Commencer ma commande",
-    trust: ["Marques enregistrées et en instance", "Détails de citation pour chaque correspondance", "Livré en quelques heures", "PDF envoyé par courriel"],
+    trust: ["Marques enregistrées et en instance", "Détails de citation pour chaque correspondance", "Livraison express", "PDF envoyé par courriel"],
     guideH2: "Ce que couvre ce rapport",
     guideIntro:
       "Les deux rapports interrogent la base de données canadienne des marques pour repérer les marques identiques ou portant à confusion avec le nom que vous inscrivez, et renvoient les correspondances les plus proches avec leur titulaire, leur statut et leurs données de dépôt. Ils diffèrent par leur profondeur et par l'inclusion ou non des dénominations sociales. Choisissez-en un par nom; vous pouvez combiner les deux dans une même commande.",
@@ -159,7 +159,7 @@ const COPY = {
     add: "Ajouter un autre nom",
     max: "Maximum de 10 noms par commande.",
     contactH2: "Coordonnées",
-    contactBody: "Le rapport PDF est envoyé à l'adresse ci-dessous dans les quelques heures suivant le paiement.",
+    contactBody: "Le rapport PDF est envoyé en livraison express à l'adresse ci-dessous.",
     first: "Prénom *",
     last: "Nom de famille *",
     email: "Courriel *",
@@ -181,7 +181,7 @@ const COPY = {
     submitting: "Redirection vers Stripe…",
     submit: "Passer au paiement",
     stripe:
-      "Le paiement est traité en toute sécurité par Stripe. Les données de carte ne transitent jamais par notre serveur. Après le paiement, vous recevrez un reçu Stripe et le rapport PDF par courriel en quelques heures.",
+      "Le paiement est traité en toute sécurité par Stripe. Les données de carte ne transitent jamais par notre serveur. Après le paiement, vous recevrez un reçu Stripe et le rapport PDF par courriel, en livraison express.",
     notAdviceLead: "Ceci n'est pas un avis juridique.",
     notAdvice:
       "Un rapport de recherche de marques est une recherche dans une base de données, et non un avis sur l'enregistrabilité, la contrefaçon ou le risque de confusion. Korporex est un service de préparation et de dépôt de documents, et non un cabinet d'avocats ni un agent de marques inscrit. Faites examiner le rapport par un avocat ou un agent de marques avant de vous y fier.",
@@ -193,12 +193,12 @@ const COPY = {
   es: {
     h1: "Informe de búsqueda de marcas en Canadá",
     intro:
-      "Un informe de búsqueda de marcas compara un nombre propuesto con las marcas canadienses registradas y en trámite, y enumera las coincidencias más cercanas con los datos de citación necesarios para valorar el riesgo. Una búsqueda de nombre NUANS no hace esto: indica si un nombre societario puede registrarse, no si su uso chocaría con la marca de un tercero. Realizamos la búsqueda mediante nuestra membresía de Nuans y le enviamos un PDF por correo en pocas horas.",
+      "Un informe de búsqueda de marcas compara un nombre propuesto con las marcas canadienses registradas y en trámite, y enumera las coincidencias más cercanas con los datos de citación necesarios para valorar el riesgo. Una búsqueda de nombre NUANS no hace esto: indica si un nombre societario puede registrarse, no si su uso chocaría con la marca de un tercero. Realizamos la búsqueda mediante nuestra membresía de Nuans y le enviamos un PDF por correo con entrega exprés.",
     perMark: "+ HST por nombre",
     perMarkDeep: "El informe ampliado de 80 citas cuesta {deep} por nombre.",
     noAccount: "Sin cuenta ni membresía. Varios nombres por pedido, ideal para despachos de abogados y contadores.",
     start: "Empezar mi pedido",
-    trust: ["Marcas registradas y en trámite", "Datos de citación en cada coincidencia", "Entrega en pocas horas", "PDF enviado por correo"],
+    trust: ["Marcas registradas y en trámite", "Datos de citación en cada coincidencia", "Entrega exprés", "PDF enviado por correo"],
     guideH2: "Qué cubre este informe",
     guideIntro:
       "Ambos informes consultan la base de datos canadiense de marcas en busca de marcas idénticas o confusamente similares al nombre que indique, y devuelven las coincidencias más cercanas con su titular, estado y datos de presentación. Se diferencian en la profundidad y en si incluyen nombres societarios. Elija uno por nombre; puede combinar ambos en un mismo pedido.",
@@ -228,7 +228,7 @@ const COPY = {
     add: "Añadir otro nombre",
     max: "Máximo de 10 nombres por pedido.",
     contactH2: "Datos de contacto",
-    contactBody: "El informe en PDF se envía a la dirección indicada en pocas horas tras el pago.",
+    contactBody: "El informe en PDF se envía a la dirección indicada con entrega exprés.",
     first: "Nombre *",
     last: "Apellido *",
     email: "Correo electrónico *",
@@ -250,7 +250,7 @@ const COPY = {
     submitting: "Redirigiendo a Stripe…",
     submit: "Continuar al pago",
     stripe:
-      "El pago se procesa de forma segura con Stripe. Los datos de la tarjeta nunca pasan por nuestro servidor. Tras el pago recibirá un recibo de Stripe y el informe en PDF por correo en pocas horas.",
+      "El pago se procesa de forma segura con Stripe. Los datos de la tarjeta nunca pasan por nuestro servidor. Tras el pago recibirá un recibo de Stripe y el informe en PDF por correo, con entrega exprés.",
     notAdviceLead: "No es asesoramiento legal.",
     notAdvice:
       "Un informe de búsqueda de marcas es una búsqueda en una base de datos, no una opinión sobre registrabilidad, infracción o riesgo de confusión. Korporex es un servicio de preparación y presentación de documentos, no un despacho de abogados ni un agente de marcas inscrito. Haga revisar el informe por un abogado o agente de marcas antes de confiar en él.",
