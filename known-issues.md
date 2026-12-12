@@ -2,6 +2,57 @@
 
 ## Open
 
+<!-- 2026-12-12 QuickBooks (/dashboard/quickbooks). Do not cancel QuickBooks Online until the first four entries below are closed. -->
+
+### [Severity: high] QuickBooks: the books have no backup, and where they are stored has not been checked
+- **Where**: Supabase tables `books_*` and Storage bucket `books-receipts`.
+- **Symptom**: The Supabase project is on the free plan, which keeps no restorable backups. The project's region is not known from this machine (the local .env.local has no Supabase values).
+- **Impact**: A deleted project or a bad change loses the company's books. CRA also requires records to be kept in Canada (GST/HST Memorandum 15-1; records on a server outside Canada do not count unless a usable copy is kept in Canada) and the general ledger to be kept for the life of the corporation plus 2 years (Income Tax Regulations s. 5800).
+- **Why not fixed yet**: Needs the owner to read the region in Supabase (Project Settings, General). Either way a "download full backup" (all entries plus receipt files) should be built and saved to the owner's PC regularly; that copy also satisfies the kept-in-Canada rule. The year-end Excel file already carries the full ledger for a year, but not the receipt files.
+- **Logged**: 2026-12-12
+
+### [Severity: high] QuickBooks: sales are typed in by hand; there is no Stripe import
+- **Where**: Sales tab; [entries.ts](src/lib/books/entries.ts) `saleEntry`.
+- **Symptom**: Each sale must be entered manually. Stripe fees and refunds are not recorded. Quebec orders, where the site charges 14.975% in one line, cannot be split into GST and QST.
+- **Impact**: Lines 101 and 103 of the GST/HST return are only as complete as the sales typed in. Not usable for a real return until sales are imported.
+- **Why not fixed yet**: Next stage. The Stripe key is already on Vercel, so it can read payouts, payments and the `Tax (N%, REGION)` line items directly. The 2026-11-18 tax questions below (Quebec, non-residents, government fees) decide how some sales are classified.
+- **Logged**: 2026-12-12
+
+### [Severity: medium] QuickBooks: no bank import and no bank reconciliation
+- **Where**: not built.
+- **Symptom**: The RBC balance in the books is whatever the entries add up to; nothing checks it against the bank.
+- **Impact**: Missed or duplicated expenses are not caught. Bank fees and transfers have to be typed in.
+- **Why not fixed yet**: Needs one RBC CSV download from the owner to build and test against the real column layout.
+- **Logged**: 2026-12-12
+
+### [Severity: medium] QuickBooks: opening balances from QuickBooks Online cannot be entered
+- **Where**: not built.
+- **Symptom**: The books start from zero. Bank, credit card, shareholder loan, share capital and retained earnings carried over from QuickBooks have no screen. Dividends and owner salary have no entry type either.
+- **Impact**: The balance sheet side of the trial balance is wrong until the opening balances are in.
+- **Why not fixed yet**: Needs the QuickBooks balance sheet at 2026-12-31 (available after year end) and the accountant's view on dividends and salary.
+- **Logged**: 2026-12-12
+
+### [Severity: medium] QuickBooks: receipt upload is not yet tested against live storage
+- **Where**: [receiptFiles.ts](src/lib/books/receiptFiles.ts), the upload button in [ExpensesTab.tsx](src/app/(private)/dashboard/quickbooks/ExpensesTab.tsx).
+- **Symptom**: None seen. The storage calls (signed upload with upsert, download for the SHA-256 re-check, signed view link) have never run against real Supabase Storage; everything else on the page was exercised end to end.
+- **Impact**: If something is off, uploading a receipt shows an error. Expenses can still be entered without a receipt.
+- **Why not fixed yet**: No Supabase keys on this machine. First real upload by the owner is the test.
+- **Logged**: 2026-12-12
+
+### [Severity: medium] QuickBooks: a closed year is not locked
+- **Where**: [0009_books.sql](supabase/migrations/0009_books.sql) `books_post_entry`, `books_void_entry`.
+- **Symptom**: An entry or cancellation can still be dated in a year whose package already went to the accountant.
+- **Impact**: The books could drift from the filed T2 figures without anyone noticing.
+- **Why not fixed yet**: No year has been closed in this system yet. Build a year-end lock before the first package is sent (early 2028 for fiscal 2027).
+- **Logged**: 2026-12-12
+
+### [Severity: low] QuickBooks: accountant review items
+- **Where**: [chart.ts](src/lib/books/chart.ts), [hst.ts](src/lib/books/hst.ts) `returnLines`.
+- **Symptom**: (1) The expense categories, their GIFI mapping and which ones usually carry HST were chosen without the accountant. (2) Lines 104 and 107 are always zero: a cancellation of a filed entry reduces lines 103 or 106 on the next return instead of showing as an adjustment; net tax (109) is the same. (3) A partial vendor refund has no entry type; the workaround is to cancel the expense and re-enter it at the net amount.
+- **Impact**: Presentation and convenience only.
+- **Why not fixed yet**: Waiting for the accountant to see the first Excel package.
+- **Logged**: 2026-12-12
+
 ### [Severity: medium] Client file attachments on Office Renewals are not yet tested against live storage
 - **Where**: [lib/officeFiles.ts](src/lib/officeFiles.ts), the Files section of the client drawer in [OfficeRenewalsBoard.tsx](src/app/(private)/dashboard/office-renewals/OfficeRenewalsBoard.tsx).
 - **Symptom**: None seen. The upload, list, open and delete calls to Supabase Storage have never run: the local `.env.local` has empty Supabase values, so only the type-check, lint, build, the file-name rules and the 401 checks were verified.

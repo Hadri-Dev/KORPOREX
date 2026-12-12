@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient, syncFromStripe, updateSettings } from "@/lib/officeRenewals";
-import { failResponse, guardOfficeAdmin } from "./guard";
+import { failResponse, guardSupabaseAdmin } from "../guard";
 import { CLIENT_FIELDS, SETTINGS_PATCH } from "./schemas";
 
 // Admin-only collection endpoint for /dashboard/office-renewals.
@@ -21,7 +21,7 @@ const BODY = z.discriminatedUnion("op", [
 ]);
 
 export async function POST(req: Request): Promise<Response> {
-  const blocked = await guardOfficeAdmin();
+  const blocked = await guardSupabaseAdmin();
   if (blocked) return blocked;
 
   let body: z.infer<typeof BODY>;

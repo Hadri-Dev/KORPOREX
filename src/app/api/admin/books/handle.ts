@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { InputError } from "@/lib/books/errors";
+import { toCents } from "@/lib/books/money";
+import { failResponse, guardSupabaseAdmin } from "../guard";
+
+// Shared wrapper for every QuickBooks admin route: admin check first, then the
+// handler. A problem with what the owner typed comes back as a 400 with a
+// message they can read; anything else is logged and returned as a 500.
+
+export async function handleBooks(tag: string, work: () => Promise<Response>): Promise<Response> {
+  const blocked = await guardSupabaseAdmin();
+  if (blocked) return blocked;
+  try {
+    return await work();
+  } catch (err) {
+    if (err instanceof InputError) return NextResponse.json({ error: err.message }, { status: 400 });
+    if (err instanceof z.ZodError || err instanceof SyntaxError) {
+      return NextResponse.json({ error: "Some of the details are missing or not valid" }, { status: 400 });
+    }
+    return failResponse(`admin/books/${tag}`, err);
+  }
+}
+
+/** A dollar amount as typed in a form ("1,234.50"), converted to whole cents. */
+export const dollars = z.string().max(20).transform((typed) => toCents(typed));
+export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const shortText = z.string().trim().max(200);
+export const note = z.string().trim().max(500);
+export const year = z.coerce.number().int().min(2000).max(2100);

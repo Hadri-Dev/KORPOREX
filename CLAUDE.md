@@ -16,6 +16,7 @@ If either file is missing, create it from the templates in [`../CLAUDE.md`](../C
 - **Dev server**: `npm run dev` — runs on `http://localhost:3000`
 - **Build**: `npm run build` — builds for production
 - **Lint**: `npm run lint` — runs ESLint (Next.js config)
+- **Tests**: `npm test` — runs `test/**/*.test.ts` (tsx + node:test)
 - **Production server**: `npm start` — after building
 
 TypeScript is in **strict mode** (`tsconfig.json`) — no implicit `any`, strict null checks. Resolve type errors at the source; do not use `as any` or `// @ts-ignore` to silence them.
@@ -85,6 +86,20 @@ Both pages live in the `src/app/(private)/` route group. The parens in `(private
 **Adding new owner API routes**: drop them under `src/app/api/auth/<segment>/route.ts` (or another sibling under `/api/`). **Middleware does not protect `/api/*`** (matcher excludes it), so each protected API route must verify the session itself by reading the `ADMIN_COOKIE_NAME` cookie and calling `verifyAdminSession(token)` from `@/lib/adminAuth`.
 
 **Local dev login**: credentials are in `.env.local` (`ADMIN_USERNAME` / `ADMIN_PASSWORD`). Visit `http://localhost:3000/admin`.
+
+## QuickBooks (`/dashboard/quickbooks`): Korporex's own bookkeeping
+
+Replaces QuickBooks Online for Korporex Business Solutions Inc. (fiscal year end December 31, quarterly GST/HST, RBC). Owner-only, inside the admin. Canadian rules only (CRA, Excise Tax Act, GIFI).
+
+- **Rules** live in `src/lib/books/`: `chart.ts` (chart of accounts with GIFI codes; add accounts and "Other money" movements here only), `entries.ts` (turns a form into a balanced entry), `hst.ts` (quarters and return lines), `store.ts` (one database function call per read or write), `yearEnd.ts` (Excel package).
+- **Data and safeguards** live in `supabase/migrations/0009_books.sql`. Do not weaken them:
+  - Entries and postings can never be edited or deleted (CRA audit trail). Fix mistakes with `books_void_entry`. Never add an edit or delete path.
+  - Money is whole cents; debits positive, credits negative; every entry sums to zero.
+  - A GST/HST return covers every unfiled entry dated on or before the period end. A filed return never changes; late items go on the next return.
+  - Read and write only through the `books_*` functions (`supabaseBooksRpc`). Plain table selects are capped at 1,000 rows by the API and would silently cut a ledger short.
+- **Messages for the owner** raised in SQL use SQLSTATE `KB001`; they and `InputError` come back as a 400 with readable text. Anything else is a 500.
+- **Tests**: `npm test` runs `test/books/` against the real migration on an in-memory Postgres (PGlite). Any change to `0009_books.sql` or `src/lib/books/` must keep them passing; add a new numbered migration for schema changes rather than editing 0009 once it has been run in production.
+- **Records**: the books must stay retrievable in Canada and the general ledger kept for the life of the corporation plus 2 years. See the QuickBooks entries in known-issues.md before changing where data is stored.
 
 ## Tech Stack
 

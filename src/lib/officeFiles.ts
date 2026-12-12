@@ -1,3 +1,4 @@
+import { ensurePrivateBucket } from "./storageBuckets";
 import { getSupabaseServiceClient } from "./supabase";
 import {
   OFFICE_FILE_MAX_BYTES,
@@ -31,28 +32,11 @@ function bucket() {
   return getSupabaseServiceClient().storage.from(OFFICE_FILES_BUCKET);
 }
 
-let bucketReady: Promise<void> | null = null;
-
-// The bucket is created on first use so a new environment needs no manual
-// setup. A second lookup after a failed create covers two requests racing to
-// create it.
 function ensureBucket(): Promise<void> {
-  bucketReady ??= (async () => {
-    const storage = getSupabaseServiceClient().storage;
-    if ((await storage.getBucket(OFFICE_FILES_BUCKET)).data) return;
-    const created = await storage.createBucket(OFFICE_FILES_BUCKET, {
-      public: false,
-      fileSizeLimit: OFFICE_FILE_MAX_BYTES,
-      allowedMimeTypes: [...new Set(Object.values(OFFICE_FILE_TYPES))],
-    });
-    if (created.error && !(await storage.getBucket(OFFICE_FILES_BUCKET)).data) {
-      throw new Error(`Could not create the file storage bucket: ${created.error.message}`);
-    }
-  })().catch((err) => {
-    bucketReady = null;
-    throw err;
+  return ensurePrivateBucket(OFFICE_FILES_BUCKET, {
+    fileSizeLimit: OFFICE_FILE_MAX_BYTES,
+    allowedMimeTypes: [...new Set(Object.values(OFFICE_FILE_TYPES))],
   });
-  return bucketReady;
 }
 
 export async function listClientFiles(clientId: string): Promise<OfficeFile[]> {

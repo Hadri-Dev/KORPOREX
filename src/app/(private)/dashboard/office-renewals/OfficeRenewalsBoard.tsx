@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, AlertTriangle, Building2, DollarSign, RefreshCw, Plus, X, Search, Paperclip, FileText, Trash2 } from "lucide-react";
+import { call } from "@/components/dashboard/apiCall";
 import StatCard from "@/components/dashboard/StatCard";
 import { boardStage, type BoardStage, type ReminderSettings } from "@/lib/officeRenewalLogic";
 import {
@@ -98,17 +99,6 @@ function DaysPill({ n }: { n: number }) {
           : "bg-navy-50 text-navy-700";
   const label = n < 0 ? `${-n}d overdue` : n === 0 ? "Today" : `${n}d left`;
   return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}>{label}</span>;
-}
-
-async function call(url: string, method: string, body?: unknown): Promise<Record<string, unknown>> {
-  const res = await fetch(url, {
-    method,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok) throw new Error(typeof json.error === "string" ? json.error : `Request failed (${res.status})`);
-  return json;
 }
 
 export function OfficeRenewalsBoard({ clients, settings, today, stripeConfigured, cronConfigured }: Props) {

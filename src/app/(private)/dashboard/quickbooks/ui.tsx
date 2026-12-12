@@ -1,0 +1,130 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+// Small shared pieces for the QuickBooks tabs.
+
+export const INPUT =
+  "mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-navy-500 focus:outline-none";
+export const LABEL = "block text-xs font-medium text-gray-600";
+export const PRIMARY_BUTTON =
+  "inline-flex items-center gap-2 rounded-md bg-navy-900 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800 disabled:opacity-50";
+export const SECONDARY_BUTTON =
+  "inline-flex cursor-pointer items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-navy-900 hover:bg-gray-50 disabled:opacity-50";
+export const LINK_BUTTON = "text-sm font-medium text-navy-900 underline hover:text-navy-700 disabled:opacity-50";
+
+const CAD = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
+
+export function money(cents: number): string {
+  return CAD.format(cents / 100);
+}
+
+/**
+ * Runs one action for the owner: shows the message it returns (or its error)
+ * and reloads the figures. Every tab gets the same one from BooksBoard.
+ */
+export type Act = (work: () => Promise<string | null>) => Promise<void>;
+
+export function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 className="font-semibold text-navy-900">{title}</h2>
+      {hint && <p className="mt-1 text-sm text-gray-600">{hint}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+export interface Column<Row> {
+  header: string;
+  amount?: boolean;
+  cell: (row: Row) => ReactNode;
+  /** Shown under the column in the totals row. */
+  total?: ReactNode;
+}
+
+export function EntryTable<Row extends { id: number; voided: boolean }>({
+  rows,
+  columns,
+  empty,
+  busy,
+  onCancel,
+}: {
+  rows: Row[];
+  columns: Column<Row>[];
+  empty: string;
+  busy: boolean;
+  onCancel: (row: Row) => void;
+}) {
+  if (rows.length === 0) return <p className="text-sm text-gray-500">{empty}</p>;
+  const cellClass = (column: Column<Row>) => `px-3 py-2 ${column.amount ? "whitespace-nowrap text-right tabular-nums" : ""}`;
+  const hasTotals = columns.some((column) => column.total !== undefined);
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead>
+          <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
+            {columns.map((column) => (
+              <th key={column.header} className={`${cellClass(column)} font-medium`}>
+                {column.header}
+              </th>
+            ))}
+            <th className="px-3 py-2" />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id} className={`border-b border-gray-100 ${row.voided ? "text-gray-400 line-through" : ""}`}>
+              {columns.map((column) => (
+                <td key={column.header} className={cellClass(column)}>
+                  {column.cell(row)}
+                </td>
+              ))}
+              <td className="px-3 py-2 text-right">
+                {row.voided ? (
+                  <span className="inline-block text-xs text-gray-500 no-underline">Cancelled</span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onCancel(row)}
+                    className="text-sm font-medium text-red-700 underline hover:text-red-800 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        {hasTotals && (
+          <tfoot>
+            <tr className="font-semibold text-navy-900">
+              {columns.map((column, index) => (
+                <td key={column.header} className={cellClass(column)}>
+                  {index === 0 ? "Total" : column.total}
+                </td>
+              ))}
+              <td />
+            </tr>
+          </tfoot>
+        )}
+      </table>
+    </div>
+  );
+}
+
+export function ReceiptLink({ receipt }: { receipt: { id: number; name: string } | null }) {
+  if (!receipt) return null;
+  return (
+    <a
+      href={`/api/admin/books/receipts/${receipt.id}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={receipt.name}
+      className={LINK_BUTTON}
+    >
+      View
+    </a>
+  );
+}

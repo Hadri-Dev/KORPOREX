@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getClient } from "@/lib/officeRenewals";
 import { clientFileDownloadUrl, deleteClientFile } from "@/lib/officeFiles";
-import { failResponse, guardOfficeAdmin } from "../../../guard";
+import { failResponse, guardSupabaseAdmin } from "../../../../guard";
 
 // Admin-only: one document attached to a Registered Office client.
 //
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string; name: string }> };
 
 export async function GET(_req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guardOfficeAdmin();
+  const blocked = await guardSupabaseAdmin();
   if (blocked) return blocked;
   const { id, name } = await params;
   try {
@@ -31,7 +31,7 @@ export async function GET(_req: Request, { params }: Ctx): Promise<Response> {
 }
 
 export async function DELETE(_req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guardOfficeAdmin();
+  const blocked = await guardSupabaseAdmin();
   if (blocked) return blocked;
   const { id, name } = await params;
   try {

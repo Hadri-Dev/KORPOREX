@@ -12,7 +12,7 @@ import {
 } from "@/lib/officeRenewals";
 import { deleteAllClientFiles } from "@/lib/officeFiles";
 import { isIsoDate } from "@/lib/officeRenewalLogic";
-import { failResponse, guardOfficeAdmin } from "../guard";
+import { failResponse, guardSupabaseAdmin } from "../../guard";
 import { CLIENT_PATCH } from "../schemas";
 
 // Admin-only per-client endpoint for /dashboard/office-renewals.
@@ -38,7 +38,7 @@ function fail(err: unknown): Response {
 }
 
 export async function PATCH(req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guardOfficeAdmin();
+  const blocked = await guardSupabaseAdmin();
   if (blocked) return blocked;
   const { id } = await params;
 
@@ -66,7 +66,7 @@ export async function PATCH(req: Request, { params }: Ctx): Promise<Response> {
 }
 
 export async function DELETE(_req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guardOfficeAdmin();
+  const blocked = await guardSupabaseAdmin();
   if (blocked) return blocked;
   const { id } = await params;
   try {
@@ -89,7 +89,7 @@ const ACTION = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guardOfficeAdmin();
+  const blocked = await guardSupabaseAdmin();
   if (blocked) return blocked;
   const { id } = await params;
 

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getClient } from "@/lib/officeRenewals";
 import { OFFICE_FILES_BUCKET, createUploadTicket, listClientFiles } from "@/lib/officeFiles";
-import { failResponse, guardOfficeAdmin } from "../../guard";
+import { failResponse, guardSupabaseAdmin } from "../../../guard";
 
 // Admin-only: documents attached to one Registered Office client.
 //
@@ -23,7 +23,7 @@ const TICKET_REQUEST = z.object({
 });
 
 export async function GET(_req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guardOfficeAdmin();
+  const blocked = await guardSupabaseAdmin();
   if (blocked) return blocked;
   const { id } = await params;
   try {
@@ -35,7 +35,7 @@ export async function GET(_req: Request, { params }: Ctx): Promise<Response> {
 }
 
 export async function POST(req: Request, { params }: Ctx): Promise<Response> {
-  const blocked = await guardOfficeAdmin();
+  const blocked = await guardSupabaseAdmin();
   if (blocked) return blocked;
   const { id } = await params;
 
