@@ -31,6 +31,11 @@ export async function handleBooks(tag: string, work: () => Promise<Response>): P
 
 /** A dollar amount as typed in a form ("1,234.50"), converted to whole cents. */
 export const dollars = z.string().max(20).transform((typed) => toCents(typed));
+/** A balance as typed, where a leading minus is allowed ("-250.00"). */
+export const signedDollars = z
+  .string()
+  .max(21)
+  .transform((typed) => (typed.trim().startsWith("-") ? -toCents(typed.trim().slice(1)) : toCents(typed)));
 export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const shortText = z.string().trim().max(200);
 export const note = z.string().trim().max(500);

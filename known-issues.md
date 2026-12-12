@@ -4,19 +4,19 @@
 
 <!-- 2026-12-12 K-Books (/dashboard/k-books), named "QuickBooks" until the owner renamed it the same day. Do not cancel QuickBooks Online until the first four entries below are closed. -->
 
-### [Severity: high] K-Books: the books have no backup, and where they are stored has not been checked
-- **Where**: Supabase tables `books_*` and Storage bucket `books-receipts`.
-- **Symptom**: The Supabase project is on the free plan, which keeps no restorable backups. The project's region is not known from this machine (the local .env.local has no Supabase values).
-- **Impact**: A deleted project or a bad change loses the company's books. CRA also requires records to be kept in Canada (GST/HST Memorandum 15-1; records on a server outside Canada do not count unless a usable copy is kept in Canada) and the general ledger to be kept for the life of the corporation plus 2 years (Income Tax Regulations s. 5800).
-- **Why not fixed yet**: Needs the owner to read the region in Supabase (Project Settings, General). Either way a "download full backup" (all entries plus receipt files) should be built and saved to the owner's PC regularly; that copy also satisfies the kept-in-Canada rule. The year-end Excel file already carries the full ledger for a year, but not the receipt files.
+### [Severity: high] K-Books: backups depend on the owner, and where the books are stored has not been checked
+- **Where**: Supabase tables `books_*` and Storage bucket `books-receipts`; "Start and backup" tab.
+- **Symptom**: The Supabase project is on the free plan, which keeps no restorable backups. A "Download full backup" button exists since 2026-12-12 (all records plus receipt files in one zip), but it only helps if the owner clicks it regularly, and it has not yet been run with real receipt files. There is no screen to restore from a backup; that would be done by hand from `k-books-data.json`. The project's region is not known from this machine.
+- **Impact**: Anything entered since the last download is lost if the project is deleted or damaged. CRA requires records to be kept in Canada (GST/HST Memorandum 15-1) and the general ledger for the life of the corporation plus 2 years (Income Tax Regulations s. 5800); the downloaded zip on the owner's PC is what satisfies the kept-in-Canada rule if the region is outside Canada.
+- **Why not fixed yet**: Needs the owner to run migration 0012, download a first backup, and read the region in Supabase (Project Settings, General). An automatic copy was not built because it would need somewhere to put it (a new account) or email, both against the owner's standing wishes.
 - **Logged**: 2026-12-12
 
 ### [Severity: high] K-Books: the Stripe sales import has never run against real Stripe
 - **Where**: [stripeActivity.ts](src/lib/books/stripeActivity.ts) (the Stripe calls), [stripeImport.ts](src/lib/books/stripeImport.ts), the "Sales from Stripe" card, [cron/books-stripe](src/app/api/cron/books-stripe/route.ts).
-- **Symptom**: None seen. Built 2026-12-13 with no Stripe key on this machine: the rules are tested on made-up payments, the calls to Stripe (`charges`, `checkout.sessions` with `data.line_items`, `refunds`, `payouts`, `balance`) are only type-checked.
+- **Symptom**: None seen. Built 2026-12-12 with no Stripe key on this machine: the rules are tested on made-up payments, the calls to Stripe (`charges`, `checkout.sessions` with `data.line_items`, `refunds`, `payouts`, `balance`) are only type-checked.
 - **Impact**: If a call is wrong, "Check Stripe" shows an error and the daily run logs one; nothing wrong is saved. Lines 101 and 103 of the GST/HST return depend on this import.
 - **Why not fixed yet**: Needs the owner's first "Check Stripe" on the live page (it saves nothing). Known gaps even when it works: disputes and chargebacks are not read (they will show as a difference between what Stripe holds and what the books say); business-account invoices carry no tax split, so each needs the owner to confirm province and tax; legal consultations, government fees inside prices and non-resident sales are booked as plain revenue, pending the accountant decisions in the 2026-11-18 entries below; QST sits in account 2320 with no Revenu Québec return built.
-- **Logged**: 2026-12-13
+- **Logged**: 2026-12-12
 
 ### [Severity: medium] K-Books: credit card statement import is proven on one statement only
 - **Where**: [statementPdf.ts](src/lib/books/statementPdf.ts), [cardStatement.ts](src/lib/books/cardStatement.ts), the "Credit card statement" card on the Expenses tab.
@@ -32,11 +32,11 @@
 - **Why not fixed yet**: Needs one RBC chequing statement or CSV download from the owner to build and test against the real layout.
 - **Logged**: 2026-12-12
 
-### [Severity: medium] K-Books: opening balances from QuickBooks Online cannot be entered
-- **Where**: not built.
-- **Symptom**: The books start from zero. Bank, credit card, shareholder loan, share capital and retained earnings carried over from QuickBooks have no screen. Dividends and owner salary have no entry type either.
-- **Impact**: The balance sheet side of the trial balance is wrong until the opening balances are in.
-- **Why not fixed yet**: Needs the QuickBooks balance sheet at 2026-12-31 (available after year end) and the accountant's view on dividends and salary.
+### [Severity: medium] K-Books: starting balances are not entered yet; no entry type for dividends or salary
+- **Where**: "Start and backup" tab; `src/lib/books/opening.ts`.
+- **Symptom**: The screen exists since 2026-12-12 but the figures can only come from the QuickBooks balance sheet at 2026-12-31. Until then the books start from zero. It covers the accounts in the built-in chart only; a balance QuickBooks holds elsewhere (prepaid expenses, equipment, accounts receivable) has no account to go in. Dividends and owner salary have no entry type.
+- **Impact**: The balance sheet side of the trial balance is wrong until the balances are in. Any leftover balance with no account would silently fall into retained earnings; the screen shows the implied retained earnings so the owner can see a mismatch with QuickBooks.
+- **Why not fixed yet**: Needs the year-end balance sheet (early January 2027) to see which accounts are actually needed, and the accountant's view on dividends and salary.
 - **Logged**: 2026-12-12
 
 ### [Severity: medium] K-Books: receipt upload is not yet tested against live storage

@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { call } from "@/components/dashboard/apiCall";
 import type { ExpenseView, SaleView, TransferView } from "@/lib/books/entries";
 import type { HstReport } from "@/lib/books/hst";
+import type { SavedOpening } from "@/lib/books/opening";
 import type { WaitingReceipt } from "@/lib/books/store";
 import { CategoriesTab } from "./CategoriesTab";
 import { ExpensesTab } from "./ExpensesTab";
 import { HstTab, OtherMoneyTab, SalesTab, YearEndTab } from "./OtherTabs";
+import { SetupTab } from "./SetupTab";
 import type { Act } from "./ui";
 
 export interface BooksOptions {
@@ -18,6 +20,8 @@ export interface BooksOptions {
   paidFromAccounts: { code: string; name: string }[];
   depositAccounts: { code: string; name: string }[];
   regions: readonly string[];
+  /** Accounts that can carry a starting balance. owned: an asset; otherwise something owed or share capital. */
+  openingAccounts: { code: string; name: string; owned: boolean }[];
   moneyMoves: { id: string; label: string }[];
 }
 
@@ -31,6 +35,7 @@ interface Props {
   transfers: TransferView[];
   waiting: WaitingReceipt[];
   report: HstReport;
+  opening: SavedOpening | null;
 }
 
 const TABS = [
@@ -40,11 +45,12 @@ const TABS = [
   { id: "categories", label: "Categories" },
   { id: "hst", label: "HST return" },
   { id: "yearend", label: "Year-end" },
+  { id: "setup", label: "Start and backup" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
-export function BooksBoard({ year, currentYear, today, options, expenses, sales, transfers, waiting, report }: Props) {
+export function BooksBoard({ year, currentYear, today, options, expenses, sales, transfers, waiting, report, opening }: Props) {
   const router = useRouter();
   const [tab, setTab] = useState<TabId>("expenses");
   const [busy, setBusy] = useState(false);
@@ -156,6 +162,7 @@ export function BooksBoard({ year, currentYear, today, options, expenses, sales,
       {tab === "categories" && <CategoriesTab options={options} busy={busy} act={act} />}
       {tab === "hst" && <HstTab report={report} busy={busy} act={act} onPickQuarter={(quarter) => show(year, quarter)} />}
       {tab === "yearend" && <YearEndTab year={year} />}
+      {tab === "setup" && <SetupTab options={options} opening={opening} busy={busy} act={act} />}
     </div>
   );
 }

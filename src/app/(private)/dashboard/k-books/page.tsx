@@ -2,6 +2,7 @@ import { AlertCircle } from "lucide-react";
 import { MONEY_MOVES, ONTARIO_HST_PERCENT, SALE_REGIONS, type Chart } from "@/lib/books/chart";
 import { isQuarterNumber, quarterContaining, quarterOf } from "@/lib/books/hst";
 import { loadBooks } from "@/lib/books/load";
+import { openingAccounts } from "@/lib/books/opening";
 import { torontoDate } from "@/lib/officeRenewalLogic";
 import { BooksBoard, type BooksOptions } from "./BooksBoard";
 
@@ -27,6 +28,7 @@ function optionsFrom(chart: Chart): BooksOptions {
     paidFromAccounts: chart.accounts.filter((account) => account.paysExpenses).map(({ code, name }) => ({ code, name })),
     depositAccounts: chart.accounts.filter((account) => account.receivesSales).map(({ code, name }) => ({ code, name })),
     regions: SALE_REGIONS,
+    openingAccounts: openingAccounts(chart).map(({ code, name, type }) => ({ code, name, owned: type === "asset" })),
     moneyMoves: MONEY_MOVES.map(({ id, label }) => ({ id, label })),
   };
 }
@@ -91,6 +93,7 @@ export default async function KBooksPage({
         transfers={data.transfers}
         waiting={data.waiting}
         report={data.report}
+        opening={data.opening}
       />
     </div>
   );

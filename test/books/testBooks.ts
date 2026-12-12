@@ -8,7 +8,9 @@ import type { BooksRpc } from "../../src/lib/books/store";
 // same SQL functions production does. Only the transport differs: production
 // reaches them through Supabase (src/lib/books/supabaseRpc.ts).
 
-const MIGRATION = ["0009_books.sql", "0010_books_card_statements.sql", "0011_books_edit_and_categories.sql"]
+const MIGRATION = ["0009_books.sql", "0010_books_card_statements.sql", "0011_books_edit_and_categories.sql",
+  "0012_books_opening_and_backup.sql",
+]
   .map((file) => readFileSync(path.join(__dirname, "../../supabase/migrations", file), "utf8"))
   .join("\n");
 

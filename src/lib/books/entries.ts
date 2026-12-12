@@ -13,7 +13,7 @@ import { InputError } from "./errors";
 // database here, so every rule can be tested on its own. Debits are positive,
 // credits negative, and every entry sums to zero.
 
-export type EntryKind = "expense" | "sale" | "transfer";
+export type EntryKind = "expense" | "sale" | "transfer" | "opening";
 
 export interface Posting {
   account: string;
