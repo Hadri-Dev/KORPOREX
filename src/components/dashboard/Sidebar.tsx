@@ -37,7 +37,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   { label: "Office Renewals", href: "/dashboard/office-renewals", icon: Building2 },
   { label: "Business Accounts", href: "/dashboard/business-accounts", icon: Users },
-  { label: "QuickBooks", href: "/dashboard/quickbooks", icon: Receipt },
+  { label: "K-Books", href: "/dashboard/k-books", icon: Receipt },
   {
     label: "SEO Dashboard",
     href: "/dashboard/seo",

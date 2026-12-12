@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-// Small shared pieces for the QuickBooks tabs.
+// Small shared pieces for the K-Books tabs.
 
 export const INPUT =
   "mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-navy-500 focus:outline-none";

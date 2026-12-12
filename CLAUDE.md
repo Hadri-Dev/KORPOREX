@@ -87,7 +87,9 @@ Both pages live in the `src/app/(private)/` route group. The parens in `(private
 
 **Local dev login**: credentials are in `.env.local` (`ADMIN_USERNAME` / `ADMIN_PASSWORD`). Visit `http://localhost:3000/admin`.
 
-## QuickBooks (`/dashboard/quickbooks`): Korporex's own bookkeeping
+## K-Books (`/dashboard/k-books`): Korporex's own bookkeeping
+
+The owner named this page K-Books on 2026-12-12 (it was first labelled "QuickBooks"; "QuickBooks Online" always means the Intuit product it replaces). The two migration files still say `/dashboard/quickbooks` in a comment because they were already run in production.
 
 Replaces QuickBooks Online for Korporex Business Solutions Inc. (fiscal year end December 31, quarterly GST/HST, RBC). Owner-only, inside the admin. Canadian rules only (CRA, Excise Tax Act, GIFI).
 
@@ -100,7 +102,7 @@ Replaces QuickBooks Online for Korporex Business Solutions Inc. (fiscal year end
 - **Messages for the owner** raised in SQL use SQLSTATE `KB001`; they and `InputError` come back as a 400 with readable text. Anything else is a 500.
 - **Credit card statements** (`supabase/migrations/0010_books_card_statements.sql`): the owner uploads the RBC statement PDF on the Expenses tab. `statementPdf.ts` turns it into text lines, `cardStatement.ts` reads them (and refuses a statement whose lines do not add up to its printed balance; never loosen that check), `cardImport.ts` builds the entries. Each line is keyed by RBC's 23-digit reference so it cannot be added twice. Never commit a real statement; the test fixture is made-up.
 - **Tests**: `npm test` runs `test/books/` against the real migration on an in-memory Postgres (PGlite). Any change to the books migrations or `src/lib/books/` must keep them passing; add a new numbered migration for schema changes rather than editing one that has been run in production (0009 was run 2026-12-12).
-- **Records**: the books must stay retrievable in Canada and the general ledger kept for the life of the corporation plus 2 years. See the QuickBooks entries in known-issues.md before changing where data is stored.
+- **Records**: the books must stay retrievable in Canada and the general ledger kept for the life of the corporation plus 2 years. See the K-Books entries in known-issues.md before changing where data is stored.
 
 ## Tech Stack
 

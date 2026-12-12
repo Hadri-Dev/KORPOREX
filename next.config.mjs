@@ -56,6 +56,8 @@ const nextConfig = {
         destination: "https://korporex.ca/:path*",
         permanent: true,
       },
+      // The admin's bookkeeping page was renamed K-Books on 2026-12-12; keeps the owner's bookmark working.
+      { source: "/dashboard/quickbooks", destination: "/dashboard/k-books", permanent: false },
       // Cost calculator moved 2026-10-07 (launch day) to a keyword URL.
       { source: "/tools/incorporation-cost", destination: "/cost-to-incorporate-canada", permanent: true },
       { source: "/:locale(fr|es)/tools/incorporation-cost", destination: "/:locale/cost-to-incorporate-canada", permanent: true },

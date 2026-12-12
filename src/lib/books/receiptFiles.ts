@@ -12,7 +12,7 @@ import {
 } from "./receiptRules";
 import { addReceipt, findReceipt, type BooksRpc } from "./store";
 
-// Server-only store for receipt files (/dashboard/quickbooks). The files live
+// Server-only store for receipt files (/dashboard/k-books). The files live
 // in a private Supabase Storage bucket; books_receipts records each one and
 // which expense it belongs to. Nothing here is public: uploads and downloads
 // both go through short-lived signed URLs that only an admin route hands out.

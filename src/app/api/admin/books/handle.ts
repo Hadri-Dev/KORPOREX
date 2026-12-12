@@ -5,7 +5,7 @@ import { toCents } from "@/lib/books/money";
 import { BooksDatabaseError } from "@/lib/books/supabaseRpc";
 import { failResponse, guardSupabaseAdmin } from "../guard";
 
-// Shared wrapper for every QuickBooks admin route: admin check first, then the
+// Shared wrapper for every K-Books admin route: admin check first, then the
 // handler. A problem with what the owner typed comes back as a 400 with a
 // message they can read; anything else is logged and returned as a 500.
 

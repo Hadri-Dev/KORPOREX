@@ -26,7 +26,7 @@ const OPTIONS: BooksOptions = {
   moneyMoves: MONEY_MOVES.map(({ id, label }) => ({ id, label })),
 };
 
-export default async function QuickBooksPage({
+export default async function KBooksPage({
   searchParams,
 }: {
   searchParams: Promise<{ year?: string; quarter?: string }>;
@@ -94,7 +94,7 @@ export default async function QuickBooksPage({
 function Header() {
   return (
     <div>
-      <h1 className="font-serif text-3xl font-semibold text-navy-900">QuickBooks</h1>
+      <h1 className="font-serif text-3xl font-semibold text-navy-900">K-Books</h1>
       <p className="mt-1 text-sm text-gray-600">
         Korporex&apos;s own books: receipts and expenses, sales, the quarterly GST/HST return and the year-end file
         for the accountant.

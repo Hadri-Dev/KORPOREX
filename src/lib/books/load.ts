@@ -4,7 +4,7 @@ import type { HstReport, Quarter } from "./hst";
 import { hstReport, listExpenses, listSales, listTransfers, waitingReceipts, type WaitingReceipt } from "./store";
 import { BooksDatabaseError, supabaseBooksRpc } from "./supabaseRpc";
 
-// Everything the QuickBooks page shows for one year and one quarter.
+// Everything the K-Books page shows for one year and one quarter.
 
 export type BooksLoad =
   | { state: "not-configured" }

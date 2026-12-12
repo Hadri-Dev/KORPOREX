@@ -3,7 +3,7 @@ import { requireAdminOrUnauthorized } from "@/lib/adminApiAuth";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
 // Shared entry check and error reply for admin routes that need Supabase
-// (Office Renewals, QuickBooks). Middleware does not cover /api/*, so each
+// (Office Renewals, K-Books). Middleware does not cover /api/*, so each
 // handler calls this first.
 
 export async function guardSupabaseAdmin(): Promise<Response | null> {

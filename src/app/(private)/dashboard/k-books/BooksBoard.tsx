@@ -71,7 +71,7 @@ export function BooksBoard({ year, currentYear, today, options, expenses, sales,
     });
 
   const show = (nextYear: number, quarter: number) =>
-    router.push(`/dashboard/quickbooks?year=${nextYear}&quarter=${quarter}`);
+    router.push(`/dashboard/k-books?year=${nextYear}&quarter=${quarter}`);
 
   const years = [currentYear + 1, currentYear, currentYear - 1, currentYear - 2];
   if (!years.includes(year)) years.push(year);
