@@ -97,13 +97,13 @@ export function StatementImport({ options, busy, act }: Props) {
       );
       const { added } = (await call("/api/admin/books/statements/import", "POST", { lines })) as { added: number };
       setStatement(null);
-      return `Added ${added} ${added === 1 ? "line" : "lines"} from the statement to the books.`;
+      return `Saved ${added} ${added === 1 ? "line" : "lines"} from the statement to the books.`;
     });
 
   return (
     <Card
       title="Credit card statement"
-      hint="Upload the RBC credit card statement (PDF). Every charge on it becomes its own expense. You check the list first; nothing is saved until you click Add."
+      hint="Upload the RBC credit card statement (PDF). Every charge on it becomes its own expense. You check the list first; nothing is saved until you click Save."
     >
       <button type="button" disabled={busy} onClick={() => fileInput.current?.click()} className={SECONDARY_BUTTON}>
         <FileText className="h-4 w-4" /> Choose statement PDF
@@ -130,7 +130,7 @@ export function StatementImport({ options, busy, act }: Props) {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
-                  <th className="px-2 py-2 font-medium">Add</th>
+                  <th className="px-2 py-2 font-medium">Save</th>
                   <th className="px-2 py-2 font-medium">Date</th>
                   <th className="px-2 py-2 font-medium">Paid to</th>
                   <th className="px-2 py-2 font-medium">Category</th>
@@ -150,7 +150,7 @@ export function StatementImport({ options, busy, act }: Props) {
                         ) : (
                           <input
                             type="checkbox"
-                            aria-label={`Add ${label}`}
+                            aria-label={`Save ${label}`}
                             checked={row.include}
                             onChange={(event) => change(line.reference, { include: event.target.checked })}
                             className="mt-2 h-4 w-4"
@@ -225,7 +225,7 @@ export function StatementImport({ options, busy, act }: Props) {
               Close without saving
             </button>
             <button type="button" disabled={busy || chosen.length === 0 || unsorted > 0} onClick={() => void add()} className={PRIMARY_BUTTON}>
-              Add {chosen.length} to the books
+              Save {chosen.length} to the books
             </button>
           </div>
         </div>
