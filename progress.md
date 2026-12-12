@@ -5,7 +5,8 @@
 - Owner asked for the admin's bookkeeping page to be called K-Books. Sidebar label, page heading and URL changed: [/dashboard/k-books](src/app/(private)/dashboard/k-books/page.tsx). The old /dashboard/quickbooks address redirects there ([next.config.mjs](next.config.mjs)). Code comments, CLAUDE.md and the known-issues titles follow the new name; "QuickBooks Online" still means the Intuit product. API routes (/api/admin/books), tables and functions (`books_*`) never carried the old name and are unchanged. The comment line at the top of migrations 0009 and 0010 still says /dashboard/quickbooks because both were already run in production.
 - Owner ran 0010_books_card_statements.sql in the Supabase SQL editor (told me so; not checked from here).
 - Verified: `tsc --noEmit` clean, eslint clean on touched files, `npm run build` clean with /dashboard/k-books listed.
-- Next: owner uploads the sample statement on the live page (first live run of the PDF reader).
+- Owner uploaded the sample statement on the live page: all 12 lines shown, balance check passed (owner's screenshot). So the PDF reader works on Vercel and 0010 is in place. Adding lines to the live books is still untried.
+- Next: owner picks categories to see the tax fill in, then closes without saving (December is testing only; real books start 2027-01-01).
 
 ### 2026-12-12 (later) - QuickBooks: credit card statement import
 - Owner pays most expenses on the RBC Business Cash Back Mastercard and wants them in the books without typing. A live bank feed was looked at and dropped (Plaid: price hidden, business cards unconfirmed; Flinks: reported $250 to $500 monthly minimum). Owner chose to upload the monthly statement PDF and supplied one real statement (Oct 15 to Nov 16, 2026) to build against.

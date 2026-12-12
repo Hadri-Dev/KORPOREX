@@ -20,7 +20,7 @@
 
 ### [Severity: medium] K-Books: credit card statement import is proven on one statement only
 - **Where**: [statementPdf.ts](src/lib/books/statementPdf.ts), [cardStatement.ts](src/lib/books/cardStatement.ts), the "Credit card statement" card on the Expenses tab.
-- **Symptom**: None seen. Built against a single RBC Business Cash Back Mastercard statement. Not yet seen: interest or fee lines, a statement that runs past one page, a credit balance, a French-language statement. The PDF reader (`unpdf`) has only run locally, not on Vercel. Needs 0010_books_card_statements.sql run in Supabase first.
+- **Symptom**: None seen. Built against a single RBC Business Cash Back Mastercard statement. Not yet seen: interest or fee lines, a statement that runs past one page, a credit balance, a French-language statement. (The PDF reader and migration 0010 were confirmed on the live page on 2026-12-12: the owner's upload showed all 12 lines. Adding lines to the live books has not been tried yet.)
 - **Impact**: An unfamiliar layout is refused with a message ("do not add up to its new balance") rather than read wrongly, so the risk is a statement that has to be typed in by hand, not wrong books.
 - **Why not fixed yet**: Needs the owner's first upload on the live page, then a few months of real statements. Also: the statement PDF is not stored (RBC keeps statements for 7 years; the reference number of each line is in the entry's note), and a card payment recorded from the statement would be doubled if the same payment is also typed under Other money or later imported from the chequing account.
 - **Logged**: 2026-12-12
