@@ -59,6 +59,13 @@ test("the return lines add up from sales and expenses in the quarter", async () 
   assert.equal(line(report, "106"), 2600);
   assert.equal(line(report, "108"), 2600);
   assert.equal(line(report, "109"), 6494);
+  assert.equal(line(report, "115"), 6494, "net tax above zero is the amount owing");
+  assert.equal(line(report, "114"), 0);
+  assert.deepEqual(
+    report.lines.map((reported) => reported.line),
+    ["101", "135", "136", "103", "104", "105", "106", "107", "108", "109", "110", "111", "205", "405", "114", "115"],
+    "same order as the CRA filing screen",
+  );
   assert.equal(report.blocker, null);
 });
 
@@ -131,6 +138,8 @@ test("cancelling a sale that was already filed takes it back on the next return"
   assert.equal(line(next, "101"), -10000);
   assert.equal(line(next, "103"), -1300);
   assert.equal(line(next, "109"), -1300);
+  assert.equal(line(next, "114"), 1300, "net tax below zero is the refund claimed");
+  assert.equal(line(next, "115"), 0);
 });
 
 test("cancelling before filing leaves nothing on the return", async () => {
