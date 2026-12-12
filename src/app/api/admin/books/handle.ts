@@ -34,4 +34,14 @@ export const dollars = z.string().max(20).transform((typed) => toCents(typed));
 export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const shortText = z.string().trim().max(200);
 export const note = z.string().trim().max(500);
+/** What the expense form sends, for a new expense and for a correction alike. */
+export const expenseFields = {
+  date: isoDate,
+  vendor: shortText,
+  category: shortText,
+  total: dollars,
+  tax: dollars,
+  paidFrom: shortText,
+  note,
+};
 export const year = z.coerce.number().int().min(2000).max(2100);

@@ -1,7 +1,7 @@
 import { vendorKey, type CardStatement, type StatementLine } from "./cardStatement";
-import { CARD_PAYMENT_MOVE, CREDIT_CARD_ACCOUNT } from "./chart";
+import { CARD_PAYMENT_MOVE, CREDIT_CARD_ACCOUNT, type Chart } from "./chart";
 import { expenseEntry, refundEntry, transferEntry, type EntryDraft } from "./entries";
-import type { BooksRpc } from "./store";
+import { loadChart, type BooksRpc } from "./store";
 
 // Turns the lines of a credit card statement into entries. The preview only
 // reads; nothing is written until the owner confirms the lines they want
@@ -62,13 +62,13 @@ export type CardImportLine =
     }
   | { type: "payment"; reference: string; date: string; amountCents: number };
 
-function entryFor(line: CardImportLine): EntryDraft {
+function entryFor(chart: Chart, line: CardImportLine): EntryDraft {
   const source = `RBC credit card statement, reference ${line.reference}`;
   if (line.type === "payment") {
-    return transferEntry({ date: line.date, moveId: CARD_PAYMENT_MOVE, amountCents: line.amountCents, note: source });
+    return transferEntry(chart, { date: line.date, moveId: CARD_PAYMENT_MOVE, amountCents: line.amountCents, note: source });
   }
   const build = line.type === "refund" ? refundEntry : expenseEntry;
-  return build({
+  return build(chart, {
     date: line.date,
     vendor: line.vendor,
     category: line.category,
@@ -81,10 +81,11 @@ function entryFor(line: CardImportLine): EntryDraft {
 }
 
 /** Records the chosen lines, all or none, and returns how many were added. */
-export function importCardLines(rpc: BooksRpc, lines: CardImportLine[]): Promise<number> {
+export async function importCardLines(rpc: BooksRpc, lines: CardImportLine[]): Promise<number> {
+  const chart = await loadChart(rpc);
   return rpc<number>("books_import_card_lines", {
     p_lines: lines.map((line) => {
-      const entry = entryFor(line);
+      const entry = entryFor(chart, line);
       return {
         reference: line.reference,
         date: entry.date,

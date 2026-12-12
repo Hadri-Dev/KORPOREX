@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addExpense, addSale, addTransfer } from "@/lib/books/store";
 import { supabaseBooksRpc } from "@/lib/books/supabaseRpc";
-import { dollars, handleBooks, isoDate, note, shortText } from "../handle";
+import { dollars, expenseFields, handleBooks, isoDate, note, shortText } from "../handle";
 
 // Admin-only: record an expense, a sale or another money movement.
 //
@@ -17,13 +17,7 @@ export const dynamic = "force-dynamic";
 const ENTRY = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("expense"),
-    date: isoDate,
-    vendor: shortText,
-    category: shortText,
-    total: dollars,
-    tax: dollars,
-    paidFrom: shortText,
-    note,
+    ...expenseFields,
     receiptId: z.number().int().positive().nullable(),
   }),
   z.object({

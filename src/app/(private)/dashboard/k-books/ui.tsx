@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 // Small shared pieces for the K-Books tabs.
 
@@ -56,18 +56,31 @@ export function EntryTable<Row extends { id: number; voided: boolean }>({
   empty,
   busy,
   onCancel,
+  onEdit,
 }: {
   rows: Row[];
   columns: Column<Row>[];
   empty: string;
   busy: boolean;
   onCancel: (row: Row) => void;
+  /** Rows this returns a handler for get an Edit link. */
+  onEdit?: (row: Row) => (() => void) | null;
 }) {
+  // Cancelled entries stay in the records for good, but they are noise day to day.
+  const [showCancelled, setShowCancelled] = useState(false);
   if (rows.length === 0) return <p className="text-sm text-gray-500">{empty}</p>;
+  const cancelledCount = rows.filter((row) => row.voided).length;
+  const shown = showCancelled ? rows : rows.filter((row) => !row.voided);
   const cellClass = (column: Column<Row>) => `px-3 py-2 ${column.amount ? "whitespace-nowrap text-right tabular-nums" : ""}`;
   const hasTotals = columns.some((column) => column.total !== undefined);
   return (
     <div className="overflow-x-auto">
+      {cancelledCount > 0 && (
+        <label className="mb-2 flex items-center gap-2 text-xs text-gray-600">
+          <input type="checkbox" checked={showCancelled} onChange={(event) => setShowCancelled(event.target.checked)} />
+          Show cancelled and corrected entries ({cancelledCount})
+        </label>
+      )}
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
@@ -80,14 +93,19 @@ export function EntryTable<Row extends { id: number; voided: boolean }>({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {shown.map((row) => (
             <tr key={row.id} className={`border-b border-gray-100 ${row.voided ? "text-gray-400 line-through" : ""}`}>
               {columns.map((column) => (
                 <td key={column.header} className={cellClass(column)}>
                   {column.cell(row)}
                 </td>
               ))}
-              <td className="px-3 py-2 text-right">
+              <td className="whitespace-nowrap px-3 py-2 text-right">
+                {!row.voided && onEdit?.(row) && (
+                  <button type="button" disabled={busy} onClick={onEdit(row) ?? undefined} className={`${LINK_BUTTON} mr-4`}>
+                    Edit
+                  </button>
+                )}
                 {row.voided ? (
                   <span className="inline-block text-xs text-gray-500 no-underline">Cancelled</span>
                 ) : (

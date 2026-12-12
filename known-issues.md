@@ -46,16 +46,23 @@
 - **Why not fixed yet**: No Supabase keys on this machine. First real upload by the owner is the test.
 - **Logged**: 2026-12-12
 
+### [Severity: low] K-Books: only expenses can be edited
+- **Where**: [ExpensesTab.tsx](src/app/(private)/dashboard/k-books/ExpensesTab.tsx), `replaceExpense` in [store.ts](src/lib/books/store.ts).
+- **Symptom**: Sales and "Other money" entries have Cancel but no Edit; neither do refund lines from a card statement. A receipt cannot be added to, or removed from, an expense that already exists (for example one that came from a card statement).
+- **Impact**: Those are corrected by cancelling and entering again. Attaching receipts to statement expenses matters for CRA support of the claim.
+- **Why not fixed yet**: The owner asked for expense editing; `books_replace_entry` already works for any kind, so the rest is forms. Attaching a receipt to an existing expense is the one worth doing next.
+- **Logged**: 2026-12-12
+
 ### [Severity: medium] K-Books: a closed year is not locked
-- **Where**: [0009_books.sql](supabase/migrations/0009_books.sql) `books_post_entry`, `books_void_entry`.
-- **Symptom**: An entry or cancellation can still be dated in a year whose package already went to the accountant.
+- **Where**: [0009_books.sql](supabase/migrations/0009_books.sql) `books_post_entry`, `books_void_entry`, and `books_replace_entry` in 0011.
+- **Symptom**: An entry, cancellation or correction can still be dated in a year whose package already went to the accountant.
 - **Impact**: The books could drift from the filed T2 figures without anyone noticing.
 - **Why not fixed yet**: No year has been closed in this system yet. Build a year-end lock before the first package is sent (early 2028 for fiscal 2027).
 - **Logged**: 2026-12-12
 
 ### [Severity: low] K-Books: accountant review items
 - **Where**: [chart.ts](src/lib/books/chart.ts), [hst.ts](src/lib/books/hst.ts) `returnLines`.
-- **Symptom**: (1) The expense categories, their GIFI mapping and which ones usually carry HST were chosen without the accountant. (2) Lines 104 and 107 are always zero: a cancellation of a filed entry reduces lines 103 or 106 on the next return instead of showing as an adjustment; net tax (109) is the same. (3) A vendor refund can only be recorded from a credit card statement (it arrives as a refund line); a refund received any other way has no form, and the workaround is to cancel the expense and re-enter it at the net amount.
+- **Symptom**: (1) The expense categories, their GIFI mapping and which ones usually carry HST were chosen without the accountant. Since 2026-12-12 the owner can rename categories and add their own (Categories tab); an added category borrows the GIFI code and tax treatment of the built-in one it was said to be "most like", so the accountant should look over the added ones too. (2) Lines 104 and 107 are always zero: a cancellation of a filed entry reduces lines 103 or 106 on the next return instead of showing as an adjustment; net tax (109) is the same. (3) A vendor refund can only be recorded from a credit card statement (it arrives as a refund line); a refund received any other way has no form, and the workaround is to cancel the expense and re-enter it at the net amount.
 - **Impact**: Presentation and convenience only.
 - **Why not fixed yet**: Waiting for the accountant to see the first Excel package.
 - **Logged**: 2026-12-12

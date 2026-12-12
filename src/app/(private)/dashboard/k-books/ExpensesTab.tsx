@@ -66,6 +66,8 @@ async function uploadReceipt(file: File): Promise<string> {
 export function ExpensesTab({ year, today, options, expenses, waiting, busy, act, onCancel }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [receipt, setReceipt] = useState<WaitingReceipt | null>(null);
+  const [editing, setEditing] = useState<ExpenseView | null>(null);
+  const formCard = useRef<HTMLDivElement>(null);
   const blank = {
     date: today,
     vendor: "",
@@ -98,13 +100,39 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
       return `${outcomes.join(". ")}.`;
     });
 
+  function stopEditing() {
+    setEditing(null);
+    setForm(blank);
+    setTaxTyped(false);
+  }
+
+  function startEditing(expense: ExpenseView) {
+    setEditing(expense);
+    setReceipt(null);
+    setForm({
+      date: expense.date,
+      vendor: expense.vendor,
+      category: expense.categoryCode,
+      total: (expense.totalCents / 100).toFixed(2),
+      tax: (expense.taxCents / 100).toFixed(2),
+      paidFrom: expense.paidFromCode,
+      note: expense.note,
+    });
+    // The figure on file is the owner's own; a new total must not overwrite it silently.
+    setTaxTyped(true);
+    formCard.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function save(event: React.FormEvent) {
     event.preventDefault();
     void act(async () => {
-      await call("/api/admin/books/entries", "POST", { type: "expense", ...form, receiptId: receipt?.id ?? null });
-      const saved = `Saved: ${form.vendor}, $${form.total}.`;
-      setForm(blank);
-      setTaxTyped(false);
+      if (editing) {
+        await call(`/api/admin/books/entries/${editing.id}`, "PUT", form);
+      } else {
+        await call("/api/admin/books/entries", "POST", { type: "expense", ...form, receiptId: receipt?.id ?? null });
+      }
+      const saved = `${editing ? "Changes saved" : "Saved"}: ${form.vendor}, $${form.total}.`;
+      stopEditing();
       setReceipt(null);
       return saved;
     });
@@ -139,7 +167,7 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
               <li key={item.id} className="flex items-center gap-4 py-2 text-sm">
                 <span className="flex-1 break-all">{item.name}</span>
                 <ReceiptLink receipt={item} />
-                <button type="button" onClick={() => setReceipt(item)} className={LINK_BUTTON}>
+                <button type="button" disabled={editing !== null} onClick={() => setReceipt(item)} className={LINK_BUTTON}>
                   Enter this one
                 </button>
               </li>
@@ -148,8 +176,12 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
         )}
       </Card>
 
-      <Card title="2. Enter an expense">
-        {receipt && (
+      <div ref={formCard} className="scroll-mt-4">
+      <Card
+        title={editing ? `Edit expense: ${editing.vendor}, ${editing.date}` : "2. Enter an expense"}
+        hint={editing ? "The original stays in the records as corrected; the list shows your new version." : undefined}
+      >
+        {receipt && !editing && (
           <p className="mb-4 rounded-md border-l-4 border-gold-500 bg-cream-50 px-3 py-2 text-sm">
             Receipt attached: {receipt.name}{" "}
             <button type="button" onClick={() => setReceipt(null)} className={LINK_BUTTON}>
@@ -198,13 +230,19 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
             Note (optional)
             <input maxLength={500} autoComplete="off" value={form.note} onChange={(e) => change("note", e.target.value)} className={INPUT} />
           </label>
-          <div className="flex justify-end md:col-span-3">
+          <div className="flex justify-end gap-3 md:col-span-3">
+            {editing && (
+              <button type="button" disabled={busy} onClick={stopEditing} className={SECONDARY_BUTTON}>
+                Stop editing
+              </button>
+            )}
             <button type="submit" disabled={busy} className={PRIMARY_BUTTON}>
-              Save expense
+              {editing ? "Save changes" : "Save expense"}
             </button>
           </div>
         </form>
       </Card>
+      </div>
 
       <Card title={`Expenses in ${year}`}>
         <EntryTable
@@ -212,6 +250,8 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
           empty="No expenses entered for this year yet."
           busy={busy}
           onCancel={(expense) => onCancel(expense.id)}
+          // A refund from a card statement is the mirror of an expense; the form cannot hold it.
+          onEdit={(expense) => (expense.totalCents > 0 ? () => startEditing(expense) : null)}
           columns={[
             { header: "Date", cell: (expense) => expense.date },
             { header: "Paid to", cell: (expense) => expense.vendor },

@@ -6,13 +6,15 @@ import { call } from "@/components/dashboard/apiCall";
 import type { ExpenseView, SaleView, TransferView } from "@/lib/books/entries";
 import type { HstReport } from "@/lib/books/hst";
 import type { WaitingReceipt } from "@/lib/books/store";
+import { CategoriesTab } from "./CategoriesTab";
 import { ExpensesTab } from "./ExpensesTab";
 import { HstTab, OtherMoneyTab, SalesTab, YearEndTab } from "./OtherTabs";
 import type { Act } from "./ui";
 
 export interface BooksOptions {
   hstPercent: number;
-  expenseCategories: { code: string; name: string; usuallyHasHst: boolean }[];
+  /** mostLike: for a category the owner added, the built-in one it is treated like. */
+  expenseCategories: { code: string; name: string; usuallyHasHst: boolean; mostLike: string | null }[];
   paidFromAccounts: { code: string; name: string }[];
   depositAccounts: { code: string; name: string }[];
   regions: readonly string[];
@@ -35,6 +37,7 @@ const TABS = [
   { id: "expenses", label: "Expenses" },
   { id: "sales", label: "Sales" },
   { id: "transfers", label: "Other money" },
+  { id: "categories", label: "Categories" },
   { id: "hst", label: "HST return" },
   { id: "yearend", label: "Year-end" },
 ] as const;
@@ -150,6 +153,7 @@ export function BooksBoard({ year, currentYear, today, options, expenses, sales,
           onCancel={cancelEntry}
         />
       )}
+      {tab === "categories" && <CategoriesTab options={options} busy={busy} act={act} />}
       {tab === "hst" && <HstTab report={report} busy={busy} act={act} onPickQuarter={(quarter) => show(year, quarter)} />}
       {tab === "yearend" && <YearEndTab year={year} />}
     </div>

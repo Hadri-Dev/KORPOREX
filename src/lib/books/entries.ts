@@ -4,8 +4,7 @@ import {
   MONEY_MOVES,
   SALE_REGIONS,
   SERVICE_REVENUE_ACCOUNT,
-  findAccount,
-  requireAccount,
+  type Chart,
 } from "./chart";
 import { requireIsoDate } from "./dates";
 import { InputError } from "./errors";
@@ -31,11 +30,11 @@ export interface EntryDraft {
   receiptId: number | null;
 }
 
-function draft(fields: Omit<EntryDraft, "province" | "receiptId"> & Partial<EntryDraft>): EntryDraft {
+function draft(chart: Chart, fields: Omit<EntryDraft, "province" | "receiptId"> & Partial<EntryDraft>): EntryDraft {
   requireIsoDate(fields.date);
   const postings = fields.postings.filter((posting) => posting.amountCents !== 0);
   for (const posting of postings) {
-    requireAccount(posting.account);
+    chart.require(posting.account);
     if (!Number.isSafeInteger(posting.amountCents)) throw new Error("Posting amounts must be whole cents");
   }
   const sum = postings.reduce((total, posting) => total + posting.amountCents, 0);
@@ -56,11 +55,11 @@ export interface NewExpense {
   receiptId: number | null;
 }
 
-export function expenseEntry(expense: NewExpense): EntryDraft {
+export function expenseEntry(chart: Chart, expense: NewExpense): EntryDraft {
   if (!expense.vendor) throw new InputError("Enter who was paid");
-  const category = requireAccount(expense.category);
+  const category = chart.require(expense.category);
   if (!category.expense) throw new InputError(`"${category.name}" is not an expense category`);
-  if (!requireAccount(expense.paidFrom).paysExpenses) throw new InputError("Choose how this was paid");
+  if (!chart.require(expense.paidFrom).paysExpenses) throw new InputError("Choose how this was paid");
   if (expense.totalCents <= 0) throw new InputError("The total must be more than zero");
   if (expense.taxCents < 0 || expense.taxCents >= expense.totalCents) {
     throw new InputError("The GST/HST must be less than the total");
@@ -68,7 +67,7 @@ export function expenseEntry(expense: NewExpense): EntryDraft {
 
   // The part of the tax that cannot be claimed back stays in the expense itself.
   const claimableCents = Math.round((expense.taxCents * category.expense.itcPercent) / 100);
-  return draft({
+  return draft(chart, {
     date: expense.date,
     kind: "expense",
     description: expense.note,
@@ -83,8 +82,8 @@ export function expenseEntry(expense: NewExpense): EntryDraft {
 }
 
 /** Money a vendor gave back: the mirror image of the expense it undoes. */
-export function refundEntry(refund: NewExpense): EntryDraft {
-  const expense = expenseEntry(refund);
+export function refundEntry(chart: Chart, refund: NewExpense): EntryDraft {
+  const expense = expenseEntry(chart, refund);
   return {
     ...expense,
     postings: expense.postings.map((posting) => ({ ...posting, amountCents: -posting.amountCents })),
@@ -101,14 +100,14 @@ export interface NewSale {
   note: string;
 }
 
-export function saleEntry(sale: NewSale): EntryDraft {
+export function saleEntry(chart: Chart, sale: NewSale): EntryDraft {
   if (!sale.customer) throw new InputError("Enter the customer");
   if (!SALE_REGIONS.includes(sale.province)) throw new InputError("Choose the customer's province");
-  if (!requireAccount(sale.depositTo).receivesSales) throw new InputError("Choose where the money went");
+  if (!chart.require(sale.depositTo).receivesSales) throw new InputError("Choose where the money went");
   if (sale.subtotalCents <= 0) throw new InputError("The amount before tax must be more than zero");
   if (sale.taxCents < 0) throw new InputError("The GST/HST cannot be negative");
 
-  return draft({
+  return draft(chart, {
     date: sale.date,
     kind: "sale",
     description: sale.note,
@@ -130,12 +129,12 @@ export interface NewTransfer {
   note: string;
 }
 
-export function transferEntry(transfer: NewTransfer): EntryDraft {
+export function transferEntry(chart: Chart, transfer: NewTransfer): EntryDraft {
   const move = MONEY_MOVES.find((candidate) => candidate.id === transfer.moveId);
   if (!move) throw new InputError("Choose what happened");
   if (transfer.amountCents <= 0) throw new InputError("The amount must be more than zero");
 
-  return draft({
+  return draft(chart, {
     date: transfer.date,
     kind: "transfer",
     description: transfer.note,
@@ -168,31 +167,43 @@ export interface ExpenseView {
   id: number;
   date: string;
   vendor: string;
+  categoryCode: string;
   categoryName: string;
   gifi: string;
   /** Negative when the vendor gave money back. */
   totalCents: number;
+  /** The GST/HST on the receipt, as it would be typed into the form again. */
+  taxCents: number;
   itcCents: number;
+  paidFromCode: string;
   paidFromName: string;
   note: string;
   voided: boolean;
   receipt: { id: number; name: string } | null;
 }
 
-export function expenseView(entry: StoredEntry): ExpenseView {
-  const categoryPosting = entry.postings.find((posting) => findAccount(posting.account)?.expense);
-  const payment = entry.postings.find((posting) => findAccount(posting.account)?.paysExpenses);
+export function expenseView(chart: Chart, entry: StoredEntry): ExpenseView {
+  const categoryPosting = entry.postings.find((posting) => chart.find(posting.account)?.expense);
+  const payment = entry.postings.find((posting) => chart.find(posting.account)?.paysExpenses);
   if (!categoryPosting || !payment) throw new Error(`Expense entry ${entry.id} is malformed`);
-  const category = requireAccount(categoryPosting.account);
+  const category = chart.require(categoryPosting.account);
+  const itcCents = amountOn(entry.postings, ITC_ACCOUNT);
+  // Only the claimable share of the tax is stored. Undoing the split gives a
+  // figure that splits back to exactly the same claim, so an edit that does
+  // not touch the tax never changes it.
+  const itcPercent = category.expense?.itcPercent ?? 0;
   return {
     id: entry.id,
     date: entry.date,
     vendor: entry.counterparty,
+    categoryCode: category.code,
     categoryName: category.name,
     gifi: category.gifi,
     totalCents: -payment.amountCents,
-    itcCents: amountOn(entry.postings, ITC_ACCOUNT),
-    paidFromName: requireAccount(payment.account).name,
+    taxCents: itcPercent > 0 ? Math.round((itcCents * 100) / itcPercent) : 0,
+    itcCents,
+    paidFromCode: payment.account,
+    paidFromName: chart.require(payment.account).name,
     note: entry.description,
     voided: entry.voided,
     receipt: entry.receipt,
@@ -211,7 +222,7 @@ export interface SaleView {
   voided: boolean;
 }
 
-export function saleView(entry: StoredEntry): SaleView {
+export function saleView(chart: Chart, entry: StoredEntry): SaleView {
   const deposit = entry.postings.find((posting) => posting.amountCents > 0);
   if (!deposit) throw new Error(`Sale entry ${entry.id} is malformed`);
   return {
@@ -221,7 +232,7 @@ export function saleView(entry: StoredEntry): SaleView {
     province: entry.province,
     subtotalCents: -amountOn(entry.postings, SERVICE_REVENUE_ACCOUNT),
     taxCents: -amountOn(entry.postings, HST_COLLECTED_ACCOUNT),
-    depositToName: requireAccount(deposit.account).name,
+    depositToName: chart.require(deposit.account).name,
     note: entry.description,
     voided: entry.voided,
   };

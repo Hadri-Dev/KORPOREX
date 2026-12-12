@@ -17,6 +17,8 @@ export interface Account {
    * can be claimed back (meals and entertainment are limited to 50%).
    */
   expense?: { itcPercent: 0 | 50 | 100; usuallyHasHst: boolean };
+  /** An expense category the owner added (see buildChart). */
+  basedOn?: string;
 }
 
 export const ONTARIO_HST_PERCENT = 13;
@@ -34,10 +36,12 @@ const taxed = { itcPercent: 100, usuallyHasHst: true } as const;
 const untaxed = { itcPercent: 100, usuallyHasHst: false } as const;
 
 /**
- * The chart of accounts lives in code, not in the database, so there is one
- * place to change it and every report agrees on names and GIFI codes.
+ * The built-in chart of accounts. It lives in code so every report agrees on
+ * GIFI codes and tax treatment. The owner can rename any expense category and
+ * add their own; those changes are stored in the database and layered on top
+ * by buildChart. Code never reads this list directly: it asks a Chart.
  */
-export const ACCOUNTS: readonly Account[] = [
+const ACCOUNTS: readonly Account[] = [
   { code: "1010", name: "RBC chequing account", type: "asset", gifi: "1002", paysExpenses: true, receivesSales: true },
   { code: "1050", name: "Stripe balance", type: "asset", gifi: "1000", receivesSales: true },
   { code: ITC_ACCOUNT, name: "GST/HST paid on purchases (ITCs)", type: "asset", gifi: "1066" },
@@ -68,16 +72,57 @@ export const ACCOUNTS: readonly Account[] = [
   { code: "6900", name: "Other expenses", type: "expense", gifi: "9270", expense: taxed },
 ];
 
-const BY_CODE = new Map(ACCOUNTS.map((account) => [account.code, account]));
-
-export function findAccount(code: string): Account | undefined {
-  return BY_CODE.get(code);
+/**
+ * A change the owner made to the expense categories (table books_categories).
+ * basedOn null: a new name for the built-in category with this code.
+ * basedOn set: a category the owner added. It is treated like the built-in
+ * category it is "most like": same GIFI code for the accountant, same GST/HST
+ * treatment.
+ */
+export interface CategoryChange {
+  code: string;
+  name: string;
+  basedOn: string | null;
 }
 
-export function requireAccount(code: string): Account {
-  const account = BY_CODE.get(code);
-  if (!account) throw new InputError(`Unknown account "${code}"`);
-  return account;
+export interface Chart {
+  accounts: readonly Account[];
+  find(code: string): Account | undefined;
+  require(code: string): Account;
+}
+
+export function buildChart(changes: readonly CategoryChange[] = []): Chart {
+  const accounts = ACCOUNTS.map((account) => ({ ...account }));
+  const byCode = new Map(accounts.map((account) => [account.code, account]));
+  for (const change of changes) {
+    if (change.basedOn === null) {
+      const builtIn = byCode.get(change.code);
+      if (builtIn?.expense) builtIn.name = change.name;
+      continue;
+    }
+    const model = ACCOUNTS.find((account) => account.code === change.basedOn);
+    if (!model?.expense || byCode.has(change.code)) continue;
+    const added: Account = {
+      code: change.code,
+      name: change.name,
+      type: "expense",
+      gifi: model.gifi,
+      expense: model.expense,
+      basedOn: model.code,
+    };
+    accounts.push(added);
+    byCode.set(added.code, added);
+  }
+  accounts.sort((a, b) => a.code.localeCompare(b.code));
+  return {
+    accounts,
+    find: (code) => byCode.get(code),
+    require: (code) => {
+      const account = byCode.get(code);
+      if (!account) throw new InputError(`Unknown account "${code}"`);
+      return account;
+    },
+  };
 }
 
 export function isProfitAndLoss(account: Account): boolean {

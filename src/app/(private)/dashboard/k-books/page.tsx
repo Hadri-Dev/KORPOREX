@@ -1,5 +1,5 @@
 import { AlertCircle } from "lucide-react";
-import { ACCOUNTS, MONEY_MOVES, ONTARIO_HST_PERCENT, SALE_REGIONS } from "@/lib/books/chart";
+import { MONEY_MOVES, ONTARIO_HST_PERCENT, SALE_REGIONS, type Chart } from "@/lib/books/chart";
 import { isQuarterNumber, quarterContaining, quarterOf } from "@/lib/books/hst";
 import { loadBooks } from "@/lib/books/load";
 import { torontoDate } from "@/lib/officeRenewalLogic";
@@ -11,20 +11,25 @@ export const revalidate = 0;
 // Korporex's own bookkeeping: expenses with receipts, sales, other money
 // movements, the quarterly GST/HST return figures and the year-end Excel
 // package. Rules live in src/lib/books/; the data and its safeguards live in
-// supabase/migrations/0009_books.sql.
+// the books files in supabase/migrations.
 
-const OPTIONS: BooksOptions = {
-  hstPercent: ONTARIO_HST_PERCENT,
-  expenseCategories: ACCOUNTS.filter((account) => account.expense).map((account) => ({
-    code: account.code,
-    name: account.name,
-    usuallyHasHst: account.expense?.usuallyHasHst ?? false,
-  })),
-  paidFromAccounts: ACCOUNTS.filter((account) => account.paysExpenses).map(({ code, name }) => ({ code, name })),
-  depositAccounts: ACCOUNTS.filter((account) => account.receivesSales).map(({ code, name }) => ({ code, name })),
-  regions: SALE_REGIONS,
-  moneyMoves: MONEY_MOVES.map(({ id, label }) => ({ id, label })),
-};
+function optionsFrom(chart: Chart): BooksOptions {
+  return {
+    hstPercent: ONTARIO_HST_PERCENT,
+    expenseCategories: chart.accounts
+      .filter((account) => account.expense)
+      .map((account) => ({
+        code: account.code,
+        name: account.name,
+        usuallyHasHst: account.expense?.usuallyHasHst ?? false,
+        mostLike: account.basedOn ?? null,
+      })),
+    paidFromAccounts: chart.accounts.filter((account) => account.paysExpenses).map(({ code, name }) => ({ code, name })),
+    depositAccounts: chart.accounts.filter((account) => account.receivesSales).map(({ code, name }) => ({ code, name })),
+    regions: SALE_REGIONS,
+    moneyMoves: MONEY_MOVES.map(({ id, label }) => ({ id, label })),
+  };
+}
 
 export default async function KBooksPage({
   searchParams,
@@ -61,8 +66,8 @@ export default async function KBooksPage({
                   </>
                 ) : (
                   <>
-                    Run <code className="rounded bg-amber-100 px-1">supabase/migrations/0009_books.sql</code> in the
-                    Supabase SQL Editor, then reload this page. ({data.message})
+                    Run the newest K-Books file in <code className="rounded bg-amber-100 px-1">supabase/migrations</code>{" "}
+                    in the Supabase SQL Editor, then reload this page. ({data.message})
                   </>
                 )}
               </p>
@@ -80,7 +85,7 @@ export default async function KBooksPage({
         year={year}
         currentYear={current.year}
         today={today}
-        options={OPTIONS}
+        options={optionsFrom(data.chart)}
         expenses={data.expenses}
         sales={data.sales}
         transfers={data.transfers}

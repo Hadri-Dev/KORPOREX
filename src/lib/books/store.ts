@@ -1,12 +1,16 @@
 import {
-  ACCOUNTS,
   HST_COLLECTED_ACCOUNT,
   HST_OWING_ACCOUNT,
   ITC_ACCOUNT,
   RETAINED_EARNINGS_ACCOUNT,
+  SERVICE_REVENUE_ACCOUNT,
+  buildChart,
   isProfitAndLoss,
   type Account,
+  type CategoryChange,
+  type Chart,
 } from "./chart";
+import { InputError } from "./errors";
 import { yearRange } from "./dates";
 import {
   expenseEntry,
@@ -28,11 +32,41 @@ import {
 import { previousQuarter, returnLines, type HstReport, type HstTotals, type Quarter, type ReturnLine } from "./hst";
 
 // Everything the books read or write goes through one database function call
-// (supabase/migrations/0009_books.sql), so each write is all-or-nothing and no
+// (the books files in supabase/migrations), so each write is all-or-nothing and no
 // list is cut short by the API's row limit. The caller is passed in: the app
 // passes Supabase (supabaseRpc.ts), the tests pass a real Postgres engine.
 
 export type BooksRpc = <T>(fn: string, args: Record<string, unknown>) => Promise<T>;
+
+/** The built-in chart with the owner's renamed and added expense categories. */
+export async function loadChart(rpc: BooksRpc): Promise<Chart> {
+  return buildChart(await rpc<CategoryChange[]>("books_list_categories", {}));
+}
+
+/**
+ * Renames an expense category (code given) or adds one modelled on the
+ * built-in category it is most like (code null). Returns the category's code.
+ */
+export async function saveCategory(
+  rpc: BooksRpc,
+  category: { code: string | null; name: string; basedOn: string | null },
+): Promise<string> {
+  const chart = await loadChart(rpc);
+  const name = category.name.trim();
+  if (!name) throw new InputError("Enter a name for the category");
+  const taken = chart.accounts.find(
+    (account) => account.code !== category.code && account.name.toLowerCase() === name.toLowerCase(),
+  );
+  if (taken) throw new InputError(`"${taken.name}" already exists`);
+
+  if (category.code !== null) {
+    if (!chart.require(category.code).expense) throw new InputError("Only expense categories can be renamed");
+    return rpc<string>("books_save_category", { p_code: category.code, p_name: name, p_based_on: null });
+  }
+  const model = chart.find(category.basedOn ?? "");
+  if (!model?.expense || model.basedOn) throw new InputError("Choose the category it is most like");
+  return rpc<string>("books_save_category", { p_code: null, p_name: name, p_based_on: model.code });
+}
 
 function post(rpc: BooksRpc, entry: EntryDraft): Promise<number> {
   return rpc<number>("books_post_entry", {
@@ -46,9 +80,33 @@ function post(rpc: BooksRpc, entry: EntryDraft): Promise<number> {
   });
 }
 
-export const addExpense = (rpc: BooksRpc, expense: NewExpense) => post(rpc, expenseEntry(expense));
-export const addSale = (rpc: BooksRpc, sale: NewSale) => post(rpc, saleEntry(sale));
-export const addTransfer = (rpc: BooksRpc, transfer: NewTransfer) => post(rpc, transferEntry(transfer));
+export const addExpense = async (rpc: BooksRpc, expense: NewExpense) =>
+  post(rpc, expenseEntry(await loadChart(rpc), expense));
+export const addSale = async (rpc: BooksRpc, sale: NewSale) => post(rpc, saleEntry(await loadChart(rpc), sale));
+export const addTransfer = async (rpc: BooksRpc, transfer: NewTransfer) =>
+  post(rpc, transferEntry(await loadChart(rpc), transfer));
+
+/**
+ * Corrects an expense. The records are never rewritten: the old entry is
+ * cancelled and the corrected one posted in its place, in one step. Its receipt
+ * stays attached. If the old entry was on a filed GST/HST return, the
+ * difference is picked up by the next return.
+ */
+export async function replaceExpense(
+  rpc: BooksRpc,
+  entryId: number,
+  expense: Omit<NewExpense, "receiptId">,
+): Promise<number> {
+  const entry = expenseEntry(await loadChart(rpc), { ...expense, receiptId: null });
+  return rpc<number>("books_replace_entry", {
+    p_entry_id: entryId,
+    p_date: entry.date,
+    p_description: entry.description,
+    p_counterparty: entry.counterparty,
+    p_province: entry.province,
+    p_postings: entry.postings,
+  });
+}
 
 /**
  * Cancels an entry by posting its mirror image. If the original was already
@@ -64,11 +122,13 @@ function listEntries(rpc: BooksRpc, kind: EntryKind, year: number): Promise<Stor
 }
 
 export async function listExpenses(rpc: BooksRpc, year: number): Promise<ExpenseView[]> {
-  return (await listEntries(rpc, "expense", year)).map(expenseView);
+  const [chart, entries] = await Promise.all([loadChart(rpc), listEntries(rpc, "expense", year)]);
+  return entries.map((entry) => expenseView(chart, entry));
 }
 
 export async function listSales(rpc: BooksRpc, year: number): Promise<SaleView[]> {
-  return (await listEntries(rpc, "sale", year)).map(saleView);
+  const [chart, entries] = await Promise.all([loadChart(rpc), listEntries(rpc, "sale", year)]);
+  return entries.map((entry) => saleView(chart, entry));
 }
 
 export async function listTransfers(rpc: BooksRpc, year: number): Promise<TransferView[]> {
@@ -122,7 +182,7 @@ function periodArgs(period: Quarter, today: string): Record<string, unknown> {
     p_previous_end: previous.end,
     p_label: period.label,
     p_previous_label: previous.label,
-    p_revenue_accounts: ACCOUNTS.filter((account) => account.type === "revenue").map((account) => account.code),
+    p_revenue_accounts: [SERVICE_REVENUE_ACCOUNT],
     p_collected_account: HST_COLLECTED_ACCOUNT,
     p_itc_account: ITC_ACCOUNT,
   };
@@ -182,19 +242,22 @@ export interface AccountBalance {
  */
 export async function accountBalances(rpc: BooksRpc, year: number): Promise<AccountBalance[]> {
   const { start, end } = yearRange(year);
-  const sums = await rpc<{ account: string; beforeCents: number; duringCents: number }[]>("books_account_sums", {
-    p_start: start,
-    p_end: end,
-  });
+  const [chart, sums] = await Promise.all([
+    loadChart(rpc),
+    rpc<{ account: string; beforeCents: number; duringCents: number }[]>("books_account_sums", {
+      p_start: start,
+      p_end: end,
+    }),
+  ]);
   const byAccount = new Map(sums.map((sum) => [sum.account, sum]));
 
   let priorYearsProfitAndLoss = 0;
-  for (const account of ACCOUNTS) {
+  for (const account of chart.accounts) {
     if (isProfitAndLoss(account)) priorYearsProfitAndLoss += byAccount.get(account.code)?.beforeCents ?? 0;
   }
 
   const balances: AccountBalance[] = [];
-  for (const account of ACCOUNTS) {
+  for (const account of chart.accounts) {
     const sum = byAccount.get(account.code);
     const movementCents = sum?.duringCents ?? 0;
     let openingCents = isProfitAndLoss(account) ? 0 : (sum?.beforeCents ?? 0);

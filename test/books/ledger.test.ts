@@ -73,7 +73,7 @@ test("bad expenses are refused and nothing is saved", async () => {
     { taxCents: 11300 },
   ];
   for (const change of refused) {
-    assert.throws(() => addExpense(books.rpc, { ...officeSupplies, ...change }), InputError);
+    await assert.rejects(addExpense(books.rpc, { ...officeSupplies, ...change }), InputError);
   }
   assert.equal((await listExpenses(books.rpc, 2027)).length, 0);
 });
@@ -123,8 +123,8 @@ test("other money movements post between the right two accounts and can be cance
   const ownerIn = await addTransfer(books.rpc, { date: "2027-01-21", moveId: "owner-in", amountCents: 100000, note: "Float" });
   assert.deepEqual(await postingsOf(books, ownerIn), { "1010": 100000, "2700": -100000 });
 
-  assert.throws(() => addTransfer(books.rpc, { date: "2027-01-21", moveId: "nope", amountCents: 100, note: "" }), InputError);
-  assert.throws(() => addTransfer(books.rpc, { date: "2027-01-21", moveId: "owner-in", amountCents: 0, note: "" }), InputError);
+  await assert.rejects(addTransfer(books.rpc, { date: "2027-01-21", moveId: "nope", amountCents: 100, note: "" }), InputError);
+  await assert.rejects(addTransfer(books.rpc, { date: "2027-01-21", moveId: "owner-in", amountCents: 0, note: "" }), InputError);
 
   await voidEntry(books.rpc, payout, "Wrong amount");
   const [latest, first] = await listTransfers(books.rpc, 2027);

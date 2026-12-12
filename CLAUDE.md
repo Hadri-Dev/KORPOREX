@@ -93,9 +93,9 @@ The owner named this page K-Books on 2026-12-12 (it was first labelled "QuickBoo
 
 Replaces QuickBooks Online for Korporex Business Solutions Inc. (fiscal year end December 31, quarterly GST/HST, RBC). Owner-only, inside the admin. Canadian rules only (CRA, Excise Tax Act, GIFI).
 
-- **Rules** live in `src/lib/books/`: `chart.ts` (chart of accounts with GIFI codes; add accounts and "Other money" movements here only), `entries.ts` (turns a form into a balanced entry), `hst.ts` (quarters and return lines), `store.ts` (one database function call per read or write), `yearEnd.ts` (Excel package).
+- **Rules** live in `src/lib/books/`: `chart.ts` (built-in chart of accounts with GIFI codes; add accounts and "Other money" movements here only. The owner's renamed and added expense categories are in table `books_categories` and are layered on by `buildChart`; never read the built-in list directly, take a `Chart` from `loadChart`), `entries.ts` (turns a form into a balanced entry), `hst.ts` (quarters and return lines), `store.ts` (one database function call per read or write), `yearEnd.ts` (Excel package).
 - **Data and safeguards** live in `supabase/migrations/0009_books.sql`. Do not weaken them:
-  - Entries and postings can never be edited or deleted (CRA audit trail). Fix mistakes with `books_void_entry`. Never add an edit or delete path.
+  - Entries and postings can never be edited or deleted (CRA audit trail). Fix mistakes with `books_void_entry`. The owner's "Edit" button is `books_replace_entry` (0011): it cancels the old entry and posts a corrected one. Never add a path that rewrites or deletes a row.
   - Money is whole cents; debits positive, credits negative; every entry sums to zero.
   - A GST/HST return covers every unfiled entry dated on or before the period end. A filed return never changes; late items go on the next return.
   - Read and write only through the `books_*` functions (`supabaseBooksRpc`). Plain table selects are capped at 1,000 rows by the API and would silently cut a ledger short.
