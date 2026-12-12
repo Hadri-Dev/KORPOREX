@@ -18,11 +18,18 @@
 - **Why not fixed yet**: Next stage. The Stripe key is already on Vercel, so it can read payouts, payments and the `Tax (N%, REGION)` line items directly. The 2026-11-18 tax questions below (Quebec, non-residents, government fees) decide how some sales are classified.
 - **Logged**: 2026-12-12
 
-### [Severity: medium] QuickBooks: no bank import and no bank reconciliation
+### [Severity: medium] QuickBooks: credit card statement import is proven on one statement only
+- **Where**: [statementPdf.ts](src/lib/books/statementPdf.ts), [cardStatement.ts](src/lib/books/cardStatement.ts), the "Credit card statement" card on the Expenses tab.
+- **Symptom**: None seen. Built against a single RBC Business Cash Back Mastercard statement. Not yet seen: interest or fee lines, a statement that runs past one page, a credit balance, a French-language statement. The PDF reader (`unpdf`) has only run locally, not on Vercel. Needs 0010_books_card_statements.sql run in Supabase first.
+- **Impact**: An unfamiliar layout is refused with a message ("do not add up to its new balance") rather than read wrongly, so the risk is a statement that has to be typed in by hand, not wrong books.
+- **Why not fixed yet**: Needs the owner's first upload on the live page, then a few months of real statements. Also: the statement PDF is not stored (RBC keeps statements for 7 years; the reference number of each line is in the entry's note), and a card payment recorded from the statement would be doubled if the same payment is also typed under Other money or later imported from the chequing account.
+- **Logged**: 2026-12-12
+
+### [Severity: medium] QuickBooks: no chequing account import and no bank reconciliation
 - **Where**: not built.
-- **Symptom**: The RBC balance in the books is whatever the entries add up to; nothing checks it against the bank.
-- **Impact**: Missed or duplicated expenses are not caught. Bank fees and transfers have to be typed in.
-- **Why not fixed yet**: Needs one RBC CSV download from the owner to build and test against the real column layout.
+- **Symptom**: The RBC chequing balance in the books is whatever the entries add up to; nothing checks it against the bank. (Credit card charges come in from the statement PDF since 2026-12-12.)
+- **Impact**: Missed or duplicated chequing transactions are not caught. Bank fees and transfers have to be typed in.
+- **Why not fixed yet**: Needs one RBC chequing statement or CSV download from the owner to build and test against the real layout.
 - **Logged**: 2026-12-12
 
 ### [Severity: medium] QuickBooks: opening balances from QuickBooks Online cannot be entered
@@ -48,7 +55,7 @@
 
 ### [Severity: low] QuickBooks: accountant review items
 - **Where**: [chart.ts](src/lib/books/chart.ts), [hst.ts](src/lib/books/hst.ts) `returnLines`.
-- **Symptom**: (1) The expense categories, their GIFI mapping and which ones usually carry HST were chosen without the accountant. (2) Lines 104 and 107 are always zero: a cancellation of a filed entry reduces lines 103 or 106 on the next return instead of showing as an adjustment; net tax (109) is the same. (3) A partial vendor refund has no entry type; the workaround is to cancel the expense and re-enter it at the net amount.
+- **Symptom**: (1) The expense categories, their GIFI mapping and which ones usually carry HST were chosen without the accountant. (2) Lines 104 and 107 are always zero: a cancellation of a filed entry reduces lines 103 or 106 on the next return instead of showing as an adjustment; net tax (109) is the same. (3) A vendor refund can only be recorded from a credit card statement (it arrives as a refund line); a refund received any other way has no form, and the workaround is to cancel the expense and re-enter it at the net amount.
 - **Impact**: Presentation and convenience only.
 - **Why not fixed yet**: Waiting for the accountant to see the first Excel package.
 - **Logged**: 2026-12-12

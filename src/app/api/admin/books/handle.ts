@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { InputError } from "@/lib/books/errors";
 import { toCents } from "@/lib/books/money";
+import { BooksDatabaseError } from "@/lib/books/supabaseRpc";
 import { failResponse, guardSupabaseAdmin } from "../guard";
 
 // Shared wrapper for every QuickBooks admin route: admin check first, then the
@@ -17,6 +18,12 @@ export async function handleBooks(tag: string, work: () => Promise<Response>): P
     if (err instanceof InputError) return NextResponse.json({ error: err.message }, { status: 400 });
     if (err instanceof z.ZodError || err instanceof SyntaxError) {
       return NextResponse.json({ error: "Some of the details are missing or not valid" }, { status: 400 });
+    }
+    if (err instanceof BooksDatabaseError && err.migrationMissing) {
+      return NextResponse.json(
+        { error: "One-time setup needed: run the newest books file in supabase/migrations in the Supabase SQL Editor." },
+        { status: 503 },
+      );
     }
     return failResponse(`admin/books/${tag}`, err);
   }

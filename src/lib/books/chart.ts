@@ -22,6 +22,9 @@ export interface Account {
 export const ONTARIO_HST_PERCENT = 13;
 
 export const ITC_ACCOUNT = "1210";
+export const CREDIT_CARD_ACCOUNT = "2100";
+/** The "Other money" movement that pays the credit card (see MONEY_MOVES). */
+export const CARD_PAYMENT_MOVE = "card-payment";
 export const HST_OWING_ACCOUNT = "2300";
 export const HST_COLLECTED_ACCOUNT = "2310";
 export const RETAINED_EARNINGS_ACCOUNT = "3600";
@@ -38,7 +41,7 @@ export const ACCOUNTS: readonly Account[] = [
   { code: "1010", name: "RBC chequing account", type: "asset", gifi: "1002", paysExpenses: true, receivesSales: true },
   { code: "1050", name: "Stripe balance", type: "asset", gifi: "1000", receivesSales: true },
   { code: ITC_ACCOUNT, name: "GST/HST paid on purchases (ITCs)", type: "asset", gifi: "1066" },
-  { code: "2100", name: "RBC credit card", type: "liability", gifi: "2707", paysExpenses: true },
+  { code: CREDIT_CARD_ACCOUNT, name: "RBC credit card", type: "liability", gifi: "2707", paysExpenses: true },
   { code: HST_OWING_ACCOUNT, name: "GST/HST owing to CRA", type: "liability", gifi: "2680" },
   { code: HST_COLLECTED_ACCOUNT, name: "GST/HST collected on sales", type: "liability", gifi: "2680" },
   { code: "2700", name: "Due to shareholder (paid personally)", type: "liability", gifi: "2781", paysExpenses: true },
@@ -94,7 +97,7 @@ export interface MoneyMove {
  */
 export const MONEY_MOVES: readonly MoneyMove[] = [
   { id: "stripe-payout", label: "Stripe paid out to the RBC account", debit: "1010", credit: "1050" },
-  { id: "card-payment", label: "Paid the RBC credit card from chequing", debit: "2100", credit: "1010" },
+  { id: CARD_PAYMENT_MOVE, label: "Paid the RBC credit card from chequing", debit: CREDIT_CARD_ACCOUNT, credit: "1010" },
   { id: "hst-payment", label: "Paid GST/HST to CRA", debit: HST_OWING_ACCOUNT, credit: "1010" },
   { id: "hst-refund", label: "Received a GST/HST refund from CRA", debit: "1010", credit: HST_OWING_ACCOUNT },
   { id: "owner-in", label: "Owner put money into the business", debit: "1010", credit: "2700" },

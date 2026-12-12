@@ -98,7 +98,8 @@ Replaces QuickBooks Online for Korporex Business Solutions Inc. (fiscal year end
   - A GST/HST return covers every unfiled entry dated on or before the period end. A filed return never changes; late items go on the next return.
   - Read and write only through the `books_*` functions (`supabaseBooksRpc`). Plain table selects are capped at 1,000 rows by the API and would silently cut a ledger short.
 - **Messages for the owner** raised in SQL use SQLSTATE `KB001`; they and `InputError` come back as a 400 with readable text. Anything else is a 500.
-- **Tests**: `npm test` runs `test/books/` against the real migration on an in-memory Postgres (PGlite). Any change to `0009_books.sql` or `src/lib/books/` must keep them passing; add a new numbered migration for schema changes rather than editing 0009 once it has been run in production.
+- **Credit card statements** (`supabase/migrations/0010_books_card_statements.sql`): the owner uploads the RBC statement PDF on the Expenses tab. `statementPdf.ts` turns it into text lines, `cardStatement.ts` reads them (and refuses a statement whose lines do not add up to its printed balance; never loosen that check), `cardImport.ts` builds the entries. Each line is keyed by RBC's 23-digit reference so it cannot be added twice. Never commit a real statement; the test fixture is made-up.
+- **Tests**: `npm test` runs `test/books/` against the real migration on an in-memory Postgres (PGlite). Any change to the books migrations or `src/lib/books/` must keep them passing; add a new numbered migration for schema changes rather than editing one that has been run in production (0009 was run 2026-12-12).
 - **Records**: the books must stay retrievable in Canada and the general ledger kept for the life of the corporation plus 2 years. See the QuickBooks entries in known-issues.md before changing where data is stored.
 
 ## Tech Stack

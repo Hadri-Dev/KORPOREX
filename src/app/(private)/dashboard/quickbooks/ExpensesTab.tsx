@@ -14,7 +14,20 @@ import {
 import type { WaitingReceipt } from "@/lib/books/store";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import type { BooksOptions } from "./BooksBoard";
-import { Card, EntryTable, INPUT, LABEL, LINK_BUTTON, PRIMARY_BUTTON, ReceiptLink, SECONDARY_BUTTON, money, type Act } from "./ui";
+import { StatementImport } from "./StatementImport";
+import {
+  Card,
+  EntryTable,
+  INPUT,
+  LABEL,
+  LINK_BUTTON,
+  PRIMARY_BUTTON,
+  ReceiptLink,
+  SECONDARY_BUTTON,
+  money,
+  suggestedTax,
+  type Act,
+} from "./ui";
 
 interface Props {
   year: number;
@@ -66,17 +79,13 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
   // Until the owner types their own figure, the tax follows the total at Ontario's rate.
   const [taxTyped, setTaxTyped] = useState(false);
 
-  function suggestedTax(total: string, categoryCode: string): string {
-    const category = options.expenseCategories.find((candidate) => candidate.code === categoryCode);
-    const amount = Number(total.replace(/[$,\s]/g, ""));
-    if (!category?.usuallyHasHst || !Number.isFinite(amount)) return "0.00";
-    return ((amount * options.hstPercent) / (100 + options.hstPercent)).toFixed(2);
-  }
-
   function change(field: keyof typeof blank, value: string) {
     setForm((current) => {
       const next = { ...current, [field]: value };
-      if (!taxTyped && (field === "total" || field === "category")) next.tax = suggestedTax(next.total, next.category);
+      if (!taxTyped && (field === "total" || field === "category")) {
+        const category = options.expenseCategories.find((candidate) => candidate.code === next.category);
+        next.tax = suggestedTax(next.total, category?.usuallyHasHst ?? false, options.hstPercent);
+      }
       return next;
     });
     if (field === "tax") setTaxTyped(true);
@@ -106,6 +115,8 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
 
   return (
     <div className="space-y-6">
+      <StatementImport options={options} busy={busy} act={act} />
+
       <Card title="1. Upload receipts" hint="PDFs or photos. They wait here until you enter them below.">
         <button type="button" disabled={busy} onClick={() => fileInput.current?.click()} className={SECONDARY_BUTTON}>
           <Upload className="h-4 w-4" /> Choose receipt files

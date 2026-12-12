@@ -19,6 +19,13 @@ export function money(cents: number): string {
   return CAD.format(cents / 100);
 }
 
+/** The GST/HST inside a tax-included total, as the figure to pre-fill in a form. */
+export function suggestedTax(total: string, taxed: boolean, hstPercent: number): string {
+  const amount = Number(total.replace(/[$,\s]/g, ""));
+  if (!taxed || !Number.isFinite(amount)) return "0.00";
+  return ((amount * hstPercent) / (100 + hstPercent)).toFixed(2);
+}
+
 /**
  * Runs one action for the owner: shows the message it returns (or its error)
  * and reloads the figures. Every tab gets the same one from BooksBoard.

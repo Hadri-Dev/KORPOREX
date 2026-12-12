@@ -82,6 +82,15 @@ export function expenseEntry(expense: NewExpense): EntryDraft {
   });
 }
 
+/** Money a vendor gave back: the mirror image of the expense it undoes. */
+export function refundEntry(refund: NewExpense): EntryDraft {
+  const expense = expenseEntry(refund);
+  return {
+    ...expense,
+    postings: expense.postings.map((posting) => ({ ...posting, amountCents: -posting.amountCents })),
+  };
+}
+
 export interface NewSale {
   date: string;
   customer: string;
@@ -161,6 +170,7 @@ export interface ExpenseView {
   vendor: string;
   categoryName: string;
   gifi: string;
+  /** Negative when the vendor gave money back. */
   totalCents: number;
   itcCents: number;
   paidFromName: string;
@@ -171,7 +181,7 @@ export interface ExpenseView {
 
 export function expenseView(entry: StoredEntry): ExpenseView {
   const categoryPosting = entry.postings.find((posting) => findAccount(posting.account)?.expense);
-  const payment = entry.postings.find((posting) => posting.amountCents < 0);
+  const payment = entry.postings.find((posting) => findAccount(posting.account)?.paysExpenses);
   if (!categoryPosting || !payment) throw new Error(`Expense entry ${entry.id} is malformed`);
   const category = requireAccount(categoryPosting.account);
   return {
