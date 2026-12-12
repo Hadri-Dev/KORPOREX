@@ -11,12 +11,12 @@
 - **Why not fixed yet**: Needs the owner to read the region in Supabase (Project Settings, General). Either way a "download full backup" (all entries plus receipt files) should be built and saved to the owner's PC regularly; that copy also satisfies the kept-in-Canada rule. The year-end Excel file already carries the full ledger for a year, but not the receipt files.
 - **Logged**: 2026-12-12
 
-### [Severity: high] K-Books: sales are typed in by hand; there is no Stripe import
-- **Where**: Sales tab; [entries.ts](src/lib/books/entries.ts) `saleEntry`.
-- **Symptom**: Each sale must be entered manually. Stripe fees and refunds are not recorded. Quebec orders, where the site charges 14.975% in one line, cannot be split into GST and QST.
-- **Impact**: Lines 101 and 103 of the GST/HST return are only as complete as the sales typed in. Not usable for a real return until sales are imported.
-- **Why not fixed yet**: Next stage. The Stripe key is already on Vercel, so it can read payouts, payments and the `Tax (N%, REGION)` line items directly. The 2026-11-18 tax questions below (Quebec, non-residents, government fees) decide how some sales are classified.
-- **Logged**: 2026-12-12
+### [Severity: high] K-Books: the Stripe sales import has never run against real Stripe
+- **Where**: [stripeActivity.ts](src/lib/books/stripeActivity.ts) (the Stripe calls), [stripeImport.ts](src/lib/books/stripeImport.ts), the "Sales from Stripe" card, [cron/books-stripe](src/app/api/cron/books-stripe/route.ts).
+- **Symptom**: None seen. Built 2026-12-13 with no Stripe key on this machine: the rules are tested on made-up payments, the calls to Stripe (`charges`, `checkout.sessions` with `data.line_items`, `refunds`, `payouts`, `balance`) are only type-checked.
+- **Impact**: If a call is wrong, "Check Stripe" shows an error and the daily run logs one; nothing wrong is saved. Lines 101 and 103 of the GST/HST return depend on this import.
+- **Why not fixed yet**: Needs the owner's first "Check Stripe" on the live page (it saves nothing). Known gaps even when it works: disputes and chargebacks are not read (they will show as a difference between what Stripe holds and what the books say); business-account invoices carry no tax split, so each needs the owner to confirm province and tax; legal consultations, government fees inside prices and non-resident sales are booked as plain revenue, pending the accountant decisions in the 2026-11-18 entries below; QST sits in account 2320 with no Revenu Québec return built.
+- **Logged**: 2026-12-13
 
 ### [Severity: medium] K-Books: credit card statement import is proven on one statement only
 - **Where**: [statementPdf.ts](src/lib/books/statementPdf.ts), [cardStatement.ts](src/lib/books/cardStatement.ts), the "Credit card statement" card on the Expenses tab.

@@ -44,4 +44,8 @@ export const expenseFields = {
   paidFrom: shortText,
   note,
 };
+/** The span of days of one look at Stripe, capped so a request stays quick. */
+export const stripeDays = z
+  .object({ from: isoDate, to: isoDate })
+  .refine(({ from, to }) => from <= to && Date.parse(to) - Date.parse(from) <= 100 * 86_400_000);
 export const year = z.coerce.number().int().min(2000).max(2100);

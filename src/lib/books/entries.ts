@@ -30,7 +30,8 @@ export interface EntryDraft {
   receiptId: number | null;
 }
 
-function draft(chart: Chart, fields: Omit<EntryDraft, "province" | "receiptId"> & Partial<EntryDraft>): EntryDraft {
+/** Checks a set of postings against the chart and the balancing rule. */
+export function draft(chart: Chart, fields: Omit<EntryDraft, "province" | "receiptId"> & Partial<EntryDraft>): EntryDraft {
   requireIsoDate(fields.date);
   const postings = fields.postings.filter((posting) => posting.amountCents !== 0);
   for (const posting of postings) {
@@ -223,7 +224,8 @@ export interface SaleView {
 }
 
 export function saleView(chart: Chart, entry: StoredEntry): SaleView {
-  const deposit = entry.postings.find((posting) => posting.amountCents > 0);
+  // Found by account, not by sign: a refund from Stripe is a sale in reverse.
+  const deposit = entry.postings.find((posting) => chart.find(posting.account)?.receivesSales);
   if (!deposit) throw new Error(`Sale entry ${entry.id} is malformed`);
   return {
     id: entry.id,

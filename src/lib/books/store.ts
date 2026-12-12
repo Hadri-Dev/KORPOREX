@@ -268,6 +268,16 @@ export async function accountBalances(rpc: BooksRpc, year: number): Promise<Acco
   return balances;
 }
 
+/** What one account holds at the end of a day (positive = debit balance). */
+export async function accountBalanceOn(rpc: BooksRpc, account: string, date: string): Promise<number> {
+  const sums = await rpc<{ account: string; beforeCents: number; duringCents: number }[]>("books_account_sums", {
+    p_start: date,
+    p_end: date,
+  });
+  const sum = sums.find((candidate) => candidate.account === account);
+  return (sum?.beforeCents ?? 0) + (sum?.duringCents ?? 0);
+}
+
 export interface LedgerLine {
   account: string;
   date: string;

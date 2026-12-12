@@ -6,6 +6,7 @@ import { call } from "@/components/dashboard/apiCall";
 import type { SaleView, TransferView } from "@/lib/books/entries";
 import type { HstReport } from "@/lib/books/hst";
 import type { BooksOptions } from "./BooksBoard";
+import { StripeImport } from "./StripeImport";
 import { Card, EntryTable, INPUT, LABEL, PRIMARY_BUTTON, money, type Act } from "./ui";
 
 interface EntryTabProps {
@@ -45,7 +46,9 @@ export function SalesTab({ year, today, options, sales, busy, act, onCancel }: E
 
   return (
     <div className="space-y-6">
-      <Card title="Enter a sale">
+      <StripeImport today={today} options={options} busy={busy} act={act} />
+
+      <Card title="Enter a sale" hint="Only for a sale that did not go through Stripe.">
         <form onSubmit={save} className="grid gap-4 md:grid-cols-3">
           <label className={LABEL}>
             Date

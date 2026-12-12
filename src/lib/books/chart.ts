@@ -29,6 +29,12 @@ export const CREDIT_CARD_ACCOUNT = "2100";
 export const CARD_PAYMENT_MOVE = "card-payment";
 export const HST_OWING_ACCOUNT = "2300";
 export const HST_COLLECTED_ACCOUNT = "2310";
+/** Quebec sales tax collected. It is owed to Revenu Québec, never to CRA, so it stays off the GST/HST return. */
+export const QST_COLLECTED_ACCOUNT = "2320";
+export const STRIPE_ACCOUNT = "1050";
+export const PAYMENT_FEES_ACCOUNT = "6070";
+/** The "Other money" movement for a Stripe payout landing at RBC (see MONEY_MOVES). */
+export const STRIPE_PAYOUT_MOVE = "stripe-payout";
 export const RETAINED_EARNINGS_ACCOUNT = "3600";
 export const SERVICE_REVENUE_ACCOUNT = "4000";
 
@@ -43,11 +49,12 @@ const untaxed = { itcPercent: 100, usuallyHasHst: false } as const;
  */
 const ACCOUNTS: readonly Account[] = [
   { code: "1010", name: "RBC chequing account", type: "asset", gifi: "1002", paysExpenses: true, receivesSales: true },
-  { code: "1050", name: "Stripe balance", type: "asset", gifi: "1000", receivesSales: true },
+  { code: STRIPE_ACCOUNT, name: "Stripe balance", type: "asset", gifi: "1000", receivesSales: true },
   { code: ITC_ACCOUNT, name: "GST/HST paid on purchases (ITCs)", type: "asset", gifi: "1066" },
   { code: CREDIT_CARD_ACCOUNT, name: "RBC credit card", type: "liability", gifi: "2707", paysExpenses: true },
   { code: HST_OWING_ACCOUNT, name: "GST/HST owing to CRA", type: "liability", gifi: "2680" },
   { code: HST_COLLECTED_ACCOUNT, name: "GST/HST collected on sales", type: "liability", gifi: "2680" },
+  { code: QST_COLLECTED_ACCOUNT, name: "QST collected on sales (Quebec)", type: "liability", gifi: "2680" },
   { code: "2700", name: "Due to shareholder (paid personally)", type: "liability", gifi: "2781", paysExpenses: true },
   { code: "3000", name: "Share capital", type: "equity", gifi: "3500" },
   { code: RETAINED_EARNINGS_ACCOUNT, name: "Retained earnings", type: "equity", gifi: "3600" },
@@ -61,7 +68,7 @@ const ACCOUNTS: readonly Account[] = [
   { code: "6040", name: "Professional fees (legal, accounting)", type: "expense", gifi: "8860", expense: taxed },
   { code: "6050", name: "Rent and registered office", type: "expense", gifi: "8910", expense: taxed },
   { code: "6060", name: "Telephone and internet", type: "expense", gifi: "9225", expense: taxed },
-  { code: "6070", name: "Bank and payment processing fees", type: "expense", gifi: "8715", expense: untaxed },
+  { code: PAYMENT_FEES_ACCOUNT, name: "Bank and payment processing fees", type: "expense", gifi: "8715", expense: untaxed },
   { code: "6080", name: "Insurance", type: "expense", gifi: "8690", expense: untaxed },
   { code: "6090", name: "Business licences and memberships", type: "expense", gifi: "8760", expense: taxed },
   { code: "6100", name: "Travel", type: "expense", gifi: "9200", expense: taxed },
@@ -141,7 +148,7 @@ export interface MoneyMove {
  * owner would say them so nobody has to think in debits and credits.
  */
 export const MONEY_MOVES: readonly MoneyMove[] = [
-  { id: "stripe-payout", label: "Stripe paid out to the RBC account", debit: "1010", credit: "1050" },
+  { id: STRIPE_PAYOUT_MOVE, label: "Stripe paid out to the RBC account", debit: "1010", credit: STRIPE_ACCOUNT },
   { id: CARD_PAYMENT_MOVE, label: "Paid the RBC credit card from chequing", debit: CREDIT_CARD_ACCOUNT, credit: "1010" },
   { id: "hst-payment", label: "Paid GST/HST to CRA", debit: HST_OWING_ACCOUNT, credit: "1010" },
   { id: "hst-refund", label: "Received a GST/HST refund from CRA", debit: "1010", credit: HST_OWING_ACCOUNT },
