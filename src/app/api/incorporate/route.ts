@@ -276,8 +276,7 @@ export async function POST(req: Request) {
   }
 
   if (pricing.tax > 0) {
-    const taxPct =
-      pricing.taxRate === 0.14975 ? "14.975" : (pricing.taxRate * 100).toFixed(0);
+    const taxPct = (pricing.taxRate * 100).toFixed(0);
     lineItems.push({
       price_data: {
         currency: "cad",
@@ -458,7 +457,7 @@ function buildHtmlBody(
     row("Subtotal", `$${p.subtotal.toFixed(2)}`),
     row(
       p.taxRate > 0
-        ? `Tax (${(p.taxRate * 100).toFixed(p.taxRate === 0.14975 ? 3 : 0)}% — ${d.billingAddress.region})`
+        ? `Tax (${(p.taxRate * 100).toFixed(0)}% — ${d.billingAddress.region})`
         : "Tax",
       `$${p.tax.toFixed(2)}`
     ),

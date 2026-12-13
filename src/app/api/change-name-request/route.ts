@@ -99,7 +99,7 @@ export async function POST(req: Request) {
     });
   }
   if (pricing.tax > 0) {
-    const taxPct = pricing.taxRate === 0.14975 ? "14.975" : (pricing.taxRate * 100).toFixed(0);
+    const taxPct = (pricing.taxRate * 100).toFixed(0);
     lineItems.push({
       price_data: {
         currency: "cad",
@@ -259,7 +259,7 @@ function buildHtmlBody(args: {
 
   const taxLabel =
     pricing.taxRate > 0
-      ? `Tax (${(pricing.taxRate * 100).toFixed(pricing.taxRate === 0.14975 ? 3 : 0)}% — ${payload.billingAddress.region})`
+      ? `Tax (${(pricing.taxRate * 100).toFixed(0)}% — ${payload.billingAddress.region})`
       : "Tax";
   const pricingRows = [
     row(serviceLabel, `$${pricing.base.toFixed(2)}`),

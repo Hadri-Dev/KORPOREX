@@ -152,12 +152,12 @@
 - **Why not fixed yet**: One-line change to a live checkout. Waiting for owner go-ahead (raised 2026-11-18). Past NS orders need to be listed for the accountant.
 - **Logged**: 2026-11-18
 
-### [Severity: high] Quebec is charged 14.975% (GST + QST) in one line, while the code says no QST registration is held
-- **Where**: [src/lib/pricing.ts](src/lib/pricing.ts) `CA_TAX_RATES.QC = 0.14975` vs the comment above it ("GST/HST only — PST registrations not currently held").
-- **Symptom**: Quebec customers pay `Tax (14.975%, QC)` labelled "GST/HST".
-- **Impact**: If Korporex is not QST-registered, 9.975% is being collected with no QST account to remit it to. Amounts collected as tax must be remitted or refunded (ETA s.222/225 federally; Revenu Québec has parallel rules). Below the $30,000 specified-system threshold, only 5% GST applies. If Korporex is registered, the line must be split into GST (CRA) and QST (Revenu Québec) for two separate returns.
-- **Why not fixed yet**: Depends on QST registration status (owner/accountant decision).
-- **Logged**: 2026-11-18
+### [Severity: low] QST collected from Quebec customers before 2026-12-13 has nowhere to go
+- **Where**: past Stripe payments with a `Tax (14.975%, QC)` line; K-Books account 2320.
+- **Symptom**: Until 2026-12-13 the site charged Quebec customers 14.975% (5% GST + 9.975% QST) although Korporex holds no QST registration. The owner's Stripe check for 2026-05-01 to 2026-12-13 shows $3.99 of QST in total.
+- **Impact**: An amount collected as tax must be remitted or refunded. The sum is small.
+- **Why not fixed yet**: Accountant question (refund the customer the QST part, or other treatment). Earlier than May 2026 has not been looked at.
+- **Logged**: 2026-12-13
 
 ### [Severity: high] Government filing fees sit inside fully taxed prices, while the site tells customers they are not taxable
 - **Where**: incorporation packages ([pricing.ts](src/lib/pricing.ts) `PRICES` + `computePricing`), change-name ([changeNameSchema.ts](src/lib/changeNameSchema.ts), $150 ON / $200 federal included). Contradicted by [govFees.ts](src/lib/govFees.ts) header, the public cost guide `src/app/[locale]/cost-to-incorporate-canada/costCopy.ts` (EN/FR/ES: "Government filing fees are not subject to GST/HST"), and Terms s.5 ("remitted on your behalf", which is agency language). Sole proprietorship / business name ($60 ON fee) are ambiguous: the price could be read either way.
@@ -327,6 +327,7 @@
 - **Logged**: 2026-12-09
 
 ## Resolved
+- 2026-12-13 — Quebec was charged 14.975% (GST + QST) with no QST registration — owner decided to stop charging QST; `CA_TAX_RATES.QC` is now 0.05 and the 14.975% display special cases are removed. What to do with QST already collected is a separate open entry.
 - 2026-12-05 — Trademark search page had no trademark-specific guides — wrote the NUANS-vs-trademark guide in en/fr/es (group `nuans-vs-trademark`) and made it the first related guide on `/trademark-search`, plus added it to `/nuans`. The other two candidates in the original note (how to read a trademark search report, do I need to register a trademark) are still unwritten but the page is no longer leaning entirely on NUANS guides.
 - 2026-11-29 — NAICS list version not confirmed against the Ontario Business Registry — Ontario's own form instructions (5288E, dated 2024/02) send filers to Statistics Canada catalogue 12-501-X to pick their code; that catalogue's current edition is NAICS Canada 2022 Version 1.0, the edition `src/lib/naics.ts` is generated from. The registry's online search itself was not viewed.
 

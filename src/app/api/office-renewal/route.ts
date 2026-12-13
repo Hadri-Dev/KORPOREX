@@ -97,7 +97,7 @@ export async function POST(req: Request): Promise<Response> {
   const fee = annualFee(client.location);
   const rate = body.region === OUTSIDE_CANADA ? OUTSIDE_RATE : CA_TAX_RATES[body.region];
   const tax = Math.round(fee * rate * 100) / 100;
-  const taxPct = rate === 0.14975 ? "14.975" : (rate * 100).toFixed(0);
+  const taxPct = (rate * 100).toFixed(0);
   const taxRegion = body.region === OUTSIDE_CANADA ? "ON, billed outside Canada" : body.region;
 
   if (body.region !== client.billingRegion) {

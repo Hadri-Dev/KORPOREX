@@ -134,7 +134,10 @@ export function getNuansFee(jurisdiction: Jurisdiction): number {
   return NUANS_FEES[jurisdiction] ?? 0;
 }
 
-// Canadian sales-tax rates (GST/HST only — PST registrations not currently held).
+// Canadian sales-tax rates: GST/HST only. Korporex is an Ontario corporation
+// registered for GST/HST alone. It holds no QST or PST registration, so Quebec
+// and the PST provinces are charged the 5% GST and nothing else (owner's
+// decision on Quebec, 2026-12-13; until then Quebec was charged 14.975%).
 export const CA_TAX_RATES: Record<string, number> = {
   ON: 0.13,
   NB: 0.15,
@@ -148,7 +151,7 @@ export const CA_TAX_RATES: Record<string, number> = {
   NT: 0.05,
   YT: 0.05,
   NU: 0.05,
-  QC: 0.14975,
+  QC: 0.05,
 };
 
 // Free-text billing forms produce values like "Ontario", "ont.", "Québec", or

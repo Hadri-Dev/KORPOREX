@@ -557,7 +557,7 @@
           },
           {
             "q": "Do prices include taxes?",
-            "a": "No. All prices are displayed in Canadian dollars (CAD) and exclude applicable Canadian federal and provincial taxes (GST/HST/QST). The applicable tax amount is calculated live as you fill out the incorporation form based on your billing address and shown clearly at checkout. International clients (billing outside Canada) are generally not charged Canadian sales tax."
+            "a": "No. All prices are displayed in Canadian dollars (CAD) and exclude applicable Canadian federal and provincial taxes (GST/HST). The applicable tax amount is calculated live as you fill out the incorporation form based on your billing address and shown clearly at checkout. International clients (billing outside Canada) are generally not charged Canadian sales tax."
           },
           {
             "q": "How many NUANS name searches are included?",

@@ -1,6 +1,13 @@
 # Progress
 
 ## Log
+### 2026-12-13 - Website: Quebec customers are charged 5% GST only (no QST)
+- Owner saw "QST collected $3.99" in K-Books, had never heard of QST, and decided: "stop charging QST to Quebec customers. Korporex is a business corporation based in Ontario." Korporex holds no QST registration.
+- [pricing.ts](src/lib/pricing.ts): `CA_TAX_RATES.QC` 0.14975 -> 0.05. Every order form and checkout route reads this one table, so all of them follow. Removed the now-dead "show three decimals when the rate is 14.975%" special case from 32 form and route files. FAQ answer in en/fr/es no longer says prices exclude QST.
+- K-Books still splits the old 14.975% line into GST and QST (account 2320) when it reads past Stripe payments; that must stay, those payments happened.
+- Verified: `tsc` clean, 52/52 tests, build clean. Not verified: a live Quebec checkout (would need a real order).
+- Open: the QST already collected ($3.99 from May to December 2026, per the owner's Stripe check) was collected without a registration; what to do with it is for the accountant. Logged in known-issues.md.
+
 ### 2026-12-13 - K-Books: totals and Excel export under Check Stripe
 - Owner confirmed Check Stripe works on the live site for a long period (first run against real Stripe; they did not send figures, so amounts are not yet compared with the Stripe dashboard). They asked for the total of the sales for the chosen period and an export to Excel or PDF.
 - **Totals box** above the list: sales (count and amount paid), refunds, sales less refunds before tax, GST/HST collected, QST when there is any, Stripe fees, paid out to RBC. `stripeTotals` in [stripeImport.ts](src/lib/books/stripeImport.ts) (kept out of the Excel module so the Excel library stays off the page).

@@ -2098,7 +2098,7 @@ function Step8({ data, onBack, onPay, snapshot }: {
               <span>
                 {country === "CA"
                   ? region
-                    ? `${t.tax} (${(taxRate * 100).toFixed(taxRate === 0.14975 ? 3 : 0)}%, ${region})`
+                    ? `${t.tax} (${(taxRate * 100).toFixed(0)}%, ${region})`
                     : t.taxSelectRegion
                   : t.taxIntl}
               </span>

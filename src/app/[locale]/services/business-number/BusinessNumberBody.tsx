@@ -458,7 +458,7 @@ export default function BusinessNumberRegistrationPage() {
                     </div>
                     {tax > 0 && (
                       <div className="flex justify-between text-gray-500 text-xs">
-                        <span>{t.tax} ({(taxRate * 100).toFixed(taxRate === 0.14975 ? 3 : 0)}% · {region || t.yourProvince})</span>
+                        <span>{t.tax} ({(taxRate * 100).toFixed(0)}% · {region || t.yourProvince})</span>
                         <span>${tax.toFixed(2)}</span>
                       </div>
                     )}

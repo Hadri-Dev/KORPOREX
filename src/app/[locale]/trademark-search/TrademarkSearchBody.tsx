@@ -647,7 +647,7 @@ export default function TrademarkSearchBody() {
                   {tax > 0 && (
                     <div className="flex justify-between text-gray-500 text-xs">
                       <span>
-                        {t.tax} ({(taxRate * 100).toFixed(taxRate === 0.14975 ? 3 : 0)}% · {taxRegion || t.yourProvince})
+                        {t.tax} ({(taxRate * 100).toFixed(0)}% · {taxRegion || t.yourProvince})
                       </span>
                       <span>${tax.toFixed(2)}</span>
                     </div>
