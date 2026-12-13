@@ -288,6 +288,58 @@ export interface StripePreviewItem {
   inBooks: boolean;
 }
 
+/** The totals of a period, shown under "Check Stripe" and at the foot of its Excel file. */
+export interface StripeTotals {
+  saleCount: number;
+  /** What customers paid, tax included. */
+  paidCents: number;
+  refundCount: number;
+  refundedCents: number;
+  /** Sales less refunds, before tax. */
+  netBeforeTaxCents: number;
+  /** GST/HST on sales less refunds. */
+  gstHstCents: number;
+  qstCents: number;
+  feeCents: number;
+  payoutCount: number;
+  paidOutCents: number;
+}
+
+export function stripeTotals(items: StripePreviewItem[]): StripeTotals {
+  const totals: StripeTotals = {
+    saleCount: 0,
+    paidCents: 0,
+    refundCount: 0,
+    refundedCents: 0,
+    netBeforeTaxCents: 0,
+    gstHstCents: 0,
+    qstCents: 0,
+    feeCents: 0,
+    payoutCount: 0,
+    paidOutCents: 0,
+  };
+  for (const { item } of items) {
+    if (item.type === "payout") {
+      totals.payoutCount += 1;
+      totals.paidOutCents += item.amountCents;
+      continue;
+    }
+    const sign = item.type === "refund" ? -1 : 1;
+    if (item.type === "refund") {
+      totals.refundCount += 1;
+      totals.refundedCents += item.totalCents;
+    } else {
+      totals.saleCount += 1;
+      totals.paidCents += item.totalCents;
+    }
+    totals.netBeforeTaxCents += sign * item.subtotalCents;
+    totals.gstHstCents += sign * item.gstHstCents;
+    totals.qstCents += sign * item.qstCents;
+    totals.feeCents += item.feeCents;
+  }
+  return totals;
+}
+
 // Stripe items are remembered by reference in the same table as credit card
 // statement lines (books_card_lines, "stripe:" prefix), so the same payment can
 // never be recorded twice however often Stripe is read.

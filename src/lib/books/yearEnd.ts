@@ -20,7 +20,7 @@ const MONEY_FORMAT = "#,##0.00;[Red]-#,##0.00";
 const debit = (cents: number) => (cents > 0 ? toDollars(cents) : null);
 const credit = (cents: number) => (cents < 0 ? toDollars(-cents) : null);
 
-function startSheet(
+export function startSheet(
   workbook: ExcelJS.Workbook,
   name: string,
   subtitle: string,

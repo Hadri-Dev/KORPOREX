@@ -1,6 +1,14 @@
 # Progress
 
 ## Log
+### 2026-12-13 - K-Books: totals and Excel export under Check Stripe
+- Owner confirmed Check Stripe works on the live site for a long period (first run against real Stripe; they did not send figures, so amounts are not yet compared with the Stripe dashboard). They asked for the total of the sales for the chosen period and an export to Excel or PDF.
+- **Totals box** above the list: sales (count and amount paid), refunds, sales less refunds before tax, GST/HST collected, QST when there is any, Stripe fees, paid out to RBC. `stripeTotals` in [stripeImport.ts](src/lib/books/stripeImport.ts) (kept out of the Excel module so the Excel library stays off the page).
+- **"Export to Excel"** button: [stripeReport.ts](src/lib/books/stripeReport.ts) + route [stripe/export](src/app/api/admin/books/stripe/export/route.ts). Two sheets, "Sales and refunds" and "Payouts", each with a total row, refunds negative, a column saying whether each item is in the books, and a note on payments whose tax Stripe has no record of. The page posts the list it already read (a whole year cannot be re-read from Stripe in one request); the route only lays it out and saves nothing. Excel was chosen over PDF because the accountant can add it up and filter it; the owner can print it to PDF from Excel.
+- Reuse: `startSheet` exported from yearEnd.ts; the browser download helper is now `saveFile` in ui.tsx, used by the backup too.
+- Verified: `tsc` clean, eslint clean on touched files, build clean, 52/52 tests (1 new: totals, and the Excel rows and total rows read back). **Not verified**: the box and button seen in a browser (the local test setup has no Stripe); the owner's next look is the test.
+- Next: owner checks the totals against the Stripe dashboard for one month and tries the Excel button.
+
 ### 2026-12-13 - K-Books: Check Stripe works for any period
 - Owner hit "no more than 100 days apart" on the Sales tab and asked to see a whole year or any period. The cap was there only to keep one request inside its 60-second limit.
 - Fix: the page now cuts the chosen period into calendar months (`monthPieces` in [stripeImport.ts](src/lib/books/stripeImport.ts)) and reads, and saves, one month per request, showing "Reading March 2026 from Stripe..." as it goes ([StripeImport.tsx](src/app/(private)/dashboard/k-books/StripeImport.tsx)). The server still takes at most a month per request (`stripeDays`), so no request can run long however busy the year. Saving is all-or-none per month; a month already saved is skipped on a re-run.

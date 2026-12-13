@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { call } from "@/components/dashboard/apiCall";
-import { monthPieces, type DaySpan, type StripePreviewItem } from "@/lib/books/stripeImport";
+import { monthPieces, stripeTotals, type DaySpan, type StripePreviewItem } from "@/lib/books/stripeImport";
 import type { BooksOptions } from "./BooksBoard";
-import { Card, INPUT, LABEL, PRIMARY_BUTTON, SECONDARY_BUTTON, money, type Act } from "./ui";
+import { Card, INPUT, LABEL, PRIMARY_BUTTON, SECONDARY_BUTTON, money, saveFile, type Act } from "./ui";
 
 // Shows what Stripe took in, refunded and paid out between two days, and adds
 // the ticked items to the books. From the books' start date the daily run does
@@ -95,6 +95,28 @@ export function StripeImport({ today, options, busy, act }: { today: string; opt
   }
 
   const chosen = loaded?.rows.filter((row) => row.include && !row.inBooks) ?? [];
+  const totals = stripeTotals(loaded?.rows ?? []);
+
+  const exportExcel = () =>
+    act(async () => {
+      if (!loaded) return null;
+      const response = await fetch("/api/admin/books/stripe/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: loaded.from,
+          to: loaded.to,
+          items: loaded.rows.map(({ item, inBooks }) => ({ item, inBooks })),
+        }),
+      });
+      if (!response.ok) {
+        const reply = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(reply.error ?? `The Excel file could not be made (${response.status})`);
+      }
+      const name = `Korporex-Stripe-${loaded.from}-to-${loaded.to}.xlsx`;
+      saveFile(name, await response.blob());
+      return `${name} saved to your Downloads folder.`;
+    });
 
   const save = () =>
     act(async () => {
@@ -160,6 +182,22 @@ export function StripeImport({ today, options, busy, act }: { today: string; opt
             {loaded.from} to {loaded.to}: {loaded.rows.length} {loaded.rows.length === 1 ? "item" : "items"} in Stripe. Stripe is holding{" "}
             {money(loaded.stripeBalanceCents)} right now; the books say {money(loaded.booksBalanceCents)}.
           </p>
+          <dl className="mt-3 grid gap-x-6 gap-y-2 rounded-md border border-gray-200 bg-cream-50 px-4 py-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              [`Sales (${totals.saleCount})`, totals.paidCents],
+              [`Refunds (${totals.refundCount})`, -totals.refundedCents],
+              ["Sales less refunds, before tax", totals.netBeforeTaxCents],
+              ["GST/HST collected", totals.gstHstCents],
+              ...(totals.qstCents !== 0 ? [["QST collected", totals.qstCents] as const] : []),
+              ["Stripe fees", totals.feeCents],
+              [`Paid out to RBC (${totals.payoutCount})`, totals.paidOutCents],
+            ].map(([label, cents]) => (
+              <div key={label}>
+                <dt className="text-xs text-gray-500">{label}</dt>
+                <dd className="font-semibold tabular-nums text-navy-900">{money(Number(cents))}</dd>
+              </div>
+            ))}
+          </dl>
           {loaded.rows.length > 0 && (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -276,6 +314,9 @@ export function StripeImport({ today, options, busy, act }: { today: string; opt
             </div>
           )}
           <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+            <button type="button" disabled={busy || loaded.rows.length === 0} onClick={() => void exportExcel()} className={SECONDARY_BUTTON}>
+              <Download className="h-4 w-4" /> Export to Excel
+            </button>
             <button type="button" disabled={busy} onClick={() => setLoaded(null)} className={SECONDARY_BUTTON}>
               Close without saving
             </button>

@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import ExcelJS from "exceljs";
+import { buildStripeWorkbook } from "../../src/lib/books/stripeReport";
 import { test } from "node:test";
 import { quarterOf } from "../../src/lib/books/hst";
 import {
   monthPieces,
+  stripeTotals,
+  type StripePreviewItem,
   importStripe,
   previewStripe,
   safeToAutoImport,
@@ -191,4 +195,55 @@ test("a long period is cut into calendar months with no day missed or repeated",
   assert.equal(year.length, 12);
   assert.deepEqual(year[1], { from: "2028-02-01", to: "2028-02-29" });
   assert.deepEqual(monthPieces({ from: "2027-02-01", to: "2027-01-01" }), []);
+});
+
+test("the period totals and the Excel file agree with the list", async () => {
+  const payment = (type: "sale" | "refund", reference: string, totalCents: number, gstHstCents: number, feeCents: number) => ({
+    inBooks: type === "refund",
+    item: {
+      type,
+      reference,
+      date: "2026-03-05",
+      customer: "Test Customer Inc.",
+      label: "KPX-1 Incorporation",
+      province: "ON",
+      totalCents,
+      subtotalCents: totalCents - gstHstCents,
+      gstHstCents,
+      qstCents: 0,
+      feeCents,
+      feeTaxCents: 0,
+      certain: true,
+    },
+  });
+  const items: StripePreviewItem[] = [
+    payment("sale", "stripe:ch_1", 22600, 2600, 686),
+    payment("sale", "stripe:ch_2", 11300, 1300, 358),
+    payment("refund", "stripe:re_1", 11300, 1300, 0),
+    { inBooks: false, item: { type: "payout", reference: "stripe:po_1", date: "2026-03-09", amountCents: 20000 } },
+  ];
+
+  assert.deepEqual(stripeTotals(items), {
+    saleCount: 2,
+    paidCents: 33900,
+    refundCount: 1,
+    refundedCents: 11300,
+    netBeforeTaxCents: 20000,
+    gstHstCents: 2600,
+    qstCents: 0,
+    feeCents: 1044,
+    payoutCount: 1,
+    paidOutCents: 20000,
+  });
+
+  const workbook = new ExcelJS.Workbook();
+  const file = await buildStripeWorkbook({ from: "2026-01-01", to: "2026-12-31" }, items);
+  await workbook.xlsx.load(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
+  const sales = workbook.getWorksheet("Sales and refunds");
+  const rows = (sales?.getSheetValues() ?? []).filter(Boolean) as unknown[][];
+  assert.equal(rows.filter((row) => row[2] === "Sale").length, 2);
+  assert.deepEqual(rows.find((row) => row[2] === "Refund")?.slice(6, 12), [-100, -13, 0, -113, 0, "Yes"]);
+  assert.deepEqual(rows.find((row) => row[1] === "Total")?.slice(6, 11), [200, 26, 0, 226, 10.44]);
+  const payouts = (workbook.getWorksheet("Payouts")?.getSheetValues() ?? []).filter(Boolean) as unknown[][];
+  assert.deepEqual(payouts.find((row) => row[1] === "Total")?.[2], 200);
 });

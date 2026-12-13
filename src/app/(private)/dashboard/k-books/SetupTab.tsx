@@ -6,7 +6,7 @@ import { Download } from "lucide-react";
 import { call } from "@/components/dashboard/apiCall";
 import type { SavedOpening } from "@/lib/books/opening";
 import type { BooksOptions } from "./BooksBoard";
-import { Card, INPUT, LABEL, PRIMARY_BUTTON, money, type Act } from "./ui";
+import { Card, INPUT, LABEL, PRIMARY_BUTTON, money, saveFile, type Act } from "./ui";
 
 // Two jobs that are done rarely: carrying the balances over from the old
 // books, and taking a full copy of these books to keep on the owner's computer.
@@ -141,11 +141,7 @@ function BackupCard({ busy, act }: { busy: boolean; act: Act }) {
   const download = () =>
     act(async () => {
       const { name, file, receipts, missing } = await buildBackup();
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(file);
-      link.download = name;
-      link.click();
-      URL.revokeObjectURL(link.href);
+      saveFile(name, file);
       if (missing > 0) throw new Error(`${name} was saved, but ${missing} receipt ${missing === 1 ? "file" : "files"} could not be fetched. Try again.`);
       return `${name} saved to your Downloads folder, with ${receipts} receipt ${receipts === 1 ? "file" : "files"}.`;
     });
