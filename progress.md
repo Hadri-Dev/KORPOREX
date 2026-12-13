@@ -1,6 +1,12 @@
 # Progress
 
 ## Log
+### 2026-12-13 - K-Books: Check Stripe works for any period
+- Owner hit "no more than 100 days apart" on the Sales tab and asked to see a whole year or any period. The cap was there only to keep one request inside its 60-second limit.
+- Fix: the page now cuts the chosen period into calendar months (`monthPieces` in [stripeImport.ts](src/lib/books/stripeImport.ts)) and reads, and saves, one month per request, showing "Reading March 2026 from Stripe..." as it goes ([StripeImport.tsx](src/app/(private)/dashboard/k-books/StripeImport.tsx)). The server still takes at most a month per request (`stripeDays`), so no request can run long however busy the year. Saving is all-or-none per month; a month already saved is skipped on a re-run.
+- Verified: `tsc` clean, eslint clean on touched files, build clean, 51/51 tests (1 new: month pieces incl. leap February and a part month at each end). **Not verified**: against real Stripe (still no key on this machine); the owner's next Check Stripe is the test.
+- Next: owner checks a whole year on the Sales tab and sends a screenshot.
+
 ### 2026-12-12 - K-Books: starting balances and a full backup download
 - Second and third of the pieces needed before QuickBooks Online can be cancelled. Both are on a new sixth tab, "Start and backup" ([SetupTab.tsx](src/app/(private)/dashboard/k-books/SetupTab.tsx)).
 - **Starting balances**: one box per balance-sheet account (bank, Stripe, credit card, GST/HST owing, due to shareholder, share capital), typed the way the QuickBooks balance sheet prints them, and a date (default 2026-12-31). Retained earnings is not typed: it is whatever makes the two sides agree, shown live so the owner can compare it with QuickBooks before saving. Saving again replaces the earlier set (cancelled, not erased). Rules in [opening.ts](src/lib/books/opening.ts); route [api/admin/books/opening](src/app/api/admin/books/opening/route.ts).

@@ -22,7 +22,7 @@ export function POST(req: Request): Promise<Response> {
   return handleBooks("stripe", async () => {
     if (!isStripeConfigured()) throw new InputError("Stripe is not connected on this site");
     const days = stripeDays.safeParse(await req.json());
-    if (!days.success) throw new InputError("Choose a start and an end date no more than 100 days apart");
+    if (!days.success) throw new InputError("Choose a start date and an end date, with the start first");
     const { from, to } = days.data;
 
     const { fromUnix, toUnix } = stripeSpan(from, to);

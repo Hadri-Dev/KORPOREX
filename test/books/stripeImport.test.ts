@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { quarterOf } from "../../src/lib/books/hst";
 import {
+  monthPieces,
   importStripe,
   previewStripe,
   safeToAutoImport,
@@ -177,4 +178,17 @@ test("the daily run only takes what needs no judgment, from the books' start dat
     items.filter(safeToAutoImport).map((item) => item.reference),
     ["stripe:ch_ontario", "stripe:po_good"],
   );
+});
+
+test("a long period is cut into calendar months with no day missed or repeated", () => {
+  assert.deepEqual(monthPieces({ from: "2026-12-10", to: "2026-12-13" }), [{ from: "2026-12-10", to: "2026-12-13" }]);
+  assert.deepEqual(monthPieces({ from: "2026-11-15", to: "2027-01-02" }), [
+    { from: "2026-11-15", to: "2026-11-30" },
+    { from: "2026-12-01", to: "2026-12-31" },
+    { from: "2027-01-01", to: "2027-01-02" },
+  ]);
+  const year = monthPieces({ from: "2028-01-01", to: "2028-12-31" });
+  assert.equal(year.length, 12);
+  assert.deepEqual(year[1], { from: "2028-02-01", to: "2028-02-29" });
+  assert.deepEqual(monthPieces({ from: "2027-02-01", to: "2027-01-01" }), []);
 });

@@ -260,6 +260,28 @@ function entryFor(chart: Chart, item: StripeItem, override: SplitOverride | unde
   });
 }
 
+export interface DaySpan {
+  from: string;
+  to: string;
+}
+
+/**
+ * Cuts a period into calendar-month pieces. Stripe is read one piece per
+ * request so that any period, a whole year included, stays inside the time a
+ * single request is allowed, however many payments it holds.
+ */
+export function monthPieces({ from, to }: DaySpan): DaySpan[] {
+  const pieces: DaySpan[] = [];
+  let start = from;
+  while (start <= to) {
+    const [year, month] = start.split("-").map(Number) as [number, number];
+    const monthEnd = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+    pieces.push({ from: start, to: monthEnd < to ? monthEnd : to });
+    start = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
+  }
+  return pieces;
+}
+
 export interface StripePreviewItem {
   item: StripeItem;
   /** Already recorded; it cannot be added twice. */

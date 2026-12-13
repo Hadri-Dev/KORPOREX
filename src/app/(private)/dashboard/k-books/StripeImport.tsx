@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { call } from "@/components/dashboard/apiCall";
-import type { StripePreviewItem } from "@/lib/books/stripeImport";
+import { monthPieces, type DaySpan, type StripePreviewItem } from "@/lib/books/stripeImport";
 import type { BooksOptions } from "./BooksBoard";
 import { Card, INPUT, LABEL, PRIMARY_BUTTON, SECONDARY_BUTTON, money, type Act } from "./ui";
 
@@ -28,30 +28,61 @@ interface Loaded {
 
 const dollars = (cents: number) => (cents / 100).toFixed(2);
 
+interface Checked {
+  items: StripePreviewItem[];
+  stripeBalanceCents: number;
+  booksBalanceCents: number;
+}
+
+const MONTH = new Intl.DateTimeFormat("en-CA", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const monthName = (piece: DaySpan) => MONTH.format(new Date(`${piece.from}T00:00:00Z`));
+
 export function StripeImport({ today, options, busy, act }: { today: string; options: BooksOptions; busy: boolean; act: Act }) {
-  const [days, setDays] = useState({ from: `${today.slice(0, 8)}01`, to: today });
+  const [days, setDays] = useState({
+    from: `${today.slice(0, 8)}01`,
+    to: today,
+  });
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  /** What is being read or saved right now, for a period that takes several requests. */
+  const [progress, setProgress] = useState<string | null>(null);
 
   const check = () =>
     act(async () => {
-      const result = (await call("/api/admin/books/stripe", "POST", days)) as unknown as {
-        items: StripePreviewItem[];
-        stripeBalanceCents: number;
-        booksBalanceCents: number;
-      };
-      setLoaded({
-        ...days,
-        stripeBalanceCents: result.stripeBalanceCents,
-        booksBalanceCents: result.booksBalanceCents,
-        rows: result.items.map((entry) => ({
-          ...entry,
-          include: !entry.inBooks,
-          province: entry.item.type === "payout" ? "" : entry.item.province,
-          tax: entry.item.type === "payout" ? "" : dollars(entry.item.gstHstCents),
-        })),
-      });
+      if (!days.from || !days.to || days.from > days.to) throw new Error("Choose a start date and an end date, with the start first.");
+      try {
+        // One month per request; a payment's date decides its month, so none shows twice.
+        const items: StripePreviewItem[] = [];
+        let last: Checked | null = null;
+        for (const piece of monthPieces(days)) {
+          setProgress(`Reading ${monthName(piece)} from Stripe...`);
+          last = (await call("/api/admin/books/stripe", "POST", piece)) as unknown as Checked;
+          items.push(...last.items);
+        }
+        if (!last) return null;
+        showChecked(items, last);
+      } finally {
+        setProgress(null);
+      }
       return null;
     });
+
+  function showChecked(items: StripePreviewItem[], result: Checked) {
+    setLoaded({
+      ...days,
+      stripeBalanceCents: result.stripeBalanceCents,
+      booksBalanceCents: result.booksBalanceCents,
+      rows: items.map((entry) => ({
+        ...entry,
+        include: !entry.inBooks,
+        province: entry.item.type === "payout" ? "" : entry.item.province,
+        tax: entry.item.type === "payout" ? "" : dollars(entry.item.gstHstCents),
+      })),
+    });
+  }
 
   function change(reference: string, patch: Partial<Row>) {
     setLoaded(
@@ -73,12 +104,28 @@ export function StripeImport({ today, options, busy, act }: { today: string; opt
           .filter(({ item }) => item.type !== "payout" && !item.certain)
           .map((row) => [row.item.reference, { province: row.province, tax: row.tax }]),
       );
-      const { added } = (await call("/api/admin/books/stripe/import", "POST", {
-        from: loaded.from,
-        to: loaded.to,
-        references: chosen.map((row) => row.item.reference),
-        overrides,
-      })) as { added: number };
+      // Saved a month at a time, like the reading. A month already saved is
+      // skipped if this is run again, so stopping part-way loses nothing.
+      let added = 0;
+      try {
+        for (const piece of monthPieces(loaded)) {
+          const references = chosen
+            .filter(({ item }) => item.date >= piece.from && item.date <= piece.to)
+            .map(({ item }) => item.reference);
+          if (references.length === 0) continue;
+          setProgress(`Saving ${monthName(piece)}...`);
+          const saved = (await call("/api/admin/books/stripe/import", "POST", {
+            ...piece,
+            references,
+            overrides,
+          })) as {
+            added: number;
+          };
+          added += saved.added;
+        }
+      } finally {
+        setProgress(null);
+      }
       setLoaded(null);
       return `Saved ${added} ${added === 1 ? "item" : "items"} from Stripe to the books.`;
     });
@@ -86,7 +133,7 @@ export function StripeImport({ today, options, busy, act }: { today: string; opt
   return (
     <Card
       title="Sales from Stripe"
-      hint="Every payment on the website becomes a sale here, with its GST/HST and the Stripe fee. From January 1, 2027 this happens by itself each morning. Use Check Stripe to look, or to bring in earlier days."
+      hint="Every payment on the website becomes a sale here, with its GST/HST and the Stripe fee. From January 1, 2027 this happens by itself each morning. Use Check Stripe to look at any period, a whole year if you like, or to bring in earlier days."
     >
       <div className="flex flex-wrap items-end gap-4">
         <label className={LABEL}>
@@ -100,13 +147,18 @@ export function StripeImport({ today, options, busy, act }: { today: string; opt
         <button type="button" disabled={busy} onClick={() => void check()} className={SECONDARY_BUTTON}>
           <RefreshCw className="h-4 w-4" /> Check Stripe
         </button>
+        {progress && (
+          <p role="status" className="pb-2 text-sm text-gray-600">
+            {progress}
+          </p>
+        )}
       </div>
 
       {loaded && (
         <div className="mt-5">
           <p className="text-sm text-gray-600">
-            {loaded.from} to {loaded.to}: {loaded.rows.length} {loaded.rows.length === 1 ? "item" : "items"} in Stripe. Stripe
-            is holding {money(loaded.stripeBalanceCents)} right now; the books say {money(loaded.booksBalanceCents)}.
+            {loaded.from} to {loaded.to}: {loaded.rows.length} {loaded.rows.length === 1 ? "item" : "items"} in Stripe. Stripe is holding{" "}
+            {money(loaded.stripeBalanceCents)} right now; the books say {money(loaded.booksBalanceCents)}.
           </p>
           {loaded.rows.length > 0 && (
             <div className="mt-3 overflow-x-auto">
@@ -136,7 +188,11 @@ export function StripeImport({ today, options, busy, act }: { today: string; opt
                               type="checkbox"
                               aria-label={`Save ${item.reference}`}
                               checked={row.include}
-                              onChange={(event) => change(item.reference, { include: event.target.checked })}
+                              onChange={(event) =>
+                                change(item.reference, {
+                                  include: event.target.checked,
+                                })
+                              }
                               className="mt-1 h-4 w-4"
                             />
                           )}
@@ -167,7 +223,11 @@ export function StripeImport({ today, options, busy, act }: { today: string; opt
                                 <select
                                   aria-label={`Province, ${item.reference}`}
                                   value={row.province}
-                                  onChange={(event) => change(item.reference, { province: event.target.value })}
+                                  onChange={(event) =>
+                                    change(item.reference, {
+                                      province: event.target.value,
+                                    })
+                                  }
                                   className={`${INPUT} mt-0 w-40`}
                                 >
                                   {options.regions.map((region) => (
@@ -189,13 +249,19 @@ export function StripeImport({ today, options, busy, act }: { today: string; opt
                                   aria-label={`GST/HST, ${item.reference}`}
                                   inputMode="decimal"
                                   value={row.tax}
-                                  onChange={(event) => change(item.reference, { tax: event.target.value })}
+                                  onChange={(event) =>
+                                    change(item.reference, {
+                                      tax: event.target.value,
+                                    })
+                                  }
                                   className={`${INPUT} mt-0 w-24 text-right`}
                                 />
                               ) : (
                                 <>
                                   {money(item.type === "refund" ? -item.gstHstCents : item.gstHstCents)}
-                                  {item.qstCents > 0 && <span className="block text-xs text-gray-500">plus QST {money(item.qstCents)}</span>}
+                                  {item.qstCents > 0 && (
+                                    <span className="block text-xs text-gray-500">plus QST {money(item.qstCents)}</span>
+                                  )}
                                 </>
                               )}
                             </td>
