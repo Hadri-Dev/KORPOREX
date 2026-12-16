@@ -1,6 +1,10 @@
 # Progress
 
 ## Log
+### 2026-12-16 - K-Books: cancelling an entry no longer opens a pop-up
+- Owner, while cancelling the test expenses: "I don't like this pop up message every time you delete something." The browser prompt asking for a reason is gone. Cancel is now two clicks on the same link ("Cancel", then "Click again to cancel"; it disarms after 5 seconds or a click elsewhere), which still guards against a slip. The reason kept in the records is "Cancelled by the owner". [ui.tsx](src/app/(private)/dashboard/k-books/ui.tsx), [BooksBoard.tsx](src/app/(private)/dashboard/k-books/BooksBoard.tsx).
+- Verified: `tsc` clean, eslint clean, build clean. Not clicked through in a browser.
+
 ### 2026-12-15 - Invoices: confirmed live; country spelled out
 - Owner downloaded the invoice for a real order on the live site and it came out right (first live run). The pre-filled address showed the country as Stripe's two-letter code ("CY"); it is now spelled out ("Cyprus") in [invoice.ts](src/lib/invoice.ts).
 - That order is one of the three untaxed incorporation orders from the Stripe tax check, and its billing address is outside Canada, which confirms the reading for that one: the site charged 0% because the customer is abroad.

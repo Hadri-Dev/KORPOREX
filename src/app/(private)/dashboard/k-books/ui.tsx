@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 // Small shared pieces for the K-Books tabs.
 
@@ -68,6 +68,14 @@ export function EntryTable<Row extends { id: number; voided: boolean }>({
 }) {
   // Cancelled entries stay in the records for good, but they are noise day to day.
   const [showCancelled, setShowCancelled] = useState(false);
+  // Cancelling takes two clicks on the same link instead of a pop-up: the first
+  // arms it, the second does it. Clicking elsewhere, or waiting, disarms it.
+  const [armedId, setArmedId] = useState<number | null>(null);
+  useEffect(() => {
+    if (armedId === null) return;
+    const timer = setTimeout(() => setArmedId(null), 5000);
+    return () => clearTimeout(timer);
+  }, [armedId]);
   if (rows.length === 0) return <p className="text-sm text-gray-500">{empty}</p>;
   const cancelledCount = rows.filter((row) => row.voided).length;
   const shown = showCancelled ? rows : rows.filter((row) => !row.voided);
@@ -112,10 +120,19 @@ export function EntryTable<Row extends { id: number; voided: boolean }>({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => onCancel(row)}
-                    className="text-sm font-medium text-red-700 underline hover:text-red-800 disabled:opacity-50"
+                    onClick={() => {
+                      if (armedId !== row.id) return setArmedId(row.id);
+                      setArmedId(null);
+                      onCancel(row);
+                    }}
+                    onBlur={() => setArmedId((current) => (current === row.id ? null : current))}
+                    className={
+                      armedId === row.id
+                        ? "rounded bg-red-700 px-2 py-0.5 text-sm font-semibold text-white disabled:opacity-50"
+                        : "text-sm font-medium text-red-700 underline hover:text-red-800 disabled:opacity-50"
+                    }
                   >
-                    Cancel
+                    {armedId === row.id ? "Click again to cancel" : "Cancel"}
                   </button>
                 )}
               </td>

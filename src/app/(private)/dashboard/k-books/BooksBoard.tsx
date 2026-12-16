@@ -73,9 +73,9 @@ export function BooksBoard({ year, currentYear, today, options, expenses, sales,
 
   const cancelEntry = (entryId: number) =>
     act(async () => {
-      const reason = window.prompt("Why is this entry being cancelled?");
-      if (!reason?.trim()) return null;
-      await call(`/api/admin/books/entries/${entryId}/void`, "POST", { reason });
+      // The records keep a reason for every cancellation. The owner is the only
+      // user, so it is filled in rather than asked for each time.
+      await call(`/api/admin/books/entries/${entryId}/void`, "POST", { reason: "Cancelled by the owner" });
       return "Entry cancelled. It stays in the records, marked as cancelled.";
     });
 
