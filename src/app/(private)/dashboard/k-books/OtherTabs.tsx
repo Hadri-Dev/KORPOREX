@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download, Lock } from "lucide-react";
 import { call } from "@/components/dashboard/apiCall";
 import type { SaleView, TransferView } from "@/lib/books/entries";
 import type { HstReport } from "@/lib/books/hst";
 import type { BooksOptions } from "./BooksBoard";
 import { StripeImport } from "./StripeImport";
-import { Card, EntryTable, INPUT, LABEL, PRIMARY_BUTTON, money, type Act } from "./ui";
+import { Card, EntryTable, INPUT, LABEL, PRIMARY_BUTTON, SECONDARY_BUTTON, money, type Act } from "./ui";
 
 interface EntryTabProps {
   year: number;
@@ -275,15 +275,70 @@ export function HstTab({
   );
 }
 
-export function YearEndTab({ year }: { year: number }) {
+/**
+ * Closing a year. The state is fetched when the tab opens, not with the page,
+ * so the page still loads before migration 0013 has been run.
+ */
+function CloseYear({ year, busy, act }: { year: number; busy: boolean; act: Act }) {
+  const [closedYears, setClosedYears] = useState<number[] | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    call("/api/admin/books/year-lock", "GET").then(
+      (reply) => current && setClosedYears(reply.closedYears as number[]),
+      (error: unknown) => current && setProblem(error instanceof Error ? error.message : "Could not be checked"),
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const closed = closedYears?.includes(year) ?? false;
+  const change = (close: boolean) =>
+    act(async () => {
+      const reply = await call("/api/admin/books/year-lock", "POST", { year, closed: close });
+      setClosedYears(reply.closedYears as number[]);
+      return close ? `${year} is closed. Nothing dated in ${year} can be changed now.` : `${year} is open again.`;
+    });
+
   return (
     <Card
-      title="Year-end package for the accountant"
-      hint={`One Excel file for ${year}: trial balance, general ledger, expenses, sales and the GST/HST returns filed.`}
+      title={`Close the year ${year}`}
+      hint="Do this once the last GST/HST return of the year is marked as filed and your accountant has the Excel file. After that nothing dated in the year can be added, corrected or cancelled, so the figures your accountant used cannot change. You can reopen the year if your accountant asks for an adjustment."
     >
-      <a href={`/api/admin/books/export?year=${year}`} className={PRIMARY_BUTTON}>
-        <Download className="h-4 w-4" /> Download Excel file
-      </a>
+      {problem ? (
+        <p className="text-sm text-red-700">{problem}</p>
+      ) : closedYears === null ? (
+        <p className="text-sm text-gray-600">Checking...</p>
+      ) : closed ? (
+        <div className="flex flex-wrap items-center gap-4">
+          <p className="text-sm font-semibold text-navy-900">{year} is closed.</p>
+          <button type="button" disabled={busy} onClick={() => void change(false)} className={SECONDARY_BUTTON}>
+            Reopen {year}
+          </button>
+        </div>
+      ) : (
+        <button type="button" disabled={busy} onClick={() => void change(true)} className={PRIMARY_BUTTON}>
+          <Lock className="h-4 w-4" /> Close {year}
+        </button>
+      )}
     </Card>
+  );
+}
+
+export function YearEndTab({ year, busy, act }: { year: number; busy: boolean; act: Act }) {
+  return (
+    <div className="space-y-6">
+      <Card
+        title="Year-end package for the accountant"
+        hint={`One Excel file for ${year}: trial balance, general ledger, expenses, sales and the GST/HST returns filed.`}
+      >
+        <a href={`/api/admin/books/export?year=${year}`} className={PRIMARY_BUTTON}>
+          <Download className="h-4 w-4" /> Download Excel file
+        </a>
+      </Card>
+      <CloseYear key={year} year={year} busy={busy} act={act} />
+    </div>
   );
 }

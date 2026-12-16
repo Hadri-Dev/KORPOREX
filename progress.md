@@ -1,6 +1,15 @@
 # Progress
 
 ## Log
+### 2026-12-15 - K-Books: a year can be closed
+- Owner confirmed receipt reading works on the live site (Namecheap receipt filled in). They said every Korporex expense is paid by credit card, so the chequing statement import is no longer needed for now; the bank-only items (RBC account fee, CRA payments, owner money) are entered by hand. They asked for the year-end lock and a check of the tax on Stripe sales.
+- **Year-end lock**: [0013_books_year_lock.sql](supabase/migrations/0013_books_year_lock.sql), **must be run in the Supabase SQL editor**. Table `books_year_locks`; a before-insert trigger on `books_entries` refuses anything dated in a closed year, so the rule holds for every path (forms, statements, Stripe, starting balances, corrections, cancellations, and a GST/HST filing that would post a settlement). `books_close_year` refuses a year that is not over; `books_reopen_year` for an accountant's adjustment. `books_backup` now includes the closed years.
+- **Screen**: Year-end tab has a "Close the year" card (Close / Reopen), route [year-lock](src/app/api/admin/books/year-lock/route.ts). Its state is fetched when the tab opens, so the page loads normally before 0013 is run; only that card shows "One-time setup needed".
+- Order that follows from the rule: mark the fourth quarter's return as filed, then close the year. The card says so.
+- Verified: `tsc` clean, eslint clean on touched files, build clean, 62/62 tests (3 new). Headless Edge on a local copy: closed 2025, an expense dated in it was refused with the plain message, reopened; no console errors.
+- **Stripe tax check: not done yet.** There is no Stripe key on this machine, so it needs the owner's "Export to Excel" file from the Sales tab in Downloads.
+- Next: owner runs 0013; owner exports the Stripe list to Excel so the payments with no tax recorded can be gone through.
+
 ### 2026-12-15 - K-Books: receipts are read and the expense form fills itself in
 - Owner's first live receipt upload worked (file stored, "Enter this one" attached it; first live run of receipt storage). They expected the form to be filled in from the receipt. Asked which way to build it; they chose the free, built-in way over a paid AI service (no new account).
 - **How**: clicking "Enter this one" now reads the receipt in the browser ([receiptReader.ts](src/app/(private)/dashboard/k-books/receiptReader.ts)): a PDF with its own text is read directly (`unpdf`); a scanned PDF or a photo is read by picture (`tesseract.js`, new dependency). The receipt file is not sent to any outside service. [receiptText.ts](src/lib/books/receiptText.ts) (pure) then picks out the date, who was paid, the total and the GST/HST, and the form shows a line saying what was filled in and to check it. Nothing is saved until the owner clicks Save.

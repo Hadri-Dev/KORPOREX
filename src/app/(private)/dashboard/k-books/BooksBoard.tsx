@@ -161,7 +161,7 @@ export function BooksBoard({ year, currentYear, today, options, expenses, sales,
       )}
       {tab === "categories" && <CategoriesTab options={options} busy={busy} act={act} />}
       {tab === "hst" && <HstTab report={report} busy={busy} act={act} onPickQuarter={(quarter) => show(year, quarter)} />}
-      {tab === "yearend" && <YearEndTab year={year} />}
+      {tab === "yearend" && <YearEndTab year={year} busy={busy} act={act} />}
       {tab === "setup" && <SetupTab options={options} opening={opening} busy={busy} act={act} />}
     </div>
   );

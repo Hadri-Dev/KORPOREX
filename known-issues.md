@@ -32,11 +32,11 @@
 - **Why not fixed yet**: Needs the owner's first upload on the live page, then a few months of real statements. Also: the statement PDF is not stored (RBC keeps statements for 7 years; the reference number of each line is in the entry's note), and a card payment recorded from the statement would be doubled if the same payment is also typed under Other money or later imported from the chequing account.
 - **Logged**: 2026-12-12
 
-### [Severity: medium] K-Books: no chequing account import and no bank reconciliation
+### [Severity: low] K-Books: no chequing account import and no bank reconciliation
 - **Where**: not built.
-- **Symptom**: The RBC chequing balance in the books is whatever the entries add up to; nothing checks it against the bank. (Credit card charges come in from the statement PDF since 2026-12-12.)
-- **Impact**: Missed or duplicated chequing transactions are not caught. Bank fees and transfers have to be typed in.
-- **Why not fixed yet**: Needs one RBC chequing statement or CSV download from the owner to build and test against the real layout.
+- **Symptom**: The RBC chequing statement cannot be read, and nothing compares the books' bank balance with the bank's.
+- **Impact**: Smaller than first logged: the owner said on 2026-12-15 that every Korporex expense is paid by credit card. What is left on the bank side is the RBC account fee (a real expense, typed by hand each month), CRA payments and owner money (Other money tab); card payments and Stripe deposits already come from their own imports. A missed bank fee or a wrong balance would not be noticed without a reconciliation.
+- **Why not fixed yet**: Owner's routine does not need it now. Revisit if expenses start going through the bank account, or if the accountant asks for a reconciliation. Would need a sample RBC chequing statement.
 - **Logged**: 2026-12-12
 
 ### [Severity: medium] K-Books: starting balances are not entered yet; no entry type for dividends or salary
@@ -51,13 +51,6 @@
 - **Symptom**: Sales and "Other money" entries have Cancel but no Edit; neither do refund lines from a card statement. A receipt cannot be added to, or removed from, an expense that already exists (for example one that came from a card statement).
 - **Impact**: Those are corrected by cancelling and entering again. Attaching receipts to statement expenses matters for CRA support of the claim.
 - **Why not fixed yet**: The owner asked for expense editing; `books_replace_entry` already works for any kind, so the rest is forms. Attaching a receipt to an existing expense is the one worth doing next.
-- **Logged**: 2026-12-12
-
-### [Severity: medium] K-Books: a closed year is not locked
-- **Where**: [0009_books.sql](supabase/migrations/0009_books.sql) `books_post_entry`, `books_void_entry`, and `books_replace_entry` in 0011.
-- **Symptom**: An entry, cancellation or correction can still be dated in a year whose package already went to the accountant.
-- **Impact**: The books could drift from the filed T2 figures without anyone noticing.
-- **Why not fixed yet**: No year has been closed in this system yet. Build a year-end lock before the first package is sent (early 2028 for fiscal 2027).
 - **Logged**: 2026-12-12
 
 ### [Severity: low] K-Books: accountant review items
@@ -327,6 +320,7 @@
 - **Logged**: 2026-12-09
 
 ## Resolved
+- 2026-12-15 — K-Books: a closed year was not locked — migration 0013 adds year closing: a trigger refuses any entry dated in a closed year; Close / Reopen on the Year-end tab.
 - 2026-12-15 — K-Books: receipt upload was untested against live storage — the owner uploaded a real receipt on the live page and attached it to the expense form. Opening a stored receipt and the duplicate check are still only tested locally.
 - 2026-12-13 — Quebec was charged 14.975% (GST + QST) with no QST registration — owner decided to stop charging QST; `CA_TAX_RATES.QC` is now 0.05 and the 14.975% display special cases are removed. What to do with QST already collected is a separate open entry.
 - 2026-12-05 — Trademark search page had no trademark-specific guides — wrote the NUANS-vs-trademark guide in en/fr/es (group `nuans-vs-trademark`) and made it the first related guide on `/trademark-search`, plus added it to `/nuans`. The other two candidates in the original note (how to read a trademark search report, do I need to register a trademark) are still unwritten but the page is no longer leaning entirely on NUANS guides.

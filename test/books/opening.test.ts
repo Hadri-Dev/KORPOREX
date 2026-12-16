@@ -97,6 +97,7 @@ test("the backup holds every kind of record, cancelled ones included", async () 
   const backup = await books.rpc<Record<string, unknown[]>>("books_backup", {});
   assert.deepEqual(Object.keys(backup).sort(), [
     "categories",
+    "closedYears",
     "entries",
     "hstFilings",
     "importedLines",

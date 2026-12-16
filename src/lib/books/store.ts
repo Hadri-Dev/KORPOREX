@@ -207,6 +207,19 @@ export async function markFiled(rpc: BooksRpc, period: Quarter, today: string): 
   await rpc<number>("books_mark_filed", { ...periodArgs(period, today), p_owing_account: HST_OWING_ACCOUNT });
 }
 
+/** Years the owner has closed: nothing dated in them can be added, corrected or cancelled. */
+export function closedYears(rpc: BooksRpc): Promise<number[]> {
+  return rpc<number[]>("books_closed_years", {});
+}
+
+export async function closeYear(rpc: BooksRpc, year: number, today: string): Promise<void> {
+  await rpc("books_close_year", { p_year: year, p_today: today });
+}
+
+export async function reopenYear(rpc: BooksRpc, year: number): Promise<void> {
+  await rpc("books_reopen_year", { p_year: year });
+}
+
 export interface FiledReturn {
   period: string;
   filedOn: string;
