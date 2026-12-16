@@ -6,7 +6,9 @@ import {
   formatDate,
   getOrderDetail,
 } from "@/lib/dashboardData";
+import { defaultBillTo } from "@/lib/invoice";
 import { REG_OFFICE_OPTIONS, type RegOfficeLocation } from "@/lib/pricing";
+import { InvoiceCard } from "./InvoiceCard";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -129,6 +131,16 @@ export default async function OrderDetailPage({
               </ul>
             )}
           </Section>
+
+          {session.payment_status === "paid" && (
+            <Section title="Invoice for the customer">
+              <InvoiceCard
+                sessionId={session.id}
+                defaultName={defaultBillTo(session).name}
+                defaultAddress={defaultBillTo(session).address}
+              />
+            </Section>
+          )}
 
           <Section title="Submission metadata">
             {Object.keys(md).length === 0 ? (

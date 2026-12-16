@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import { call } from "@/components/dashboard/apiCall";
+import { saveFile } from "@/components/dashboard/saveFile";
 import { monthPieces, stripeTotals, type DaySpan, type StripePreviewItem } from "@/lib/books/stripeImport";
 import type { BooksOptions } from "./BooksBoard";
-import { Card, INPUT, LABEL, PRIMARY_BUTTON, SECONDARY_BUTTON, money, saveFile, type Act } from "./ui";
+import { Card, INPUT, LABEL, PRIMARY_BUTTON, SECONDARY_BUTTON, money, type Act } from "./ui";
 
 // Shows what Stripe took in, refunded and paid out between two days, and adds
 // the ticked items to the books. From the books' start date the daily run does

@@ -4,9 +4,10 @@ import { useState } from "react";
 import { strToU8, zipSync } from "fflate";
 import { Download } from "lucide-react";
 import { call } from "@/components/dashboard/apiCall";
+import { saveFile } from "@/components/dashboard/saveFile";
 import type { SavedOpening } from "@/lib/books/opening";
 import type { BooksOptions } from "./BooksBoard";
-import { Card, INPUT, LABEL, PRIMARY_BUTTON, money, saveFile, type Act } from "./ui";
+import { Card, INPUT, LABEL, PRIMARY_BUTTON, money, type Act } from "./ui";
 
 // Two jobs that are done rarely: carrying the balances over from the old
 // books, and taking a full copy of these books to keep on the owner's computer.

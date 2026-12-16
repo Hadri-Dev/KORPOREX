@@ -1,6 +1,16 @@
 # Progress
 
 ## Log
+### 2026-12-15 - Admin: invoice PDF for any paid order
+- Owner uses QuickBooks for neither payroll nor invoices, but wants invoices in the admin "for customers who want their invoices", looking professional and matching the Korporex theme. They gave the GST/HST number: 743904765 RT0001.
+- **Where**: order detail page (Orders, click an order): new "Invoice for the customer" card on paid orders ([InvoiceCard.tsx](src/app/(private)/dashboard/orders/[sessionId]/InvoiceCard.tsx)). The owner checks "Made out to" and the address (pre-filled from the checkout; customers often want their company's details), then "Download invoice (PDF)". Route [orders/[sessionId]/invoice](src/app/api/admin/orders/[sessionId]/invoice/route.ts), admin only, reads Stripe, changes nothing.
+- **Rules** ([invoice.ts](src/lib/invoice.ts)): invoice number = the order reference (KPX-...), so the same order always gives the same invoice and nothing is stored; date = day paid (Toronto); the checkout's tax line becomes a tax row ("HST 13% (ON)", "GST 5% (AB)"; old Quebec orders "GST 5% + QST 9.975% (QC)"); refused when the order is unpaid, not in CAD, has no name, or its lines do not add up to the amount charged.
+- **Look** ([invoicePdf.ts](src/lib/invoicePdf.ts), `pdf-lib`, new dependency): one letter-size page, logo drawn from the same shapes as the SVG logo, forest green and gold, From (legal name, footer address, GST/HST No.) and Bill to, lines, subtotal, tax, total, "Paid by card", balance due $0.00. Company facts in [company.ts](src/lib/company.ts); the address is read from the footer text so the two cannot differ.
+- Reuse: `TAX_LINE` exported from stripeImport.ts; `saveFile` moved to [components/dashboard/saveFile.ts](src/components/dashboard/saveFile.ts) (K-Books backup, Stripe export and invoices use it).
+- Verified: `tsc` clean, eslint clean on touched files, build clean, 67/67 tests (5 new, incl. reading the finished PDF back and a name with letters the built-in font lacks, which print as "?"). Rendered a sample and looked at it; the sample is in the owner's Downloads (Korporex-invoice-SAMPLE.pdf).
+- **Not verified**: the button on a real order (needs Stripe; not available locally). Known limits logged in known-issues.md.
+- Next: owner opens a paid order and downloads its invoice.
+
 ### 2026-12-15 - K-Books: Stripe tax check on the owner's 2026 export
 - Owner ran migration 0013 (their word) and exported 2026-01-01 to 2026-12-15 from the Sales tab. Read the file locally (not copied into the repo).
 - Result: the Stripe reader is doing its job. Every payment that has a tax line shows the right rate (Ontario 13%, Alberta and Saskatchewan 5%, the one Quebec order split into GST and QST). The low GST/HST total is real: four payments were charged no tax at checkout, three of them large incorporation orders. Detail and the accountant question are in known-issues.md under "Foreign customers are taxed inconsistently".

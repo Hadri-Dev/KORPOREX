@@ -174,6 +174,13 @@
 - **Why not fixed yet**: Accountant decision on non-resident treatment, then one rule in `pricing.ts`.
 - **Logged**: 2026-11-18
 
+### [Severity: low] Admin invoices: limits of the first version
+- **Where**: `src/lib/invoice.ts`, `src/lib/invoicePdf.ts`, order detail page.
+- **Symptom**: (1) A refunded order still gives an invoice marked paid in full; refunds are not read. (2) English only. (3) Letters outside Western European alphabets (Cyrillic, Chinese, Arabic) print as "?" because the PDF uses built-in fonts. (4) The invoice is downloaded, not emailed; the owner sends it. (5) Orders paid outside a website checkout (business-account billing, manual charges) have no order page and so no invoice. (6) Orders with no tax line (customers outside Canada) show "GST/HST $0.00".
+- **Impact**: The owner must not send an invoice for a refunded order, and should retype a non-Latin name in Latin letters.
+- **Why not fixed yet**: First version, built on request 2026-12-15. Each is a small addition when it is needed.
+- **Logged**: 2026-12-15
+
 ### [Severity: medium] Website orders never produce an invoice, only a Stripe receipt
 - **Where**: all 9 `stripe.checkout.sessions.create` calls (`src/app/api/*/route.ts`); none sets `invoice_creation`.
 - **Symptom**: Customers who pay on the site get Stripe's generic receipt email. No invoice PDF, no invoice number, no order reference, no Korporex legal name or GST/HST number on the document unless the account tax ID is set in Stripe (Settings > Billing > Invoices > Invoice tax information, which also prints on email receipts).

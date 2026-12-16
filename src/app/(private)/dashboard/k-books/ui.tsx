@@ -15,15 +15,6 @@ export const LINK_BUTTON = "text-sm font-medium text-navy-900 underline hover:te
 
 const CAD = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
 
-/** Hands a file made in the browser, or fetched by it, to the owner's Downloads folder. */
-export function saveFile(name: string, file: Blob): void {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
 export function money(cents: number): string {
   return CAD.format(cents / 100);
 }

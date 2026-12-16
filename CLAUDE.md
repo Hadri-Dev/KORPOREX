@@ -87,6 +87,10 @@ Both pages live in the `src/app/(private)/` route group. The parens in `(private
 
 **Local dev login**: credentials are in `.env.local` (`ADMIN_USERNAME` / `ADMIN_PASSWORD`). Visit `http://localhost:3000/admin`.
 
+## Invoices for customers
+
+On a paid order's page in the admin, "Download invoice (PDF)" makes an invoice from the order's Stripe record (`src/lib/invoice.ts`, drawn by `src/lib/invoicePdf.ts`). Nothing is stored: the invoice number is the order reference, so the same order always yields the same invoice. Korporex's legal name, address and GST/HST number live in `src/lib/company.ts` (the address is read from the footer text in `messages/en.json`). The tax row is read from the checkout's tax line (`TAX_LINE` in `src/lib/books/stripeImport.ts`); if a checkout route renames that line, invoices and the K-Books Stripe import both stop seeing the tax. This is not Stripe Invoicing (declined by the owner for its fee).
+
 ## K-Books (`/dashboard/k-books`): Korporex's own bookkeeping
 
 The owner named this page K-Books on 2026-12-12 (it was first labelled "QuickBooks"; "QuickBooks Online" always means the Intuit product it replaces). The two migration files still say `/dashboard/quickbooks` in a comment because they were already run in production.

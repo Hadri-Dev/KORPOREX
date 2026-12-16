@@ -78,7 +78,8 @@ interface Split {
   certain: boolean;
 }
 
-const TAX_LINE = /^(?:Tax \(([\d.]+)%, ([^)]+)\)|HST \(([\d.]+)%\))$/;
+/** The name every checkout gives its tax line. Also read when an invoice is made (src/lib/invoice.ts). */
+export const TAX_LINE = /^(?:Tax \(([\d.]+)%, ([^)]+)\)|HST \(([\d.]+)%\))$/;
 const QUEBEC_GST_PERCENT = 5;
 const QUEBEC_COMBINED_PERCENT = 14.975;
 
