@@ -42,6 +42,18 @@ function taxLabel(checkoutLine: string): string {
   return `${["ON", "NB", "NS", "PE", "NL"].includes(province) ? "HST" : "GST"} ${percent}% (${province})`;
 }
 
+const COUNTRY_NAMES = new Intl.DisplayNames(["en-CA"], { type: "region" });
+
+/** Stripe gives the country as a two-letter code ("CY"); an invoice spells it out ("Cyprus"). */
+function countryName(code: string | null | undefined): string {
+  if (!code) return "";
+  try {
+    return COUNTRY_NAMES.of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 /** The name and address the checkout holds, offered to the owner as a starting point. */
 export function defaultBillTo(session: Stripe.Checkout.Session): BillTo {
   const metadata = session.metadata ?? {};
@@ -49,7 +61,7 @@ export function defaultBillTo(session: Stripe.Checkout.Session): BillTo {
   const cityLine = [address?.city, address?.state, address?.postal_code].filter(Boolean).join(", ");
   return {
     name: metadata.billingName || metadata.customerName || session.customer_details?.name || "",
-    address: [address?.line1, address?.line2, cityLine, address?.country].filter(Boolean).join("\n"),
+    address: [address?.line1, address?.line2, cityLine, countryName(address?.country)].filter(Boolean).join("\n"),
   };
 }
 

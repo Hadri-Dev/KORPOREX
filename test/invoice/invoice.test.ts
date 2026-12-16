@@ -35,7 +35,7 @@ test("an Ontario order becomes an invoice with the tax as its own row", () => {
   assert.equal(invoice.date, "2027-01-15");
   assert.deepEqual(invoice.billTo, {
     name: "Sample Customer Inc.",
-    addressLines: ["100 Example Street", "Toronto, ON, M5H 1A1", "CA"],
+    addressLines: ["100 Example Street", "Toronto, ON, M5H 1A1", "Canada"],
     email: "customer@example.com",
   });
   assert.deepEqual(invoice.lines, [{ description: "Ontario Incorporation", quantity: 1, amountCents: 59900 }]);

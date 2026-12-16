@@ -1,6 +1,11 @@
 # Progress
 
 ## Log
+### 2026-12-15 - Invoices: confirmed live; country spelled out
+- Owner downloaded the invoice for a real order on the live site and it came out right (first live run). The pre-filled address showed the country as Stripe's two-letter code ("CY"); it is now spelled out ("Cyprus") in [invoice.ts](src/lib/invoice.ts).
+- That order is one of the three untaxed incorporation orders from the Stripe tax check, and its billing address is outside Canada, which confirms the reading for that one: the site charged 0% because the customer is abroad.
+- Verified: `tsc` clean, invoice tests pass. Next: accountant's answer on HST for customers outside Canada.
+
 ### 2026-12-15 - Admin: invoice PDF for any paid order
 - Owner uses QuickBooks for neither payroll nor invoices, but wants invoices in the admin "for customers who want their invoices", looking professional and matching the Korporex theme. They gave the GST/HST number: 743904765 RT0001.
 - **Where**: order detail page (Orders, click an order): new "Invoice for the customer" card on paid orders ([InvoiceCard.tsx](src/app/(private)/dashboard/orders/[sessionId]/InvoiceCard.tsx)). The owner checks "Made out to" and the address (pre-filled from the checkout; customers often want their company's details), then "Download invoice (PDF)". Route [orders/[sessionId]/invoice](src/app/api/admin/orders/[sessionId]/invoice/route.ts), admin only, reads Stripe, changes nothing.
