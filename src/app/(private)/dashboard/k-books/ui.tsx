@@ -68,8 +68,9 @@ export function EntryTable<Row extends { id: number; voided: boolean }>({
 }) {
   // Cancelled entries stay in the records for good, but they are noise day to day.
   const [showCancelled, setShowCancelled] = useState(false);
-  // Cancelling takes two clicks on the same link instead of a pop-up: the first
-  // arms it, the second does it. Clicking elsewhere, or waiting, disarms it.
+  // Deleting (the owner's word; the records keep the entry, marked cancelled)
+  // takes two clicks on the same link instead of a pop-up: the first arms it,
+  // the second does it. Clicking elsewhere, or waiting, disarms it.
   const [armedId, setArmedId] = useState<number | null>(null);
   useEffect(() => {
     if (armedId === null) return;
@@ -86,7 +87,7 @@ export function EntryTable<Row extends { id: number; voided: boolean }>({
       {cancelledCount > 0 && (
         <label className="mb-2 flex items-center gap-2 text-xs text-gray-600">
           <input type="checkbox" checked={showCancelled} onChange={(event) => setShowCancelled(event.target.checked)} />
-          Show cancelled and corrected entries ({cancelledCount})
+          Show deleted and corrected entries ({cancelledCount})
         </label>
       )}
       <table className="w-full text-left text-sm">
@@ -115,7 +116,7 @@ export function EntryTable<Row extends { id: number; voided: boolean }>({
                   </button>
                 )}
                 {row.voided ? (
-                  <span className="inline-block text-xs text-gray-500 no-underline">Cancelled</span>
+                  <span className="inline-block text-xs text-gray-500 no-underline">Deleted</span>
                 ) : (
                   <button
                     type="button"
@@ -132,7 +133,7 @@ export function EntryTable<Row extends { id: number; voided: boolean }>({
                         : "text-sm font-medium text-red-700 underline hover:text-red-800 disabled:opacity-50"
                     }
                   >
-                    {armedId === row.id ? "Click again to cancel" : "Cancel"}
+                    {armedId === row.id ? "Click again to delete" : "Delete"}
                   </button>
                 )}
               </td>

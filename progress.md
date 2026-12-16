@@ -1,6 +1,10 @@
 # Progress
 
 ## Log
+### 2026-12-16 - K-Books: the button says Delete, and the two-click delete is browser-tested
+- Owner: "once you click delete, should say Click again to delete instead of being deleted automatically." That is the behaviour shipped an hour earlier; the button now uses their word ("Delete", then "Click again to delete"; hidden rows are "deleted and corrected entries"). The records still keep every deleted entry, marked cancelled.
+- Verified in headless Edge on a local copy: first click only arms the button and deletes nothing; second click deletes that row only; an armed button left alone goes back to "Delete" after 5 seconds; no console errors. `tsc` and build clean.
+
 ### 2026-12-16 - K-Books: cancelling an entry no longer opens a pop-up
 - Owner, while cancelling the test expenses: "I don't like this pop up message every time you delete something." The browser prompt asking for a reason is gone. Cancel is now two clicks on the same link ("Cancel", then "Click again to cancel"; it disarms after 5 seconds or a click elsewhere), which still guards against a slip. The reason kept in the records is "Cancelled by the owner". [ui.tsx](src/app/(private)/dashboard/k-books/ui.tsx), [BooksBoard.tsx](src/app/(private)/dashboard/k-books/BooksBoard.tsx).
 - Verified: `tsc` clean, eslint clean, build clean. Not clicked through in a browser.

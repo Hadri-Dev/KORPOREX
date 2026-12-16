@@ -76,7 +76,7 @@ export function BooksBoard({ year, currentYear, today, options, expenses, sales,
       // The records keep a reason for every cancellation. The owner is the only
       // user, so it is filled in rather than asked for each time.
       await call(`/api/admin/books/entries/${entryId}/void`, "POST", { reason: "Cancelled by the owner" });
-      return "Entry cancelled. It stays in the records, marked as cancelled.";
+      return "Entry deleted. A record of it is kept, marked as cancelled, as the CRA requires.";
     });
 
   const show = (nextYear: number, quarter: number) =>
