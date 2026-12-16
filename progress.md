@@ -1,6 +1,15 @@
 # Progress
 
 ## Log
+### 2026-12-15 - K-Books: receipts are read and the expense form fills itself in
+- Owner's first live receipt upload worked (file stored, "Enter this one" attached it; first live run of receipt storage). They expected the form to be filled in from the receipt. Asked which way to build it; they chose the free, built-in way over a paid AI service (no new account).
+- **How**: clicking "Enter this one" now reads the receipt in the browser ([receiptReader.ts](src/app/(private)/dashboard/k-books/receiptReader.ts)): a PDF with its own text is read directly (`unpdf`); a scanned PDF or a photo is read by picture (`tesseract.js`, new dependency). The receipt file is not sent to any outside service. [receiptText.ts](src/lib/books/receiptText.ts) (pure) then picks out the date, who was paid, the total and the GST/HST, and the form shows a line saying what was filled in and to check it. Nothing is saved until the owner clicks Save.
+- **Rules worth knowing**: only GST/HST lines count as tax (PST, QST and foreign tax are not claimable); a receipt with a readable total and no GST/HST line gets 0.00, not the usual 13% suggestion; a receipt in US dollars, euros or pounds gets no total (the Canadian amount is on the card statement) and the foreign amount goes in the note; a date in the future is never offered; the supplier is looked for under the file's own name first ("namecheap_...pdf"), then by company ending (Inc., Ltd.), then the first heading line. Category is not guessed.
+- Shared: the PDF "printed lines" code moved from statementPdf.ts to [pdfText.ts](src/lib/books/pdfText.ts), used by statements and receipts.
+- Verified: `tsc` clean, eslint clean on touched files, build clean, 59/59 tests (7 new, on made-up receipts). Ran it in headless Edge on a local copy with a stand-in file store against five receipts: three of the owner's real PDFs from their Desktop folder (read locally, not copied into the repo; test copies deleted) and a made-up receipt as a photo (PNG) and as a scanned PDF. All five filled in correctly, including the two read by picture; no console errors.
+- **Not verified**: on the live site (the receipt is fetched from real Supabase Storage there), HEIC phone photos (browsers cannot open them, so they will say "could not be read"), and messy real-life photos, which will read worse than my clean test picture.
+- Next: owner clicks "Enter this one" on the Namecheap receipt on the live page.
+
 ### 2026-12-13 - Website: Quebec customers are charged 5% GST only (no QST)
 - Owner saw "QST collected $3.99" in K-Books, had never heard of QST, and decided: "stop charging QST to Quebec customers. Korporex is a business corporation based in Ontario." Korporex holds no QST registration.
 - [pricing.ts](src/lib/pricing.ts): `CA_TAX_RATES.QC` 0.14975 -> 0.05. Every order form and checkout route reads this one table, so all of them follow. Removed the now-dead "show three decimals when the rate is 14.975%" special case from 32 form and route files. FAQ answer in en/fr/es no longer says prices exclude QST.

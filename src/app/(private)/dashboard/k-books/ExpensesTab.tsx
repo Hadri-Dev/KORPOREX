@@ -11,9 +11,11 @@ import {
   receiptContentType,
   sha256Hex,
 } from "@/lib/books/receiptRules";
+import { readReceiptText, type ReceiptFacts } from "@/lib/books/receiptText";
 import type { WaitingReceipt } from "@/lib/books/store";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import type { BooksOptions } from "./BooksBoard";
+import { receiptLines } from "./receiptReader";
 import { StatementImport } from "./StatementImport";
 import {
   Card,
@@ -93,6 +95,73 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
     if (field === "tax") setTaxTyped(true);
   }
 
+  // Reading a receipt fills the form in for the owner to check. `reading` is
+  // the progress line; `readResult` says what was filled in, or that nothing was.
+  const [reading, setReading] = useState<string | null>(null);
+  const [readResult, setReadResult] = useState<string | null>(null);
+  /** Counts the reads started, so a slow one cannot fill the form after the owner moved on. */
+  const readRun = useRef(0);
+
+  function stopReading() {
+    readRun.current += 1;
+    setReading(null);
+    setReadResult(null);
+  }
+
+  function fillFrom(facts: ReceiptFacts) {
+    const dollars = (cents: number) => (cents / 100).toFixed(2);
+    const foreign = facts.foreignCurrency;
+    setForm((current) => ({
+      ...current,
+      date: facts.date ?? current.date,
+      vendor: facts.vendor ?? current.vendor,
+      ...(foreign
+        ? { note: facts.totalCents === null ? current.note : `Receipt shows ${foreign} ${dollars(facts.totalCents)}` }
+        : facts.totalCents === null
+          ? {}
+          : { total: dollars(facts.totalCents), tax: dollars(facts.taxCents ?? 0) }),
+    }));
+    // The tax now comes from the receipt itself, so it stops following the total.
+    if (!foreign && facts.totalCents !== null) setTaxTyped(true);
+
+    const filled = [facts.date && "the date", facts.vendor && "who was paid"].filter(Boolean);
+    if (foreign) {
+      const lead = filled.length > 0 ? `Filled in ${filled.join(" and ")}. ` : "";
+      setReadResult(
+        `${lead}This receipt is in ${foreign}: type the Canadian dollars charged to your card, and the GST/HST if any.`,
+      );
+    } else if (facts.totalCents !== null) {
+      const tax = facts.taxCents === null ? " No GST/HST was found on it, so that is set to 0.00." : "";
+      const list = [...filled, "the total", facts.taxCents !== null && "the GST/HST"].filter(Boolean).join(", ");
+      setReadResult(`Filled in ${list}.${tax} Check them against the receipt before saving.`);
+    } else if (filled.length > 0) {
+      setReadResult(`Filled in ${filled.join(" and ")}. The total could not be read; please type it.`);
+    } else {
+      setReadResult("Nothing could be read from this receipt. Please type the details.");
+    }
+  }
+
+  function enterReceipt(item: WaitingReceipt) {
+    stopReading();
+    setReceipt(item);
+    // Start clean: nothing typed or read for another receipt may carry over to this one.
+    setForm(blank);
+    setTaxTyped(false);
+    const run = readRun.current;
+    const current = () => run === readRun.current;
+    void (async () => {
+      try {
+        const lines = await receiptLines(item.id, item.name, (message) => current() && setReading(message));
+        if (current()) fillFrom(readReceiptText(lines, item.name, today));
+      } catch {
+        if (current()) setReadResult("This receipt could not be read automatically. Please type the details.");
+      } finally {
+        if (current()) setReading(null);
+      }
+    })();
+    formCard.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   const uploadFiles = (files: File[]) =>
     act(async () => {
       const outcomes: string[] = [];
@@ -101,12 +170,14 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
     });
 
   function stopEditing() {
+    stopReading();
     setEditing(null);
     setForm(blank);
     setTaxTyped(false);
   }
 
   function startEditing(expense: ExpenseView) {
+    stopReading();
     setEditing(expense);
     setReceipt(null);
     setForm({
@@ -145,7 +216,7 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
     <div className="space-y-6">
       <StatementImport options={options} busy={busy} act={act} />
 
-      <Card title="1. Upload receipts" hint="PDFs or photos. They wait here until you enter them below.">
+      <Card title="1. Upload receipts" hint="PDFs or photos. They wait here until you enter them below. Click 'Enter this one' and the date, who was paid, the total and the GST/HST are read off the receipt for you to check.">
         <button type="button" disabled={busy} onClick={() => fileInput.current?.click()} className={SECONDARY_BUTTON}>
           <Upload className="h-4 w-4" /> Choose receipt files
         </button>
@@ -167,7 +238,7 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
               <li key={item.id} className="flex items-center gap-4 py-2 text-sm">
                 <span className="flex-1 break-all">{item.name}</span>
                 <ReceiptLink receipt={item} />
-                <button type="button" disabled={editing !== null} onClick={() => setReceipt(item)} className={LINK_BUTTON}>
+                <button type="button" disabled={editing !== null} onClick={() => enterReceipt(item)} className={LINK_BUTTON}>
                   Enter this one
                 </button>
               </li>
@@ -184,9 +255,21 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
         {receipt && !editing && (
           <p className="mb-4 rounded-md border-l-4 border-gold-500 bg-cream-50 px-3 py-2 text-sm">
             Receipt attached: {receipt.name}{" "}
-            <button type="button" onClick={() => setReceipt(null)} className={LINK_BUTTON}>
+            <button
+              type="button"
+              onClick={() => {
+                stopReading();
+                setReceipt(null);
+              }}
+              className={LINK_BUTTON}
+            >
               Remove
             </button>
+            {(reading ?? readResult) && (
+              <span role="status" className="mt-1 block text-gray-700">
+                {reading ?? readResult}
+              </span>
+            )}
           </p>
         )}
         <form onSubmit={save} className="grid gap-4 md:grid-cols-3">

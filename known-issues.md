@@ -18,6 +18,13 @@
 - **Why not fixed yet**: Needs the owner's first "Check Stripe" on the live page (it saves nothing). Known gaps even when it works: disputes and chargebacks are not read (they will show as a difference between what Stripe holds and what the books say); business-account invoices carry no tax split, so each needs the owner to confirm province and tax; legal consultations, government fees inside prices and non-resident sales are booked as plain revenue, pending the accountant decisions in the 2026-11-18 entries below; QST sits in account 2320 with no Revenu Québec return built.
 - **Logged**: 2026-12-12
 
+### [Severity: low] K-Books: receipt reading is a best guess, and its picture reader is fetched from a public CDN
+- **Where**: `src/lib/books/receiptText.ts`, `src/app/(private)/dashboard/k-books/receiptReader.ts`.
+- **Symptom**: The free reader (owner's choice over a paid AI service, 2026-12-15) works from text patterns. Expect wrong or empty fields on blurry photos, handwriting, unusual layouts and French-only receipts; HEIC photos cannot be read at all; the category is never guessed. A receipt in US dollars without the letters "USD" (Namecheap prints only "$") is filled in as if it were Canadian. For scans and photos, tesseract.js downloads its engine and English data from the jsDelivr CDN the first time; the receipt itself never leaves the browser.
+- **Impact**: The owner must check each filled-in field against the receipt, which the page tells them. If the CDN is unreachable, scans and photos say "could not be read" and are typed by hand; PDFs with their own text still work.
+- **Why not fixed yet**: Accuracy beyond this needs an AI service (declined for now). Hosting the engine files on the site itself is possible if the CDN ever proves unreliable.
+- **Logged**: 2026-12-15
+
 ### [Severity: medium] K-Books: credit card statement import is proven on one statement only
 - **Where**: [statementPdf.ts](src/lib/books/statementPdf.ts), [cardStatement.ts](src/lib/books/cardStatement.ts), the "Credit card statement" card on the Expenses tab.
 - **Symptom**: None seen. Built against a single RBC Business Cash Back Mastercard statement. Not yet seen: interest or fee lines, a statement that runs past one page, a credit balance, a French-language statement. (The PDF reader and migration 0010 were confirmed on the live page on 2026-12-12: the owner's upload showed all 12 lines. The owner then saved all 12 lines to the live books as a test the same day, and the totals matched the statement.)
@@ -37,13 +44,6 @@
 - **Symptom**: The screen exists since 2026-12-12 but the figures can only come from the QuickBooks balance sheet at 2026-12-31. Until then the books start from zero. It covers the accounts in the built-in chart only; a balance QuickBooks holds elsewhere (prepaid expenses, equipment, accounts receivable) has no account to go in. Dividends and owner salary have no entry type.
 - **Impact**: The balance sheet side of the trial balance is wrong until the balances are in. Any leftover balance with no account would silently fall into retained earnings; the screen shows the implied retained earnings so the owner can see a mismatch with QuickBooks.
 - **Why not fixed yet**: Needs the year-end balance sheet (early January 2027) to see which accounts are actually needed, and the accountant's view on dividends and salary.
-- **Logged**: 2026-12-12
-
-### [Severity: medium] K-Books: receipt upload is not yet tested against live storage
-- **Where**: [receiptFiles.ts](src/lib/books/receiptFiles.ts), the upload button in [ExpensesTab.tsx](src/app/(private)/dashboard/k-books/ExpensesTab.tsx).
-- **Symptom**: None seen. The storage calls (signed upload with upsert, download for the SHA-256 re-check, signed view link) have never run against real Supabase Storage; everything else on the page was exercised end to end.
-- **Impact**: If something is off, uploading a receipt shows an error. Expenses can still be entered without a receipt.
-- **Why not fixed yet**: No Supabase keys on this machine. First real upload by the owner is the test.
 - **Logged**: 2026-12-12
 
 ### [Severity: low] K-Books: only expenses can be edited
@@ -327,6 +327,7 @@
 - **Logged**: 2026-12-09
 
 ## Resolved
+- 2026-12-15 — K-Books: receipt upload was untested against live storage — the owner uploaded a real receipt on the live page and attached it to the expense form. Opening a stored receipt and the duplicate check are still only tested locally.
 - 2026-12-13 — Quebec was charged 14.975% (GST + QST) with no QST registration — owner decided to stop charging QST; `CA_TAX_RATES.QC` is now 0.05 and the 14.975% display special cases are removed. What to do with QST already collected is a separate open entry.
 - 2026-12-05 — Trademark search page had no trademark-specific guides — wrote the NUANS-vs-trademark guide in en/fr/es (group `nuans-vs-trademark`) and made it the first related guide on `/trademark-search`, plus added it to `/nuans`. The other two candidates in the original note (how to read a trademark search report, do I need to register a trademark) are still unwritten but the page is no longer leaning entirely on NUANS guides.
 - 2026-11-29 — NAICS list version not confirmed against the Ontario Business Registry — Ontario's own form instructions (5288E, dated 2024/02) send filers to Statistics Canada catalogue 12-501-X to pick their code; that catalogue's current edition is NAICS Canada 2022 Version 1.0, the edition `src/lib/naics.ts` is generated from. The registry's online search itself was not viewed.
