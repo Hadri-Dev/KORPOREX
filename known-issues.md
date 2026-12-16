@@ -4,12 +4,12 @@
 
 <!-- 2026-12-12 K-Books (/dashboard/k-books), named "QuickBooks" until the owner renamed it the same day. Do not cancel QuickBooks Online until the first four entries below are closed. -->
 
-### [Severity: high] K-Books: backups depend on the owner, and where the books are stored has not been checked
+### [Severity: high] K-Books: the books are stored in the United States; the copy in Canada is the owner's backup
 - **Where**: Supabase tables `books_*` and Storage bucket `books-receipts`; "Start and backup" tab.
-- **Symptom**: The Supabase project is on the free plan, which keeps no restorable backups. A "Download full backup" button exists since 2026-12-12 (all records plus receipt files in one zip), but it only helps if the owner clicks it regularly, and it has not yet been run with real receipt files. There is no screen to restore from a backup; that would be done by hand from `k-books-data.json`. The project's region is not known from this machine.
-- **Impact**: Anything entered since the last download is lost if the project is deleted or damaged. CRA requires records to be kept in Canada (GST/HST Memorandum 15-1) and the general ledger for the life of the corporation plus 2 years (Income Tax Regulations s. 5800); the downloaded zip on the owner's PC is what satisfies the kept-in-Canada rule if the region is outside Canada.
-- **Why not fixed yet**: Needs the owner to run migration 0012, download a first backup, and read the region in Supabase (Project Settings, General). An automatic copy was not built because it would need somewhere to put it (a new account) or email, both against the owner's standing wishes.
-- **Logged**: 2026-12-12
+- **Symptom**: The owner read the project's region on 2026-12-16: us-east-1 (East US, North Virginia). The project is on the free plan, which keeps no restorable backups. "Download full backup" works (proven 2026-12-16 with a real receipt file inside), but only protects what was downloaded. There is no screen to restore from a backup; that would be done by hand from `k-books-data.json`.
+- **Impact**: CRA requires records to be kept in Canada (GST/HST Memorandum 15-1; records on a server outside Canada do not count unless a usable copy is kept in Canada) and the general ledger for the life of the corporation plus 2 years (Income Tax Regulations s. 5800). The zip on the owner's PC in Ontario is therefore what meets the rule, so the monthly download is required, not optional. Anything entered since the last download is also lost if the project is deleted or damaged.
+- **Why not fixed yet**: Moving to a Canadian region means a new Supabase project and moving the whole site's data (orders, office renewals, business accounts), not only the books; not proposed unless the owner or accountant wants it. An automatic copy would need somewhere to put it (a new account) or email, both against the owner's standing wishes.
+- **Logged**: 2026-12-12 (region confirmed 2026-12-16)
 
 ### [Severity: high] K-Books: the Stripe sales import has never run against real Stripe
 - **Where**: [stripeActivity.ts](src/lib/books/stripeActivity.ts) (the Stripe calls), [stripeImport.ts](src/lib/books/stripeImport.ts), the "Sales from Stripe" card, [cron/books-stripe](src/app/api/cron/books-stripe/route.ts).

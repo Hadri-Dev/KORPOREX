@@ -1,6 +1,9 @@
 # Progress
 
 ## Log
+### 2026-12-16 - K-Books: where the books are stored
+- Owner ran 0014 and removed the test receipt on the live page (first live removal; it disappeared from the list). They read the Supabase region: us-east-1 (East US). Known-issues entry updated: the monthly backup on their PC is what keeps a copy of the records in Canada. No code change.
+
 ### 2026-12-16 - K-Books: a waiting receipt can be removed
 - Owner deleted all test entries (their backup of 2026-12-16 shows no live entries, no filings, no closed years; the backup also carried a real receipt file, so the backup is now proven with receipts). One test receipt was left waiting with no way to remove it; they asked for a button.
 - **Remove** link beside "Enter this one" (two clicks, like Delete). [0014_books_remove_receipt.sql](supabase/migrations/0014_books_remove_receipt.sql), **must be run in the Supabase SQL editor**: `books_remove_waiting_receipt` deletes the record only while the receipt is not attached to an expense, and returns the stored path so the server deletes the file too ([receiptFiles.ts](src/lib/books/receiptFiles.ts), `DELETE /api/admin/books/receipts/<id>`). An attached receipt is part of the records and is refused.
