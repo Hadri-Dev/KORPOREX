@@ -13,6 +13,7 @@ import {
   listSales,
   listTransfers,
   voidEntry,
+  removeWaitingReceipt,
   waitingReceipts,
 } from "../../src/lib/books/store";
 import { openTestBooks, type TestBooks } from "./testBooks";
@@ -185,4 +186,28 @@ test("the migration can be run a second time without losing anything", async () 
   await books.runMigrationAgain();
   assert.deepEqual(await postingsOf(books, id), { "6030": 10000, "1210": 1300, "1010": -11300 });
   await assert.rejects(books.sql(`delete from books_entries where id = ${id}`), /cannot be edited or deleted/);
+});
+
+test("a waiting receipt can be removed; one attached to an expense cannot", async () => {
+  const books = await openTestBooks();
+  const mistake = await addReceipt(books.rpc, { name: "wrong.pdf", storedPath: "aa/wrong.pdf", sha256: "c".repeat(64) });
+  const kept = await addReceipt(books.rpc, { name: "kept.pdf", storedPath: "bb/kept.pdf", sha256: "d".repeat(64) });
+  await addExpense(books.rpc, {
+    date: "2027-02-10",
+    vendor: "Staples",
+    category: "6030",
+    totalCents: 11300,
+    taxCents: 1300,
+    paidFrom: "1010",
+    note: "",
+    receiptId: kept.id,
+  });
+
+  assert.equal(await removeWaitingReceipt(books.rpc, mistake.id), "aa/wrong.pdf");
+  assert.deepEqual(await waitingReceipts(books.rpc), []);
+  await assert.rejects(removeWaitingReceipt(books.rpc, mistake.id), /already removed/);
+  await assert.rejects(removeWaitingReceipt(books.rpc, kept.id), /attached to an expense/);
+  // The same file can be uploaded again after a removal.
+  const again = await addReceipt(books.rpc, { name: "wrong.pdf", storedPath: "aa/wrong.pdf", sha256: "c".repeat(64) });
+  assert.equal(again.duplicate, false);
 });

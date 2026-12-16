@@ -11,6 +11,7 @@ import type { BooksRpc } from "../../src/lib/books/store";
 const MIGRATION = ["0009_books.sql", "0010_books_card_statements.sql", "0011_books_edit_and_categories.sql",
   "0012_books_opening_and_backup.sql",
   "0013_books_year_lock.sql",
+  "0014_books_remove_receipt.sql",
 ]
   .map((file) => readFileSync(path.join(__dirname, "../../supabase/migrations", file), "utf8"))
   .join("\n");

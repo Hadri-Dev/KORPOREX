@@ -1,6 +1,13 @@
 # Progress
 
 ## Log
+### 2026-12-16 - K-Books: a waiting receipt can be removed
+- Owner deleted all test entries (their backup of 2026-12-16 shows no live entries, no filings, no closed years; the backup also carried a real receipt file, so the backup is now proven with receipts). One test receipt was left waiting with no way to remove it; they asked for a button.
+- **Remove** link beside "Enter this one" (two clicks, like Delete). [0014_books_remove_receipt.sql](supabase/migrations/0014_books_remove_receipt.sql), **must be run in the Supabase SQL editor**: `books_remove_waiting_receipt` deletes the record only while the receipt is not attached to an expense, and returns the stored path so the server deletes the file too ([receiptFiles.ts](src/lib/books/receiptFiles.ts), `DELETE /api/admin/books/receipts/<id>`). An attached receipt is part of the records and is refused.
+- The two-click behaviour is now one shared `TwoClickButton` in [ui.tsx](src/app/(private)/dashboard/k-books/ui.tsx), used by Delete and Remove.
+- Verified: `tsc` clean, eslint clean on touched files, build clean, 68/68 tests (1 new). Headless Edge on a local copy: Remove armed on the first click and removed on the second; Delete still takes two clicks; no console errors. **Not verified**: deleting the file from real Supabase Storage (the local stand-in has no storage delete).
+- Next: owner runs 0014, then removes the Namecheap test receipt.
+
 ### 2026-12-16 - K-Books: the button says Delete, and the two-click delete is browser-tested
 - Owner: "once you click delete, should say Click again to delete instead of being deleted automatically." That is the behaviour shipped an hour earlier; the button now uses their word ("Delete", then "Click again to delete"; hidden rows are "deleted and corrected entries"). The records still keep every deleted entry, marked cancelled.
 - Verified in headless Edge on a local copy: first click only arms the button and deletes nothing; second click deletes that row only; an armed button left alone goes back to "Delete" after 5 seconds; no console errors. `tsc` and build clean.

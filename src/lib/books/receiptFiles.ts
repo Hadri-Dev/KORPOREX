@@ -10,7 +10,7 @@ import {
   receiptStoragePath,
   sha256Hex,
 } from "./receiptRules";
-import { addReceipt, findReceipt, type BooksRpc } from "./store";
+import { addReceipt, findReceipt, removeWaitingReceipt, type BooksRpc } from "./store";
 
 // Server-only store for receipt files (/dashboard/k-books). The files live
 // in a private Supabase Storage bucket; books_receipts records each one and
@@ -91,4 +91,13 @@ export async function receiptDownloadUrl(rpc: BooksRpc, receiptId: number): Prom
   const { data, error } = await bucket().createSignedUrl(receipt.storedPath, DOWNLOAD_URL_TTL_SECONDS);
   if (error) return null;
   return data.signedUrl;
+}
+
+/** Removes a receipt uploaded by mistake: its record first (which refuses an attached one), then its file. */
+export async function deleteWaitingReceipt(rpc: BooksRpc, receiptId: number): Promise<void> {
+  const storedPath = await removeWaitingReceipt(rpc, receiptId);
+  const { error } = await bucket().remove([storedPath]);
+  // The record is gone, so the receipt no longer shows anywhere. A file left
+  // behind is only wasted space, and uploading the same file again replaces it.
+  if (error) console.error("[books-receipts] file not deleted:", storedPath, error.message);
 }

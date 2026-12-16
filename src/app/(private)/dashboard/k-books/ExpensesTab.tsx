@@ -28,6 +28,7 @@ import {
   SECONDARY_BUTTON,
   money,
   suggestedTax,
+  TwoClickButton,
   type Act,
 } from "./ui";
 
@@ -169,6 +170,16 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
       return `${outcomes.join(". ")}.`;
     });
 
+  const removeReceipt = (item: WaitingReceipt) =>
+    act(async () => {
+      await call(`/api/admin/books/receipts/${item.id}`, "DELETE");
+      if (receipt?.id === item.id) {
+        stopReading();
+        setReceipt(null);
+      }
+      return `${item.name} removed.`;
+    });
+
   function stopEditing() {
     stopReading();
     setEditing(null);
@@ -241,6 +252,7 @@ export function ExpensesTab({ year, today, options, expenses, waiting, busy, act
                 <button type="button" disabled={editing !== null} onClick={() => enterReceipt(item)} className={LINK_BUTTON}>
                   Enter this one
                 </button>
+                <TwoClickButton label="Remove" armedLabel="Click again to remove" disabled={busy} onConfirm={() => removeReceipt(item)} />
               </li>
             ))}
           </ul>

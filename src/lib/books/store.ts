@@ -166,6 +166,11 @@ export function addReceipt(
   return rpc("books_add_receipt", { p_name: receipt.name, p_path: receipt.storedPath, p_sha256: receipt.sha256 });
 }
 
+/** Takes a waiting receipt out of the records and returns where its file is stored. Refused for an attached one. */
+export function removeWaitingReceipt(rpc: BooksRpc, receiptId: number): Promise<string> {
+  return rpc<string>("books_remove_waiting_receipt", { p_id: receiptId });
+}
+
 /** Receipts that were uploaded but are not attached to an expense yet. */
 export function waitingReceipts(rpc: BooksRpc): Promise<WaitingReceipt[]> {
   return rpc<WaitingReceipt[]>("books_waiting_receipts", {});
