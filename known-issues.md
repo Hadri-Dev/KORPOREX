@@ -170,6 +170,7 @@
 - **Where**: `getTaxRate` returns 0 for non-Canada (incorporation + 5 service routes); [nuansReport.ts](src/lib/nuansReport.ts) and [office-renewal/route.ts](src/app/api/office-renewal/route.ts) (`OUTSIDE_RATE`) charge 13% "ON"; legal-consult is always 13%.
 - **Symptom**: The same registered-office service is 0% at purchase and 13% at renewal for a foreign client. Foreign NUANS orders are labelled `Tax (13%, ON)`, so they look identical to Ontario orders.
 - **Impact**: Over- or under-collection on non-resident sales. Non-resident zero-rating was not researched in the audit.
+- **Evidence (2026-12-15, owner's Stripe export for 2026-01-01 to 2026-12-15)**: 22 real payments. 18 carry the right GST/HST for their province. Three incorporation orders with a 12-month registered office ($2,098.88, $1,498.88, $1,498.88; $5,096.64 together) and one NUANS order in October ($39.99) carry no tax at all. For the incorporation orders the code only charges 0% when the billing country is not Canada, so these were almost certainly foreign customers (the export does not show the country; not confirmed in Stripe). Why the October NUANS order has no tax was not determined. If HST at 13% should have applied to all four, about $668 was not collected. The severity is raised by the size of these orders: they are most of the year's revenue.
 - **Why not fixed yet**: Accountant decision on non-resident treatment, then one rule in `pricing.ts`.
 - **Logged**: 2026-11-18
 

@@ -1,6 +1,12 @@
 # Progress
 
 ## Log
+### 2026-12-15 - K-Books: Stripe tax check on the owner's 2026 export
+- Owner ran migration 0013 (their word) and exported 2026-01-01 to 2026-12-15 from the Sales tab. Read the file locally (not copied into the repo).
+- Result: the Stripe reader is doing its job. Every payment that has a tax line shows the right rate (Ontario 13%, Alberta and Saskatchewan 5%, the one Quebec order split into GST and QST). The low GST/HST total is real: four payments were charged no tax at checkout, three of them large incorporation orders. Detail and the accountant question are in known-issues.md under "Foreign customers are taxed inconsistently".
+- Also in the list, not real sales: a $676.87 payment refunded the same day and a $40.00 payment in the company's own name on 2026-05-25 (look like the owner's tests; not confirmed).
+- No code change. Next: accountant's answer on tax for customers outside Canada; then one rule in pricing.ts.
+
 ### 2026-12-15 - K-Books: a year can be closed
 - Owner confirmed receipt reading works on the live site (Namecheap receipt filled in). They said every Korporex expense is paid by credit card, so the chequing statement import is no longer needed for now; the bank-only items (RBC account fee, CRA payments, owner money) are entered by hand. They asked for the year-end lock and a check of the tax on Stripe sales.
 - **Year-end lock**: [0013_books_year_lock.sql](supabase/migrations/0013_books_year_lock.sql), **must be run in the Supabase SQL editor**. Table `books_year_locks`; a before-insert trigger on `books_entries` refuses anything dated in a closed year, so the rule holds for every path (forms, statements, Stripe, starting balances, corrections, cancellations, and a GST/HST filing that would post a settlement). `books_close_year` refuses a year that is not over; `books_reopen_year` for an accountant's adjustment. `books_backup` now includes the closed years.
