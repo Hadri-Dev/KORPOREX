@@ -125,6 +125,8 @@ export type InitialReturnOntarioSubmission = z.infer<typeof initialReturnOntario
 export const annualReturnOntarioSchema = z
   .object({
     corporation: corporationIdSchema,
+    /** Ontario Company Key: authorizes online filing with the Ontario Business Registry. */
+    companyKey: z.string().trim().min(4, "Required").max(40),
     fiscalYearEnd: z.string().trim().min(8, "Required").max(20),
     anniversaryDate: z.string().trim().min(8, "Required").max(20),
     /** Did anything change since the prior return? */
@@ -189,6 +191,8 @@ export const distributingStatusSchema = z.enum(["distributing", "non_distributin
 export const annualReturnFederalSchema = z
   .object({
     corporation: corporationIdSchema,
+    /** Corporations Canada Corporate Key: authorizes online filing for the corporation. */
+    companyKey: z.string().trim().min(4, "Required").max(40),
     anniversaryDate: z.string().trim().min(8, "Required").max(20),
     fiscalYearEnd: z.string().trim().min(8, "Required").max(20),
     distributingStatus: distributingStatusSchema,

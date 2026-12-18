@@ -36,6 +36,10 @@ const COPY = {
     backToServices: "← Back to services",
     corpH2: "Your Corporation",
     corpIntro: "The federal corporation filing the Annual Return.",
+    companyKey: "Company Key *",
+    companyKeyHint:
+      "The confidential Corporate Key from Corporations Canada that authorizes online filings for your corporation.",
+    companyKeyPlaceholder: "e.g. 1a2b3c4d5e",
     anniversary: "Anniversary date *",
     anniversaryHint: "The date of incorporation. The Annual Return is due each year within 60 days after this date.",
     fiscalYearEnd: "Fiscal year-end *",
@@ -79,7 +83,8 @@ const COPY = {
     tax: "Tax",
     yourProvince: "your province",
     total: "Total (CAD)",
-    govFee: "Corporations Canada charges a $12 filing fee (online), billed separately as a pass-through.",
+    govFeeLabel: "Government fee (Corporations Canada)",
+    govFee: "The Corporations Canada filing fee is charged at cost, with no tax added.",
     submitting: "Redirecting to Stripe…",
     submit: "Continue to Payment",
     stripe: "Payment is processed securely by Stripe. Card details never touch our server.",
@@ -101,6 +106,10 @@ const COPY = {
     backToServices: "← Retour aux services",
     corpH2: "Votre société",
     corpIntro: "La société fédérale qui produit la déclaration annuelle.",
+    companyKey: "Clé d'entreprise *",
+    companyKeyHint:
+      "La clé d'entreprise confidentielle de Corporations Canada qui autorise les dépôts en ligne pour votre société.",
+    companyKeyPlaceholder: "p. ex. 1a2b3c4d5e",
     anniversary: "Date anniversaire *",
     anniversaryHint: "La date de constitution. La déclaration annuelle doit être produite chaque année dans les 60 jours suivant cette date.",
     fiscalYearEnd: "Fin de l'exercice *",
@@ -144,7 +153,8 @@ const COPY = {
     tax: "Taxe",
     yourProvince: "votre province",
     total: "Total (CAD)",
-    govFee: "Corporations Canada perçoit des droits de dépôt de 12 $ (en ligne), facturés séparément au prix coûtant.",
+    govFeeLabel: "Droits gouvernementaux (Corporations Canada)",
+    govFee: "Les droits de dépôt de Corporations Canada sont facturés au prix coûtant, sans taxe.",
     submitting: "Redirection vers Stripe…",
     submit: "Passer au paiement",
     stripe: "Le paiement est traité de façon sécurisée par Stripe. Les données de votre carte ne transitent jamais par notre serveur.",
@@ -166,6 +176,10 @@ const COPY = {
     backToServices: "← Volver a los servicios",
     corpH2: "Su sociedad",
     corpIntro: "La sociedad federal que presenta la declaración anual.",
+    companyKey: "Clave de la empresa (Company Key) *",
+    companyKeyHint:
+      "La clave corporativa confidencial (Corporate Key) de Corporations Canada que autoriza las presentaciones en línea de su sociedad.",
+    companyKeyPlaceholder: "p. ej. 1a2b3c4d5e",
     anniversary: "Fecha de aniversario *",
     anniversaryHint: "La fecha de constitución. La declaración anual vence cada año dentro de los 60 días posteriores a esta fecha.",
     fiscalYearEnd: "Cierre del ejercicio fiscal *",
@@ -209,7 +223,8 @@ const COPY = {
     tax: "Impuesto",
     yourProvince: "su provincia",
     total: "Total (CAD)",
-    govFee: "Corporations Canada cobra una tasa de presentación de $12 (en línea), facturada por separado sin recargo.",
+    govFeeLabel: "Tasa gubernamental (Corporations Canada)",
+    govFee: "La tasa de presentación de Corporations Canada se cobra al costo, sin impuestos.",
     submitting: "Redirigiendo a Stripe…",
     submit: "Continuar al pago",
     stripe: "El pago se procesa de forma segura a través de Stripe. Los datos de su tarjeta nunca pasan por nuestro servidor.",
@@ -231,7 +246,7 @@ function localizeError(t: Copy, message: unknown): string | undefined {
 }
 
 const STEP_FIELDS: string[][] = [
-  ["corporation", "anniversaryDate", "fiscalYearEnd", "distributingStatus", "numberOfShareholders"],
+  ["corporation", "companyKey", "anniversaryDate", "fiscalYearEnd", "distributingStatus", "numberOfShareholders"],
   ["informationCurrent", "registeredOfficeChanged", "newRegisteredOffice", "directorsChanged", "directors", "officersChanged", "officers"],
   ["contact"],
   ["billingName", "billingAddress"],
@@ -269,6 +284,7 @@ export default function AnnualReturnFederalPage() {
     mode: "onTouched",
     defaultValues: {
       corporation: { jurisdiction: "federal", corpName: "", corpNumber: "", businessNumber: "" },
+      companyKey: "",
       anniversaryDate: "",
       fiscalYearEnd: "",
       distributingStatus: "non_distributing",
@@ -327,7 +343,7 @@ export default function AnnualReturnFederalPage() {
 
   async function gotoStep(next: number) {
     const fieldsByStep: Record<number, Array<keyof AnnualReturnFederalSubmission | string>> = {
-      1: ["corporation", "anniversaryDate", "fiscalYearEnd", "distributingStatus", "numberOfShareholders"],
+      1: ["corporation", "companyKey", "anniversaryDate", "fiscalYearEnd", "distributingStatus", "numberOfShareholders"],
       2: [
         "informationCurrent",
         "registeredOfficeChanged",
@@ -371,7 +387,8 @@ export default function AnnualReturnFederalPage() {
   const country = watch("billingAddress.country") || "CA";
   const taxRate = getTaxRate(country, region);
   const tax = Math.round(SERVICE.price * taxRate * 100) / 100;
-  const total = Math.round((SERVICE.price + tax) * 100) / 100;
+  const governmentFee = SERVICE.governmentFee ?? 0;
+  const total = Math.round((SERVICE.price + tax + governmentFee) * 100) / 100;
 
   return (
     <FormProvider {...form}>
@@ -405,6 +422,9 @@ export default function AnnualReturnFederalPage() {
               <p className="text-gray-500 text-sm mb-8">{t.corpIntro}</p>
               <form onSubmit={(e) => { e.preventDefault(); gotoStep(2); }} className="space-y-5">
                 <CorporationIdSection errors={errors.corporation} lockedJurisdiction="federal" />
+                <Field label={t.companyKey} error={errors.companyKey?.message} hint={t.companyKeyHint}>
+                  <input type="text" autoComplete="off" {...register("companyKey")} className={iCls} placeholder={t.companyKeyPlaceholder} />
+                </Field>
                 <Field label={t.anniversary} error={errors.anniversaryDate?.message} hint={t.anniversaryHint}>
                   <input type="date" {...register("anniversaryDate")} className={iCls} />
                 </Field>
@@ -550,6 +570,12 @@ export default function AnnualReturnFederalPage() {
                       <div className="flex justify-between text-gray-500 text-xs">
                         <span>{t.tax} ({(taxRate * 100).toFixed(0)}% · {region || t.yourProvince})</span>
                         <span>${tax.toFixed(2)}</span>
+                      </div>
+                    )}
+                    {governmentFee > 0 && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-700">{t.govFeeLabel}</span>
+                        <span className="text-gray-900">${governmentFee.toFixed(2)}</span>
                       </div>
                     )}
                     <div className="border-t border-gray-200 pt-2 mt-2 flex justify-between font-semibold">

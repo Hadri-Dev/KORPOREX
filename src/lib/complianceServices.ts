@@ -10,6 +10,8 @@
 // Pricing is recomputed server-side from these constants in
 // /api/compliance-request — never trust totals sent from the client.
 
+import { GOV_FEES } from "./govFees";
+
 export type ComplianceServiceSlug =
   | "initial-return-on"
   | "annual-return-on"
@@ -34,6 +36,13 @@ export type ComplianceService = {
   path: string;
   /** Flat price with no GST/HST added at checkout, whatever the billing province. */
   taxExempt?: boolean;
+  /**
+   * Government filing fee collected at checkout on top of `price`, at cost.
+   * No GST/HST is added to it (see govFees.ts).
+   */
+  governmentFee?: number;
+  /** Checkout line name for `governmentFee`. */
+  governmentFeeLabel?: string;
 };
 
 export const COMPLIANCE_SERVICES: Record<ComplianceServiceSlug, ComplianceService> = {
@@ -69,6 +78,8 @@ export const COMPLIANCE_SERVICES: Record<ComplianceServiceSlug, ComplianceServic
     description:
       "Every CBCA corporation must file an Annual Return (Form 22) with Corporations Canada within 60 days of the anniversary of incorporation under CBCA s.263. Confirms whether the corporation is distributing, the number of shareholders, and that the corporate information remains current.",
     path: "/services/annual-return-federal",
+    governmentFee: GOV_FEES.federal.annualReturn.amount ?? 0,
+    governmentFeeLabel: "Government fee (Corporations Canada)",
   },
   "annual-resolution-on": {
     slug: "annual-resolution-on",

@@ -33,6 +33,10 @@ const COPY = {
     backToServices: "← Back to services",
     corpH2: "Your Corporation",
     corpIntro: "The Ontario corporation filing the Annual Return.",
+    companyKey: "Company Key *",
+    companyKeyHint:
+      "The confidential Company Key issued by the Ontario Business Registry that authorizes online filings for your corporation.",
+    companyKeyPlaceholder: "e.g. 1a2b3c4d5e",
     anniversary: "Anniversary date *",
     anniversaryHint: "The date of incorporation. The Annual Return itself is due within 6 months after the fiscal year-end.",
     fiscalYearEnd: "Fiscal year-end *",
@@ -90,6 +94,10 @@ const COPY = {
     backToServices: "← Retour aux services",
     corpH2: "Votre société",
     corpIntro: "La société ontarienne qui produit la déclaration annuelle.",
+    companyKey: "Clé d'entreprise *",
+    companyKeyHint:
+      "La clé d'entreprise (Company Key) confidentielle délivrée par le Registre des entreprises de l'Ontario qui autorise les dépôts en ligne pour votre société.",
+    companyKeyPlaceholder: "p. ex. 1a2b3c4d5e",
     anniversary: "Date anniversaire *",
     anniversaryHint: "La date de constitution. La déclaration annuelle elle-même doit être produite dans les six mois suivant la fin de l'exercice.",
     fiscalYearEnd: "Fin de l'exercice *",
@@ -147,6 +155,10 @@ const COPY = {
     backToServices: "← Volver a los servicios",
     corpH2: "Su corporación",
     corpIntro: "La corporación de Ontario que presenta la declaración anual.",
+    companyKey: "Clave de la empresa (Company Key) *",
+    companyKeyHint:
+      "La clave confidencial (Company Key) emitida por el Ontario Business Registry que autoriza las presentaciones en línea de su sociedad.",
+    companyKeyPlaceholder: "p. ej. 1a2b3c4d5e",
     anniversary: "Fecha de aniversario *",
     anniversaryHint: "La fecha de constitución. La declaración anual vence dentro de los 6 meses posteriores al cierre del ejercicio fiscal.",
     fiscalYearEnd: "Cierre del ejercicio fiscal *",
@@ -208,7 +220,7 @@ function localizeError(t: Copy, message: unknown): string | undefined {
 }
 
 const STEP_FIELDS: string[][] = [
-  ["corporation", "anniversaryDate", "fiscalYearEnd"],
+  ["corporation", "companyKey", "anniversaryDate", "fiscalYearEnd"],
   ["informationCurrent", "registeredOfficeChanged", "newRegisteredOffice", "directorsChanged", "directors", "officersChanged", "officers", "naicsCode", "principalActivity"],
   ["contact"],
   ["billingName", "billingAddress"],
@@ -246,6 +258,7 @@ export default function AnnualReturnOntarioPage() {
     mode: "onTouched",
     defaultValues: {
       corporation: { jurisdiction: "ontario", corpName: "", corpNumber: "", businessNumber: "" },
+      companyKey: "",
       fiscalYearEnd: "",
       anniversaryDate: "",
       informationCurrent: true,
@@ -304,7 +317,7 @@ export default function AnnualReturnOntarioPage() {
 
   async function gotoStep(next: number) {
     const fieldsByStep: Record<number, Array<keyof AnnualReturnOntarioSubmission | string>> = {
-      1: ["corporation", "anniversaryDate", "fiscalYearEnd"],
+      1: ["corporation", "companyKey", "anniversaryDate", "fiscalYearEnd"],
       2: [
         "informationCurrent",
         "registeredOfficeChanged",
@@ -381,6 +394,9 @@ export default function AnnualReturnOntarioPage() {
               <p className="text-gray-500 text-sm mb-8">{t.corpIntro}</p>
               <form onSubmit={(e) => { e.preventDefault(); gotoStep(2); }} className="space-y-5">
                 <CorporationIdSection errors={errors.corporation} lockedJurisdiction="ontario" />
+                <Field label={t.companyKey} error={errors.companyKey?.message} hint={t.companyKeyHint}>
+                  <input type="text" autoComplete="off" {...register("companyKey")} className={iCls} placeholder={t.companyKeyPlaceholder} />
+                </Field>
                 <Field label={t.anniversary} error={errors.anniversaryDate?.message} hint={t.anniversaryHint}>
                   <input type="date" {...register("anniversaryDate")} className={iCls} />
                 </Field>

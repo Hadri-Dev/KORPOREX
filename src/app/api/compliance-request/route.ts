@@ -19,7 +19,7 @@ import { attributionStripeMetadata, getAttributionFromCookies } from "@/lib/attr
 
 export const runtime = "nodejs";
 
-type Pricing = { subtotal: number; taxRate: number; tax: number; total: number };
+type Pricing = { subtotal: number; taxRate: number; tax: number; governmentFee: number; total: number };
 
 type CompliancePayload =
   | InitialReturnOntarioSubmission
@@ -38,8 +38,10 @@ function computeCompliancePricing(
   const subtotal = meta.price;
   const taxRate = meta.taxExempt ? 0 : getTaxRate(billingCountry, billingRegion);
   const tax = Math.round(subtotal * taxRate * 100) / 100;
-  const total = Math.round((subtotal + tax) * 100) / 100;
-  return { subtotal, taxRate, tax, total };
+  // The government fee is passed on at cost: no tax on it.
+  const governmentFee = meta.governmentFee ?? 0;
+  const total = Math.round((subtotal + tax + governmentFee) * 100) / 100;
+  return { subtotal, taxRate, tax, governmentFee, total };
 }
 
 export async function POST(req: Request) {
@@ -112,6 +114,20 @@ export async function POST(req: Request) {
           description: "GST/HST as applicable to billing province",
         },
         unit_amount: Math.round(pricing.tax * 100),
+      },
+      quantity: 1,
+    });
+  }
+
+  if (pricing.governmentFee > 0) {
+    lineItems.push({
+      price_data: {
+        currency: "cad",
+        product_data: {
+          name: meta.governmentFeeLabel ?? "Government filing fee",
+          description: "Government fee, charged at cost. No tax added.",
+        },
+        unit_amount: Math.round(pricing.governmentFee * 100),
       },
       quantity: 1,
     });
@@ -260,6 +276,7 @@ function buildHtmlBody(args: {
     row("Corporation name", corp.corpName),
     row("Corporation number", corp.corpNumber || "(not provided: search by name)"),
     ...(corp.businessNumber ? [row("Business number (CRA)", corp.businessNumber)] : []),
+    ...("companyKey" in payload ? [row("Company key", payload.companyKey)] : []),
   ].join("");
 
   const detailHtml = serviceDetailHtml(service, payload);
@@ -286,6 +303,14 @@ function buildHtmlBody(args: {
   const pricingRows = [
     row(serviceLabel, `$${pricing.subtotal.toFixed(2)}`),
     row(taxLabel, `$${pricing.tax.toFixed(2)}`),
+    ...(pricing.governmentFee > 0
+      ? [
+          row(
+            `${COMPLIANCE_SERVICES[service].governmentFeeLabel ?? "Government filing fee"} (no tax)`,
+            `$${pricing.governmentFee.toFixed(2)}`
+          ),
+        ]
+      : []),
     row("Total (CAD)", `$${pricing.total.toFixed(2)}`),
   ].join("");
 

@@ -1,6 +1,11 @@
 # Progress
 
 ## Log
+### 2026-12-18 - Annual returns: Company Key, and the federal $12 fee at checkout
+- Owner asked for two things on the annual return orders. (1) Both wizards (Ontario, Federal) now ask for the Company Key on step 1, required, same wording as Change of Business Name; it shows in the [PENDING] email under Corporation. (2) The federal order now charges the Corporations Canada $12 filing fee at checkout instead of billing it afterwards: a "Government fee (Corporations Canada)" row in the step 4 summary, a matching Stripe line, and a row in the [PENDING] email. No tax is added to it. The amount comes from `GOV_FEES.federal.annualReturn` via `governmentFee` on the service in [complianceServices.ts](src/lib/complianceServices.ts).
+- Verified: `tsc` clean, eslint clean on touched files. Headless Edge on a local copy: the key field shows on both step 1s and blocks Continue when empty; federal summary reads $49.99 + $6.50 HST (ON) + $12.00 = $68.49; no console errors. **Not verified**: a real Stripe checkout (not submitted locally, so no test order email was sent).
+- Open: K-Books records the whole non-tax amount of a Stripe sale as service revenue, so the $12 lands in revenue unless the import is taught about the government fee line. Owner to decide.
+
 ### 2026-12-16 - K-Books: where the books are stored
 - Owner ran 0014 and removed the test receipt on the live page (first live removal; it disappeared from the list). They read the Supabase region: us-east-1 (East US). Known-issues entry updated: the monthly backup on their PC is what keeps a copy of the records in Canada. No code change.
 
