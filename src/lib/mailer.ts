@@ -1,4 +1,5 @@
 import nodemailer, { type Transporter } from "nodemailer";
+import { htmlToText } from "./htmlToText";
 
 // Server-side transactional mailer. Sends via Zoho Mail SMTP using the shared
 // contact@korporex.ca mailbox. Routes call `sendMail()` and gracefully no-op
@@ -70,6 +71,9 @@ export async function sendMail(
     bcc: m.bcc?.length ? m.bcc.map(formatRecipient) : undefined,
     replyTo: m.replyTo ? formatRecipient(m.replyTo) : undefined,
     subject: m.subject,
+    // Plain-text alternative next to the HTML: spam filters mark down
+    // HTML-only mail.
+    text: htmlToText(m.html),
     html: m.html,
     attachments: m.attachments?.map((a) => ({
       filename: a.filename,

@@ -1,6 +1,13 @@
 # Progress
 
 ## Log
+### 2026-12-23 - Email: plain-text version on every site email; DMARC reports turned on
+- Owner reported customers saying they never received emails sent from contact@korporex.ca (likely landing in spam). Checked first: MX, SPF, DKIM (`zmail`) and DMARC records are all valid; a site email of 2026-12-17 passed SPF, DKIM and DMARC at Google; the domain and Zoho's sending server (199.67.87.3) are on none of the blocklists queried. So the setup is not broken; the likely causes are sender reputation and content at the recipient's provider.
+- Site emails were HTML only, which spam filters mark down. [mailer.ts](src/lib/mailer.ts) now sends a plain-text version next to the HTML on every email, made from the HTML by the new [htmlToText.ts](src/lib/htmlToText.ts) (label/value rows read "Label: Value", links keep their address, customer-typed line breaks are kept). No template was changed.
+- DNS (Vercel, `vercel dns`): the `_dmarc` record is now `v=DMARC1; p=quarantine; pct=100; rua=mailto:contact@korporex.ca` (was the same without `rua`). The policy is unchanged. Mail providers will now send daily summary reports (XML attachments, subject starts "Report domain:") to contact@korporex.ca; a Zoho filter can move them to a folder.
+- Verified: `tsc` clean, eslint clean on touched files, 79/79 tests (6 new). A message built with nodemailer comes out as multipart/alternative with text/plain and text/html parts. Vercel's name servers serve only the new `_dmarc` record. **Not verified**: a live email after deploy (check "Show original" on the next [PENDING]/[PAID] email for the text part).
+- Not done, for the owner in Zoho: the DKIM key is 1024-bit; Zoho admin can issue a 2048-bit one (new DNS record needed). korporex.com no longer resolves, so anything still using contact@korporex.com fails.
+
 ### 2026-12-23 - Admin Orders: search by order number or customer name
 - Owner asked for a search on the Orders list. A search box now sits above the table ([OrdersTable.tsx](src/app/(private)/dashboard/orders/OrdersTable.tsx)): it filters the list as you type, with a count ("6 of 30 orders"), an X (or Esc) to clear, and a "No orders match" message. It matches the order number, customer name, customer email and business name; capitals, accents and word order do not matter ([orderSearch.ts](src/lib/orderSearch.ts)).
 - It searches the orders of the tab that is open (All, Paid, Pending / abandoned), which is the last 200 Stripe checkouts, the same list as before. Changing tab clears the search. The "Paid orders by source" box does not change with the search.
