@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { MoreVertical, Trash2, Tag, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MoreVertical, Trash2, Tag, Loader2, Search, X } from "lucide-react";
 import { formatCurrency, formatRelative, type OrderSummary } from "@/lib/dashboardData";
 import { shortTrafficSource } from "@/lib/attribution";
+import { orderMatchesSearch } from "@/lib/orderSearch";
 import {
   ADMIN_ORDER_STATUSES,
   ADMIN_ORDER_STATUS_LABELS,
@@ -14,9 +15,80 @@ import {
 
 interface OrdersTableProps {
   orders: OrderSummary[];
+  /** Search text carried in the page address (?q=), so Back returns to the same results. */
+  initialQuery?: string;
 }
 
-export function OrdersTable({ orders }: OrdersTableProps) {
+export function OrdersTable({ orders: allOrders, initialQuery = "" }: OrdersTableProps) {
+  const [query, setQuery] = useState(initialQuery);
+  const orders = useMemo(
+    () => allOrders.filter((order) => orderMatchesSearch(order, query)),
+    [allOrders, query],
+  );
+  const searching = query.trim() !== "";
+
+  function onSearch(next: string) {
+    setQuery(next);
+    // Keep the search in the address without reloading the list, so opening an
+    // order and pressing Back shows the same results.
+    const url = new URL(window.location.href);
+    if (next.trim()) url.searchParams.set("q", next);
+    else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url);
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => onSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") onSearch("");
+            }}
+            placeholder="Search by order number or customer name…"
+            aria-label="Search orders by order number or customer name"
+            className="w-full rounded-md border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm focus:border-navy-500 focus:outline-none"
+          />
+          {searching ? (
+            <button
+              type="button"
+              onClick={() => onSearch("")}
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : null}
+        </div>
+        {searching ? (
+          <p className="text-sm text-gray-500" aria-live="polite">
+            {orders.length} of {allOrders.length} orders
+          </p>
+        ) : null}
+      </div>
+
+      {orders.length === 0 ? (
+        <div className="rounded-lg border border-gray-200 bg-white py-14 text-center shadow-sm">
+          <Search className="mx-auto h-9 w-9 text-gray-300" />
+          <p className="mt-3 text-sm font-medium text-gray-700">
+            No orders match &ldquo;{query.trim()}&rdquo;
+          </p>
+          <p className="mt-1 text-sm text-gray-500">
+            Check the spelling, or try part of the order number or the customer&rsquo;s email.
+          </p>
+        </div>
+      ) : (
+        <OrdersGrid orders={orders} />
+      )}
+    </div>
+  );
+}
+
+function OrdersGrid({ orders }: { orders: OrderSummary[] }) {
   return (
     <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
       <table className="min-w-full divide-y divide-gray-200">
@@ -38,16 +110,8 @@ export function OrdersTable({ orders }: OrdersTableProps) {
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
-          {orders.map((order, idx) => (
-            <OrderRow
-              key={order.sessionId}
-              order={order}
-              // Flip the menu UPWARD for the last two rows so it doesn't get
-              // clipped by the table wrapper's overflow-hidden (needed for
-              // the rounded corners). For upper rows the menu drops down
-              // and overlaps subsequent rows, which is fine.
-              flipUp={idx >= orders.length - 2}
-            />
+          {orders.map((order) => (
+            <OrderRow key={order.sessionId} order={order} />
           ))}
         </tbody>
       </table>
@@ -55,7 +119,7 @@ export function OrdersTable({ orders }: OrdersTableProps) {
   );
 }
 
-function OrderRow({ order, flipUp }: { order: OrderSummary; flipUp: boolean }) {
+function OrderRow({ order }: { order: OrderSummary }) {
   return (
     <tr className="hover:bg-gray-50">
       <Td>
@@ -106,27 +170,30 @@ function OrderRow({ order, flipUp }: { order: OrderSummary; flipUp: boolean }) {
         <span className="text-xs text-gray-500">{formatRelative(order.createdAt)}</span>
       </Td>
       <td className="px-3 py-3 text-right">
-        <RowActions
-          sessionId={order.sessionId}
-          currentAdminStatus={order.adminStatus}
-          flipUp={flipUp}
-        />
+        <RowActions sessionId={order.sessionId} currentAdminStatus={order.adminStatus} />
       </td>
     </tr>
   );
 }
 
+/** Room the tallest row menu (the status list) needs, in pixels. */
+const MENU_ROOM = 250;
+
+type MenuPlace = { right: number; top: number } | { right: number; bottom: number };
+
 function RowActions({
   sessionId,
   currentAdminStatus,
-  flipUp,
 }: {
   sessionId: string;
   currentAdminStatus: AdminOrderStatus | null;
-  flipUp: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // The menu is placed against the window, not the table: the table clips
+  // anything that sticks out of it (for its rounded corners), and a search can
+  // leave a single row with no room for a menu above or below it.
+  const [place, setPlace] = useState<MenuPlace | null>(null);
   const [submenu, setSubmenu] = useState<"root" | "modify">("root");
   const [pending, setPending] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -145,13 +212,40 @@ function RowActions({
         setSubmenu("root");
       }
     }
+    // The menu does not follow the row, so close it when the page moves.
+    function onMove() {
+      setOpen(false);
+      setSubmenu("root");
+    }
     document.addEventListener("mousedown", onClickAway);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onMove, true);
+    window.addEventListener("resize", onMove);
     return () => {
       document.removeEventListener("mousedown", onClickAway);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onMove, true);
+      window.removeEventListener("resize", onMove);
     };
   }, [open]);
+
+  function toggle(button: HTMLButtonElement) {
+    setSubmenu("root");
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    const box = button.getBoundingClientRect();
+    const right = window.innerWidth - box.right;
+    // Open downward unless the window has no room below but does above.
+    const below = window.innerHeight - box.bottom;
+    setPlace(
+      below < MENU_ROOM && box.top > below
+        ? { right, bottom: window.innerHeight - box.top + 4 }
+        : { right, top: box.bottom + 4 },
+    );
+    setOpen(true);
+  }
 
   async function patch(body: { adminStatus?: AdminOrderStatus | null; deleted?: boolean }) {
     setPending(true);
@@ -187,10 +281,7 @@ function RowActions({
     <div ref={containerRef} className="relative inline-block">
       <button
         type="button"
-        onClick={() => {
-          setOpen((v) => !v);
-          setSubmenu("root");
-        }}
+        onClick={(e) => toggle(e.currentTarget)}
         className="rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
         aria-label="Row actions"
         aria-haspopup="menu"
@@ -200,14 +291,11 @@ function RowActions({
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreVertical className="h-4 w-4" />}
       </button>
 
-      {open ? (
+      {open && place ? (
         <div
           role="menu"
-          className={
-            flipUp
-              ? "absolute right-0 bottom-full z-10 mb-1 w-56 origin-bottom-right rounded-md border border-gray-200 bg-white shadow-lg ring-1 ring-black/5"
-              : "absolute right-0 z-10 mt-1 w-56 origin-top-right rounded-md border border-gray-200 bg-white shadow-lg ring-1 ring-black/5"
-          }
+          style={place}
+          className="fixed z-30 w-56 rounded-md border border-gray-200 bg-white text-left shadow-lg ring-1 ring-black/5"
         >
           {submenu === "root" ? (
             <div className="py-1">

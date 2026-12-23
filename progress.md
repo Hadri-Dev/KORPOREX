@@ -1,6 +1,13 @@
 # Progress
 
 ## Log
+### 2026-12-23 - Admin Orders: search by order number or customer name
+- Owner asked for a search on the Orders list. A search box now sits above the table ([OrdersTable.tsx](src/app/(private)/dashboard/orders/OrdersTable.tsx)): it filters the list as you type, with a count ("6 of 30 orders"), an X (or Esc) to clear, and a "No orders match" message. It matches the order number, customer name, customer email and business name; capitals, accents and word order do not matter ([orderSearch.ts](src/lib/orderSearch.ts)).
+- It searches the orders of the tab that is open (All, Paid, Pending / abandoned), which is the last 200 Stripe checkouts, the same list as before. Changing tab clears the search. The "Paid orders by source" box does not change with the search.
+- The search is kept in the page address (`?q=`), so opening an order and pressing Back returns to the same results. The list is not reloaded from Stripe on each letter.
+- Row menu (the three dots): it used to be drawn inside the table, which cuts off anything sticking out of it; with one or two rows left by a search the menu would have been cut off. It is now placed against the window (opens up when there is no room below) and closes when the page scrolls.
+- Verified: `tsc` clean, eslint clean on touched files, build clean, 73/73 tests (5 new). Headless Edge on a local copy with 30 made-up orders: search by name (accents, any word order), by part of an order number, no match, clear, reload with `?q=`; the menu and its status list fully visible on a single row and on the last row; no console errors. **Not verified**: the real Orders page with real orders (Stripe is not set up locally).
+
 ### 2026-12-18 - Annual returns: Company Key, and the federal $12 fee at checkout
 - Owner asked for two things on the annual return orders. (1) Both wizards (Ontario, Federal) now ask for the Company Key on step 1, required, same wording as Change of Business Name; it shows in the [PENDING] email under Corporation. (2) The federal order now charges the Corporations Canada $12 filing fee at checkout instead of billing it afterwards: a "Government fee (Corporations Canada)" row in the step 4 summary, a matching Stripe line, and a row in the [PENDING] email. No tax is added to it. The amount comes from `GOV_FEES.federal.annualReturn` via `governmentFee` on the service in [complianceServices.ts](src/lib/complianceServices.ts).
 - Verified: `tsc` clean, eslint clean on touched files. Headless Edge on a local copy: the key field shows on both step 1s and blocks Continue when empty; federal summary reads $49.99 + $6.50 HST (ON) + $12.00 = $68.49; no console errors. **Not verified**: a real Stripe checkout (not submitted locally, so no test order email was sent).

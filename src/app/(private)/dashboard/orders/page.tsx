@@ -18,7 +18,7 @@ const TABS: { key: Filter; label: string }[] = [
 export default async function OrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; q?: string }>;
 }) {
   const sp = await searchParams;
   const filter: Filter =
@@ -105,7 +105,8 @@ export default async function OrdersPage({
               </p>
             </div>
           ) : null}
-          <OrdersTable orders={orders} />
+          {/* Keyed by tab so the search box starts fresh when the tab changes. */}
+          <OrdersTable key={filter} orders={orders} initialQuery={sp.q ?? ""} />
         </>
       )}
     </div>
