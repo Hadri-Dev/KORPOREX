@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MoreVertical, Trash2, Tag, Loader2, Search, X } from "lucide-react";
 import { formatCurrency, formatRelative, type OrderSummary } from "@/lib/dashboardData";
 import { shortTrafficSource } from "@/lib/attribution";
@@ -17,9 +17,18 @@ interface OrdersTableProps {
   orders: OrderSummary[];
   /** Search text carried in the page address (?q=), so Back returns to the same results. */
   initialQuery?: string;
+  /** The All / Paid / Pending links, drawn by the page. */
+  tabs?: ReactNode;
+  /** The "Paid orders by source" box, drawn by the page. */
+  summary?: ReactNode;
 }
 
-export function OrdersTable({ orders: allOrders, initialQuery = "" }: OrdersTableProps) {
+export function OrdersTable({
+  orders: allOrders,
+  initialQuery = "",
+  tabs = null,
+  summary = null,
+}: OrdersTableProps) {
   const [query, setQuery] = useState(initialQuery);
   const orders = useMemo(
     () => allOrders.filter((order) => orderMatchesSearch(order, query)),
@@ -38,10 +47,20 @@ export function OrdersTable({ orders: allOrders, initialQuery = "" }: OrdersTabl
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+    <div className="space-y-6">
+      {tabs}
+
+      <div className="rounded-lg bg-navy-900 px-5 py-4 shadow-sm">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-base font-semibold text-white">Find an order</h2>
+          {searching ? (
+            <p className="whitespace-nowrap text-sm font-medium text-navy-100" aria-live="polite">
+              {orders.length} of {allOrders.length} orders
+            </p>
+          ) : null}
+        </div>
+        <div className="relative mt-3">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-navy-900" />
           <input
             type="text"
             value={query}
@@ -51,25 +70,25 @@ export function OrdersTable({ orders: allOrders, initialQuery = "" }: OrdersTabl
             }}
             placeholder="Search by order number or customer name…"
             aria-label="Search orders by order number or customer name"
-            className="w-full rounded-md border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm focus:border-navy-500 focus:outline-none"
+            className="w-full rounded-lg border-2 border-white bg-white py-3 pl-12 pr-11 text-base text-gray-900 shadow-sm placeholder:text-gray-500 focus:outline-none focus:ring-4 focus:ring-gold-400"
           />
           {searching ? (
             <button
               type="button"
               onClick={() => onSearch("")}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-800"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
           ) : null}
         </div>
-        {searching ? (
-          <p className="text-sm text-gray-500" aria-live="polite">
-            {orders.length} of {allOrders.length} orders
-          </p>
-        ) : null}
+        <p className="mt-2 text-xs text-navy-100">
+          Type an order number, a customer&rsquo;s name or email, or a business name.
+        </p>
       </div>
+
+      {summary}
 
       {orders.length === 0 ? (
         <div className="rounded-lg border border-gray-200 bg-white py-14 text-center shadow-sm">
