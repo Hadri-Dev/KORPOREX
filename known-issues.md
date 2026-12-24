@@ -306,12 +306,12 @@
 - **Why not fixed yet**: Accurate today given registration status. Revisit when/if PST registrations are obtained.
 - **Logged**: 2026-04-21
 
-### [Severity: medium] No automated tests
-- **Where**: Project-wide.
-- **Symptom**: No unit, integration, or e2e test setup. Regressions caught only by manual testing.
-- **Impact**: Risk grows as multi-step form logic, validation, and (future) backend code expand.
-- **Why not fixed yet**: Early stage; backend integration will significantly change the test surface, so deferring until that lands.
-- **Logged**: 2026-04-21
+### [Severity: medium] The order forms and checkout have no automated tests
+- **Where**: the public site: the incorporation wizard, the service order forms, pricing and tax in `src/lib/pricing.ts`, and the Stripe webhook.
+- **Symptom**: `npm test` covers K-Books, invoices, email and the admin order search only (79 tests on 2026-12-23). A mistake in a price, a tax rate or an order form is caught only by trying it by hand.
+- **Impact**: A wrong charge could reach a customer unnoticed. Pricing and tax are the part where a test would pay for itself first.
+- **Why not fixed yet**: Not asked for yet. The first tests were added on 2026-12-12 with K-Books.
+- **Logged**: 2026-04-21 (rewritten 2026-12-24; the entry used to say the project had no tests at all)
 
 ### [Severity: low] Tailwind `navy-*` tokens are actually green
 - **Where**: `tailwind.config.ts` and every component using `navy-900`, `navy-50`, etc.
