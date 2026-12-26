@@ -26,9 +26,9 @@ Before a push: type check and tests pass, lint is clean on the files you touched
 
 ## Stack
 
-Next.js 16 (App Router) and React 19, TypeScript, Tailwind 3, `next-intl` 4, React Hook Form with Zod, Stripe hosted Checkout, Supabase (Postgres, file storage, business-account logins), Zoho SMTP through nodemailer, Vercel with cron jobs in `vercel.json`. Next.js 16 renamed middleware: the file is `src/proxy.ts`.
+Next.js 16 (App Router) and React 19, TypeScript, Tailwind 3, `next-intl` 4, React Hook Form with Zod, Stripe hosted Checkout, Supabase (Postgres, file storage, business-account logins), Google Workspace (Gmail SMTP) through nodemailer, Vercel with cron jobs in `vercel.json`. Next.js 16 renamed middleware: the file is `src/proxy.ts`.
 
-`.env.local.example` lists every environment variable with setup notes. Without keys the site still runs locally: with no Stripe key the order routes skip payment and go straight to the confirmation page with `?dev=1`, and with no Zoho login, emails are not sent. Both are for local work only. Production must never run without the live keys.
+`.env.local.example` lists every environment variable with setup notes. Without keys the site still runs locally: with no Stripe key the order routes skip payment and go straight to the confirmation page with `?dev=1`, and with no Google mail login, emails are not sent. Both are for local work only. Production must never run without the live keys.
 
 ## What Korporex is and is not
 

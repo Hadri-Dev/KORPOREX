@@ -7,7 +7,7 @@
 
 import { z } from "zod";
 
-// File-upload limits. Zoho Mail caps message size at 25 MB (after base64
+// File-upload limits. Gmail caps message size at 25 MB (after base64
 // encoding inflates the payload by ~33%), so we keep raw upload at 5 MB
 // total across up to 3 files — well inside the limit with HTML body overhead.
 export const LEGAL_CONSULT_MAX_FILES = 3;

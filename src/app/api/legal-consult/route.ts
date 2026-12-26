@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     );
   }
 
-  // Cap count + total size + MIME so an oversized upload doesn't trip Zoho's
+  // Cap count + total size + MIME so an oversized upload doesn't trip Gmail's
   // 25 MB email-size limit downstream.
   const uploads = await readUploads(form, "documents", {
     maxFiles: LEGAL_CONSULT_MAX_FILES,

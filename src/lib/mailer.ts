@@ -1,11 +1,14 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { htmlToText } from "./htmlToText";
 
-// Server-side transactional mailer. Sends via Zoho Mail SMTP using the shared
-// contact@korporex.ca mailbox. Routes call `sendMail()` and gracefully no-op
-// in dev when ZOHO_SMTP_USER/PASS are unset (mirrors the stripe.ts pattern in
-// `src/lib/stripe.ts`). Replaced the previous Brevo HTTP-API integration on
-// 2026-05-07 once the .ca mailbox + SPF/DKIM/DMARC went live in Zoho.
+// Server-side transactional mailer. Sends through Google Workspace (Gmail SMTP)
+// using the shared contact@korporex.ca mailbox. Routes call `sendMail()` and
+// gracefully no-op in dev when GOOGLE_SMTP_USER/PASS are unset (mirrors the
+// stripe.ts pattern in `src/lib/stripe.ts`).
+//
+// This must be the same provider that receives mail for korporex.ca: order
+// emails go from contact@ to contact@, and a provider that hosts the domain
+// delivers those to its own mailbox whatever the MX records say.
 
 export const CONTACT_ADDRESS = "contact@korporex.ca";
 
@@ -27,12 +30,13 @@ export type Mailable = {
 let cached: Transporter | null = null;
 
 function getTransporter(): Transporter | null {
-  const user = process.env.ZOHO_SMTP_USER;
-  const pass = process.env.ZOHO_SMTP_PASS;
+  const user = process.env.GOOGLE_SMTP_USER?.trim();
+  // Google shows app passwords in groups of four; the spaces are not part of it.
+  const pass = process.env.GOOGLE_SMTP_PASS?.replace(/\s/g, "");
   if (!user || !pass) return null;
   if (cached) return cached;
   cached = nodemailer.createTransport({
-    host: "smtp.zohocloud.ca",
+    host: "smtp.gmail.com",
     port: 465,
     secure: true,
     auth: { user, pass },
@@ -41,7 +45,7 @@ function getTransporter(): Transporter | null {
 }
 
 export function isMailerConfigured(): boolean {
-  return !!(process.env.ZOHO_SMTP_USER && process.env.ZOHO_SMTP_PASS);
+  return !!(process.env.GOOGLE_SMTP_USER && process.env.GOOGLE_SMTP_PASS);
 }
 
 function formatRecipient(r: Recipient): string {
@@ -56,7 +60,7 @@ export async function sendMail(
 ): Promise<{ ok: true; dev: boolean }> {
   const tx = getTransporter();
   if (!tx) {
-    console.warn(`[${tag}] ZOHO_SMTP_USER/PASS not set — submission logged, not sent`);
+    console.warn(`[${tag}] GOOGLE_SMTP_USER/PASS not set — submission logged, not sent`);
     console.log(`[${tag}] would send:`, {
       subject: m.subject,
       to: m.to.map((r) => r.email),

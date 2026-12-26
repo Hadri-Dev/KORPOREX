@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 // entity name has been set to "Korporex Business Solutions Inc." (a Canadian
 // corporation incorporated under the CBCA with head office in Ontario).
 // Structure is aligned with PIPEDA obligations and documents the actual
-// third-party data flows implemented in the codebase (Stripe, Zoho Mail,
+// third-party data flows implemented in the codebase (Stripe, Google Workspace,
 // Google Maps Platform, Vercel, federal/provincial registries). Should
 // be revised as operational processes solidify (analytics, user accounts,
 // data exports, any additional processors). Review by qualified legal counsel
@@ -178,12 +178,12 @@ export default function PrivacyPage() {
               directly to Stripe and handled under Stripe&rsquo;s terms and privacy policy.
             </p>
             <p>
-              <strong>(c) Transactional email provider.</strong> Zoho Mail (operated by Zoho
-              Corporation, a multinational technology group with offices in India and the
-              United States) hosts our operations mailbox at <code>contact@korporex.ca</code>
+              <strong>(c) Transactional email provider.</strong> Google Workspace (operated
+              by Google LLC, based in the United States, and its affiliates) hosts our operations mailbox at <code>contact@korporex.ca</code>
               and transmits receipts, order confirmations, filed documents, and scanned mail
               (for registered office customers) to you and to our operations inbox. Mailbox
-              data is stored in Zoho&rsquo;s Canadian data centre.
+              data may be stored and processed in the United States and in other countries
+              where Google operates.
             </p>
             <p>
               <strong>(d) Address autocomplete.</strong> When you type an address into the
@@ -196,8 +196,8 @@ export default function PrivacyPage() {
             <p>
               <strong>(e) Infrastructure providers.</strong> Our Site is hosted by Vercel Inc.
               (United States), which also manages DNS for <code>korporex.ca</code> and serves
-              edge content. Inbound email routing for our mailbox is handled by Zoho
-              Corporation through its Canadian data centre. These providers process technical
+              edge content. Inbound email routing for our mailbox is handled by
+              Google. These providers process technical
               data required to serve requests and deliver email to our mailbox.
             </p>
             <p>
@@ -234,11 +234,9 @@ export default function PrivacyPage() {
             <p>
               Several of the service providers we use (including Stripe, Google, Vercel, and
               Supabase) are based outside Canada or process data on servers located outside
-              Canada, principally in the United States. Zoho Corporation is a multinational group
-              with offices in India and the United States; mailbox data for
-              <code>contact@korporex.ca</code> is stored in Zoho&rsquo;s Canadian data centre,
-              but Zoho support and operations personnel based outside Canada may access it
-              for service delivery. When personal information is
+              Canada, principally in the United States. Our mailbox,{" "}
+              <code>contact@korporex.ca</code>, is hosted by Google, so messages you send us
+              and emails we send you may be stored outside Canada. When personal information is
               transferred outside Canada, it becomes subject to the laws of the jurisdiction
               in which it is stored or processed, and foreign governments, courts, or law
               enforcement agencies may be able to obtain access to it under applicable foreign

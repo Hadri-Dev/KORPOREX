@@ -8,7 +8,8 @@ Newest first inside each group. When an item is done, move it to "Done" with the
 
 ### Owner
 
-- **Ask Zoho to issue a stronger email signing key (DKIM, 2048-bit).** Customers say they do not receive Korporex emails, and the current key is the older 1024-bit kind. Zoho will give a new DNS record to add. Since 2026-12-23. See progress 2026-12-23 "Email: plain-text version on every site email; DMARC reports turned on".
+- **Finish moving contact@korporex.ca from Zoho to Google.** Copy the old mail into Google, then after the switch add Google's signing key (DKIM, 2048-bit; it replaces the request to Zoho for a stronger key). Keep Zoho about 30 days, check nothing still arrives there, then cancel it. Since 2026-12-25. See progress 2026-12-25 "Email: website prepared to send through Google".
+- **Tell active customers about the Privacy Policy change, and include it in the lawyer's review.** The mailbox moves from Zoho in Canada to Google, which offers no storage in Canada. The policy promises reasonable efforts to notify active customers before a material change. Since 2026-12-25.
 - **Replace contact@korporex.com wherever it is still used.** korporex.com no longer works, so anything sent to that address fails. Since 2026-12-23. See progress 2026-12-23 "Email: plain-text version on every site email; DMARC reports turned on".
 - **Watch the first federal annual return order.** The $12 government fee is now charged at checkout with no tax on it, and this has not been tried with a real payment. Since 2026-12-18. See progress 2026-12-18 "Annual returns: Company Key, and the federal $12 fee at checkout".
 - **Decide how K-Books should record the $12 federal filing fee.** Today it would be counted as Korporex revenue, although it is passed on to the government. Since 2026-12-18. See progress 2026-12-18 "Annual returns: Company Key, and the federal $12 fee at checkout".

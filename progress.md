@@ -4,6 +4,7 @@
 
 - **Current focus:** K-Books, Korporex's own bookkeeping in the admin, built 2026-12-12 to 2026-12-16 to replace QuickBooks Online from 2027-01-01. Since then, small owner requests: annual return orders (2026-12-18), admin Orders search and email delivery (2026-12-23).
 - **In flight (started, not finished or not live):**
+  - Email is moving from Zoho to Google Workspace. The domain is verified with Google; the website change waits on branch `email/google-workspace`. It must go live together with the MX and SPF records in Vercel, or order emails land in the wrong mailbox.
   - K-Books is not yet the real books: starting balances wait for the QuickBooks balance sheet at 2026-12-31, QuickBooks Online is not cancelled, and the Stripe totals are not yet compared with the Stripe dashboard.
   - Shipped but not confirmed with a real order or on the live page: trademark search (2026-12-04), Office Renewals file attachments (2026-12-08), the federal $12 fee at checkout (2026-12-18), the Orders search and plain-text emails (2026-12-23).
 - **Next:**
@@ -17,6 +18,11 @@ Steps waiting on a person are in [action-items.md](action-items.md).
 ## Log
 
 Newest first. One entry per finished piece of work, three lines at most: what changed and why, how it was checked, what is left. Detail goes in the commit message. This file keeps the current and the previous month; older entries are in [progress-archive.md](progress-archive.md), unchanged.
+
+### 2026-12-25 - Email: website prepared to send through Google
+- The owner is moving contact@korporex.ca from Zoho to Google Workspace. The mail code, settings page, Privacy Policy, Terms and setup notes now name Google (settings `GOOGLE_SMTP_USER` and `GOOGLE_SMTP_PASS`). Google's ownership code was added to the DNS in Vercel; the Zoho records are unchanged.
+- Checked: type check, lint, tests and build. Not checked: a real email through Google.
+- Left: owner adds the two settings in Vercel, test email, old mail import, then the switch (this change, MX, SPF, and the Effective date on both legal pages), DKIM afterwards.
 
 ### 2026-12-24 - Project documents brought up to date
 - CLAUDE.md rewritten to match the site as it is now (Next.js 16, Zoho email, federal and Ontario only, business accounts, current translation status) and cut from 305 to about 130 lines. New [action-items.md](action-items.md) lists everything waiting on a person. Entries before November 2026 moved unchanged to [progress-archive.md](progress-archive.md), and this file gained the "Now" section above.
