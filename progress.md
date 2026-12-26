@@ -21,7 +21,7 @@ Newest first. One entry per finished piece of work, three lines at most: what ch
 
 ### 2026-12-25 - Email: moved from Zoho to Google Workspace
 - contact@korporex.ca now receives and sends through Google, at the owner's request (Gmail and the Admin console). The site signs in with `GOOGLE_SMTP_USER` and `GOOGLE_SMTP_PASS`; the Privacy Policy and Terms name Google; DNS in Vercel has Google's MX, SPF (Google and Zoho) and a 2048-bit DKIM key. All 1,212 old emails were imported.
-- Checked: type check, lint, 79/79 tests, build, public DNS on three resolvers, and the live contact form accepted a test message with no mail error.
+- Checked: type check, lint, 79/79 tests, build, public DNS on three resolvers, and a live contact form message arrived in Gmail. The owner confirmed that outside mail arrives and that a reply reaches the sender.
 - Left: the owner's steps in action-items.md. To go back: restore MX `10 mx`, `20 mx2`, `50 mx3` (`.zohocloud.ca`) and revert commit 0b5de4e.
 
 ### 2026-12-24 - Project documents brought up to date
