@@ -19,6 +19,10 @@ Steps waiting on a person are in [action-items.md](action-items.md).
 
 Newest first. One entry per finished piece of work, three lines at most: what changed and why, how it was checked, what is left. Detail goes in the commit message. This file keeps the current and the previous month; older entries are in [progress-archive.md](progress-archive.md), unchanged.
 
+### 2026-12-25 - Gmail signatures for Lindsay Reid and Ryan Mitchell
+- Copied from Zoho into Gmail at the owner's request. Their photos and the logo load from `public/email/` on korporex.ca; do not rename or delete those files, because emails already sent use them.
+- Checked: both signatures inserted in a blank Gmail message with the photo and logo showing. Not checked: how they look in other email programs.
+
 ### 2026-12-25 - Email: moved from Zoho to Google Workspace
 - contact@korporex.ca now receives and sends through Google, at the owner's request (Gmail and the Admin console). The site signs in with `GOOGLE_SMTP_USER` and `GOOGLE_SMTP_PASS`; the Privacy Policy and Terms name Google; DNS in Vercel has Google's MX, SPF (Google and Zoho) and a 2048-bit DKIM key. All 1,212 old emails were imported.
 - Checked: type check, lint, 79/79 tests, build, public DNS on three resolvers, and a live contact form message arrived in Gmail. The owner confirmed that outside mail arrives and that a reply reaches the sender.
