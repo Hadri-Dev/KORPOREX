@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 // is required before deployment. The Privacy Officer designation at
 // contact@korporex.ca should also be verified before launch.
 
-const EFFECTIVE_DATE = "May 12, 2026";
+const EFFECTIVE_DATE = "December 25, 2026";
 
 export default function PrivacyPage() {
   return (
