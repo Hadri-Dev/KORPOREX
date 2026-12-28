@@ -59,7 +59,7 @@ The site runs in English (default, no prefix), French (`/fr`) and Spanish (`/es`
 - Guides have a different slug in each language, and their language tags are built in `src/lib/seoMeta.ts`. Do not add a second set of hreflang tags.
 - Use `useFormatter()` or `getFormatter()` for dates, numbers and money that differ by language.
 
-As of 2026-12-24, translated: home, `/soon`, guides, about, contact, FAQ, office renewal. Still English in every language: services and their sub-pages, order, NUANS, trademark search, the incorporation wizard, legal consultation, business accounts, terms and privacy (tracked in known-issues.md). When you edit one of those pages, move the text you touch into translation keys.
+As of 2026-12-27 (checked on the live site), every page in the sitemap is translated except three: order, terms and privacy. Business account pages are also still English (tracked in known-issues.md). The list of translated pages is `BODY_TRANSLATED_PATHS` in `src/lib/seoMeta.ts`; a page on that list gets its own French and Spanish address in the sitemap, and a page off it points Google to the English address. Service pages and order forms keep their text in per-page copy files (`src/lib/serviceContent/`, `incorporateCopy.ts`), not in `messages/`. When you edit a page that is still English, move the text you touch into translations.
 
 ## Payments: Stripe Checkout
 

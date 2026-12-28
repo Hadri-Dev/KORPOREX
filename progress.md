@@ -12,12 +12,18 @@
   - The accountant's answer on tax for customers outside Canada, then one rule in pricing.ts.
   - The quarterly GST/HST walk-through the owner asked for on 2026-12-12 (no entry says it was done).
   - Re-read Search Console for the three retitled guides around 2026-12-29.
+  - Around 2027-01-27, look again at the Search Console page indexing report: the 80 "Discovered" and 41 "Crawled" not-indexed pages should be going down. If not, the lever is links from other sites, not a site fix.
 
 Steps waiting on a person are in [action-items.md](action-items.md).
 
 ## Log
 
 Newest first. One entry per finished piece of work, three lines at most: what changed and why, how it was checked, what is left. Detail goes in the commit message. This file keeps the current and the previous month; older entries are in [progress-archive.md](progress-archive.md), unchanged.
+
+### 2026-12-27 - Search Console "Not found (404)" email checked; French and Spanish incorporate heading fixed
+- The one 404 is a style file from an older version of the site, not a page; no action. The redirect and "alternate page" lists are the site working as designed. The 121 not-indexed pages are mostly French and Spanish pages Google has not picked up yet (low site authority), not a fault. Fixed on the way: the hidden main heading on `/fr/incorporate` and `/es/incorporate` was in English.
+- Checked: all 210 sitemap addresses and 252 linked addresses load; canonical, language tags and one H1 correct on every sitemap page; type check, lint, 79/79 tests, build; the live heading after deploy.
+- Left: nothing to fix. Old addresses that 404 (`/guides/incorporating-in-bc`, the NUANS cost guide, `/services/nuans-report`) were never public, so they need no forwarding.
 
 ### 2026-12-25 - Gmail signatures for Lindsay Reid and Ryan Mitchell
 - Copied from Zoho into Gmail at the owner's request. Their photos and the logo load from `public/email/` on korporex.ca; do not rename or delete those files, because emails already sent use them.

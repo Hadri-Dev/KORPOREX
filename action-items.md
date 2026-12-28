@@ -56,6 +56,7 @@ Newest first inside each group. When an item is done, move it to "Done" with the
 
 ### Lawyer
 
+- **Have the French and Spanish wording of the statutory text in step 4 of the incorporation form reviewed.** It is live in both languages and no note records a review. Since 2026-12-27. See "French and Spanish: order, terms, privacy and business account pages are still English".
 - **Have a lawyer review the Terms of Service and Privacy Policy.** Both are complete drafts that no lawyer has reviewed (liability cap, Ontario law, registered office clauses). Since 2026-04-23. See "Terms of Service and Privacy Policy are living drafts pending legal review".
 
 ### Check whether still open

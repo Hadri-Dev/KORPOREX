@@ -6,6 +6,7 @@ import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { buildSeoMetadata } from "@/lib/seoMeta";
 import IncorporateBody from "./IncorporateBody";
+import { COPY } from "./incorporateCopy";
 import JsonLd from "@/components/JsonLd";
 import { incorporationServiceSchema } from "@/lib/structuredData";
 
@@ -22,11 +23,9 @@ export default async function Page({ params }: { params: Promise<{ locale: Local
       {/* The wizard reads search params, so it renders client-side only and its
           per-step <h2>s are absent from the served HTML — the page shipped with
           no heading at all. A visually-hidden H1 here (server component) puts
-          exactly one in the markup without touching the wizard's design.
-          English-only, like the rest of this page: /incorporate is not in
-          BODY_TRANSLATED_PATHS, so /fr and /es render the same English body. */}
+          exactly one in the markup without touching the wizard's design. */}
       <JsonLd data={incorporationServiceSchema()} />
-      <h1 className="sr-only">Incorporate a Business in Canada</h1>
+      <h1 className="sr-only">{COPY[locale].pageHeading}</h1>
       <IncorporateBody />
       <ServiceContentSection locale={locale} path="/incorporate" content={content} />
 

@@ -18,6 +18,8 @@ const pick = (p: Pkg): PkgText => ({
 });
 
 const en = {
+  // The page’s one H1 (visually hidden; the wizard draws its own step headings).
+  pageHeading: "Incorporate a Business in Canada",
   steps: ["Jurisdiction", "Package", "Business Info", "Directors", "Shareholders", "Officers", "Office Address", "Review & Pay"],
   back: "Back",
   continue: "Continue",
@@ -279,6 +281,7 @@ const en = {
 export type Copy = typeof en;
 
 const fr: Copy = {
+  pageHeading: "Constituer une entreprise au Canada",
   steps: ["Territoire", "Forfait", "Entreprise", "Administrateurs", "Actionnaires", "Dirigeants", "Siège social", "Vérification et paiement"],
   back: "Retour",
   continue: "Continuer",
@@ -610,6 +613,7 @@ const fr: Copy = {
 };
 
 const es: Copy = {
+  pageHeading: "Constituir una empresa en Canadá",
   steps: ["Jurisdicción", "Paquete", "Empresa", "Directores", "Accionistas", "Funcionarios", "Domicilio social", "Revisión y pago"],
   back: "Atrás",
   continue: "Continuar",
