@@ -332,7 +332,7 @@ export function YearEndTab({ year, busy, act }: { year: number; busy: boolean; a
     <div className="space-y-6">
       <Card
         title="Year-end package for the accountant"
-        hint={`One Excel file for ${year}: trial balance, general ledger, expenses, sales and the GST/HST returns filed.`}
+        hint={`One Excel file for ${year}: profit and loss, balance sheet, trial balance, general ledger, expenses, sales and the GST/HST returns filed.`}
       >
         <a href={`/api/admin/books/export?year=${year}`} className={PRIMARY_BUTTON}>
           <Download className="h-4 w-4" /> Download Excel file

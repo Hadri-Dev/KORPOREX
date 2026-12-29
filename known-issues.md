@@ -46,6 +46,13 @@
 - **Why not fixed yet**: Needs the year-end balance sheet (early January 2027) to see which accounts are actually needed, and the accountant's view on dividends and salary.
 - **Logged**: 2026-12-12
 
+### [Severity: medium] K-Books: no accounts receivable, so no ageing report
+- **Where**: `src/lib/books/chart.ts` (no receivables account), `src/lib/books/entries.ts` (a sale is recorded when the money arrives).
+- **Symptom**: A sale is only entered once Stripe or the bank has the money, so an invoice sent and not yet paid is nowhere in the books. There is no accounts receivable balance and no A/R ageing report in the year-end package. The QuickBooks books for 2025 did have both: $863.87 was still owed at 2025-12-31.
+- **Impact**: None while every customer pays by card at the time of ordering. If the owner invoices a business account monthly and waits for payment, or bills another company as they did Hadri Law in 2025, revenue would land in the wrong period and the balance sheet would understate what the company owns.
+- **Why not fixed yet**: Found 2026-12-29 while checking K-Books against the QuickBooks exports. Needs the owner's decision on whether Korporex will ever invoice and wait, and the accountant's view on cash versus accrual for the T2. Adding it means a receivables account, an unpaid-invoice entry type and a payment-received entry, not just a report.
+- **Logged**: 2026-12-29
+
 ### [Severity: low] K-Books: only expenses can be edited
 - **Where**: [ExpensesTab.tsx](src/app/(private)/dashboard/k-books/ExpensesTab.tsx), `replaceExpense` in [store.ts](src/lib/books/store.ts).
 - **Symptom**: Sales and "Other money" entries have Cancel but no Edit; neither do refund lines from a card statement. A receipt cannot be added to, or removed from, an expense that already exists (for example one that came from a card statement).

@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { isProfitAndLoss } from "./chart";
 import { toDollars } from "./money";
 import {
   accountBalances,
@@ -11,8 +12,9 @@ import {
   type LedgerLine,
 } from "./store";
 
-// The Excel package the accountant needs for the year end and the T2: trial
-// balance, general ledger, expenses, sales and the GST/HST returns filed.
+// The Excel package the accountant needs for the year end and the T2: profit
+// and loss, balance sheet, trial balance, general ledger, expenses, sales and
+// the GST/HST returns filed.
 
 const COMPANY = "Korporex Business Solutions Inc.";
 const MONEY_FORMAT = "#,##0.00;[Red]-#,##0.00";
@@ -38,6 +40,85 @@ export function startSheet(
   });
   sheet.views = [{ state: "frozen", ySplit: 4 }];
   return sheet;
+}
+
+/** The columns the profit and loss and the balance sheet both use. */
+const STATEMENT_COLUMNS = [
+  { header: "Account", width: 10 },
+  { header: "Name", width: 44 },
+  { header: "GIFI", width: 8 },
+  { header: "Amount", width: 16, money: true as const },
+];
+
+/**
+ * One block of a statement: a heading, a line per account that is not zero,
+ * and a total. sign flips the credit balances (revenue, liabilities, equity)
+ * so every figure prints positive, the way a statement reads.
+ */
+function addSection(
+  sheet: ExcelJS.Worksheet,
+  heading: string,
+  rows: AccountBalance[],
+  sign: 1 | -1,
+): number {
+  sheet.addRow([heading]).font = { bold: true };
+  let total = 0;
+  for (const { account, closingCents } of rows) {
+    if (closingCents === 0) continue;
+    sheet.addRow([account.code, account.name, account.gifi, toDollars(sign * closingCents)]);
+    total += sign * closingCents;
+  }
+  return total;
+}
+
+function addTotal(sheet: ExcelJS.Worksheet, label: string, cents: number, blankLineAfter = true): void {
+  sheet.addRow(["", label, "", toDollars(cents)]).font = { bold: true };
+  if (blankLineAfter) sheet.addRow([]);
+}
+
+const ofType = (balances: AccountBalance[], type: AccountBalance["account"]["type"]) =>
+  balances.filter((balance) => balance.account.type === type);
+
+/** Revenue less expenses for the year. Credits are negative, so this flips the sign. */
+function netIncomeCents(balances: AccountBalance[]): number {
+  return -balances
+    .filter((balance) => isProfitAndLoss(balance.account))
+    .reduce((sum, balance) => sum + balance.closingCents, 0);
+}
+
+function addProfitAndLoss(workbook: ExcelJS.Workbook, balances: AccountBalance[], year: number): void {
+  const sheet = startSheet(
+    workbook,
+    "Profit and loss",
+    `Profit and loss, ${year}-01-01 to ${year}-12-31`,
+    STATEMENT_COLUMNS,
+  );
+  const revenue = addSection(sheet, "Revenue", ofType(balances, "revenue"), -1);
+  addTotal(sheet, "Total revenue", revenue);
+  const expenses = addSection(sheet, "Expenses", ofType(balances, "expense"), 1);
+  addTotal(sheet, "Total expenses", expenses);
+  addTotal(sheet, "Net income", revenue - expenses, false);
+}
+
+/**
+ * The balance sheet. This year's profit is not in retained earnings, because
+ * the books hold no closing entries, so it prints as its own line in equity
+ * the way QuickBooks does. That is what makes the two sides agree.
+ */
+function addBalanceSheet(workbook: ExcelJS.Workbook, balances: AccountBalance[], year: number): void {
+  const sheet = startSheet(workbook, "Balance sheet", `Balance sheet as at ${year}-12-31`, STATEMENT_COLUMNS);
+  const assets = addSection(sheet, "Assets", ofType(balances, "asset"), 1);
+  addTotal(sheet, "Total assets", assets);
+
+  const liabilities = addSection(sheet, "Liabilities", ofType(balances, "liability"), -1);
+  addTotal(sheet, "Total liabilities", liabilities);
+
+  const netIncome = netIncomeCents(balances);
+  const equity = addSection(sheet, "Equity", ofType(balances, "equity"), -1);
+  sheet.addRow(["", "Net income for the year", "", toDollars(netIncome)]);
+  addTotal(sheet, "Total equity", equity + netIncome);
+
+  addTotal(sheet, "Total liabilities and equity", liabilities + equity + netIncome, false);
 }
 
 function addTrialBalance(workbook: ExcelJS.Workbook, balances: AccountBalance[], year: number): void {
@@ -183,6 +264,8 @@ export async function buildYearEndWorkbook(rpc: BooksRpc, year: number): Promise
   const [balances, lines] = await Promise.all([accountBalances(rpc, year), ledgerLines(rpc, year)]);
   const workbook = new ExcelJS.Workbook();
   workbook.creator = COMPANY;
+  addProfitAndLoss(workbook, balances, year);
+  addBalanceSheet(workbook, balances, year);
   addTrialBalance(workbook, balances, year);
   addGeneralLedger(workbook, balances, lines, year);
   await addExpenses(workbook, rpc, year);

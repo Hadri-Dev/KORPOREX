@@ -55,8 +55,35 @@ test("the Excel package has every sheet, and its trial balance totals agree", as
   await workbook.xlsx.load(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
   assert.deepEqual(
     workbook.worksheets.map((sheet) => sheet.name),
-    ["Trial balance", "General ledger", "Expenses", "Sales", "HST returns"],
+    ["Profit and loss", "Balance sheet", "Trial balance", "General ledger", "Expenses", "Sales", "HST returns"],
   );
+
+  const lastRow = (sheet: ExcelJS.Worksheet) => sheet.getRow(sheet.rowCount);
+  /** The amount on the bold row whose label is in column 2, such as "Total assets". */
+  const totalNamed = (sheet: ExcelJS.Worksheet, label: string) => {
+    let amount: number | null = null;
+    sheet.eachRow((row) => {
+      if (row.getCell(2).value === label) amount = Number(row.getCell(4).value);
+    });
+    return amount;
+  };
+
+  const profitAndLoss = workbook.getWorksheet("Profit and loss");
+  assert.ok(profitAndLoss);
+  assert.equal(lastRow(profitAndLoss).getCell(2).value, "Net income");
+  // 2027: revenue 500.00 less the one expense that was not cancelled, 100.00 net of its ITC.
+  assert.equal(Number(lastRow(profitAndLoss).getCell(4).value), 400);
+
+  const balanceSheet = workbook.getWorksheet("Balance sheet");
+  assert.ok(balanceSheet);
+  const balanceSheetTotal = lastRow(balanceSheet);
+  assert.equal(balanceSheetTotal.getCell(2).value, "Total liabilities and equity");
+  assert.equal(
+    totalNamed(balanceSheet, "Total assets"),
+    Number(balanceSheetTotal.getCell(4).value),
+    "the two sides of the balance sheet agree",
+  );
+  assert.ok(Number(balanceSheetTotal.getCell(4).value) > 0);
 
   const trialBalance = workbook.getWorksheet("Trial balance");
   assert.ok(trialBalance);

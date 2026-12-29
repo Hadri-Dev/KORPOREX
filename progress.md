@@ -20,6 +20,11 @@ Steps waiting on a person are in [action-items.md](action-items.md).
 
 Newest first. One entry per finished piece of work, three lines at most: what changed and why, how it was checked, what is left. Detail goes in the commit message. This file keeps the current and the previous month; older entries are in [progress-archive.md](progress-archive.md), unchanged.
 
+### 2026-12-29 - K-Books year-end package now has a profit and loss and a balance sheet
+- The owner is cancelling QuickBooks Online in January and checked that K-Books gives the accountant the same reports. It did not: the Excel package had a trial balance and general ledger but no profit and loss and no balance sheet. Both are now the first two sheets, built from the balances already worked out, so no database change. This year's profit prints as its own equity line, as QuickBooks does, because the books hold no closing entries.
+- Checked: `npx tsc --noEmit`, `npm test` (79 pass), eslint clean on the three files. A new test asserts the two sides of the balance sheet agree and that net income is right.
+- Left: no accounts receivable in K-Books, so no ageing report. Logged in known-issues.md.
+
 ### 2026-12-29 - Search Console "Not found (404)" re-checked on the live site
 - The owner forwarded the Search Console 404 notice again. Nothing is broken: all 210 sitemap addresses and all 224 internally linked addresses on korporex.ca return 200, the Ahrefs crawl reports no 4XX page, and no other site links to a dead Korporex address. Same conclusion as 2026-12-27.
 - Checked: live status codes for every sitemap and internal link, Ahrefs site audit issue list, Ahrefs broken backlinks. No code changed.
