@@ -20,6 +20,11 @@ Steps waiting on a person are in [action-items.md](action-items.md).
 
 Newest first. One entry per finished piece of work, three lines at most: what changed and why, how it was checked, what is left. Detail goes in the commit message. This file keeps the current and the previous month; older entries are in [progress-archive.md](progress-archive.md), unchanged.
 
+### 2026-12-29 - Search Console "Not found (404)" re-checked on the live site
+- The owner forwarded the Search Console 404 notice again. Nothing is broken: all 210 sitemap addresses and all 224 internally linked addresses on korporex.ca return 200, the Ahrefs crawl reports no 4XX page, and no other site links to a dead Korporex address. Same conclusion as 2026-12-27.
+- Checked: live status codes for every sitemap and internal link, Ahrefs site audit issue list, Ahrefs broken backlinks. No code changed.
+- Left: nothing. The old addresses that 404 (/blog, /guides/incorporating-in-bc, the NUANS cost guide, /services/nuans-report) were never public and nothing links to them.
+
 ### 2026-12-27 - Search Console "Not found (404)" email checked; French and Spanish incorporate heading fixed
 - The one 404 is a style file from an older version of the site, not a page; no action. The redirect and "alternate page" lists are the site working as designed. The 121 not-indexed pages are mostly French and Spanish pages Google has not picked up yet (low site authority), not a fault. Fixed on the way: the hidden main heading on `/fr/incorporate` and `/es/incorporate` was in English.
 - Checked: all 210 sitemap addresses and 252 linked addresses load; canonical, language tags and one H1 correct on every sitemap page; type check, lint, 79/79 tests, build; the live heading after deploy.
